@@ -111,9 +111,6 @@ const positioningForChartType = {
     let y = hypothenuse * Math.sin(radians);
     return {
       align: 'center',
-      verticalAlign: 'bottom',
-      x: 0,
-      y: 0,
       verticalAlign: 'middle',
       x,
       y,
@@ -142,7 +139,6 @@ export const createAnnotationPointsForChartType = (
   const positioningFunc =
     positioningForChartType[chartType] ?? positioningForChartType['default'];
 
-  const points = positionedPointAnnotations.map((annotation) => {
   const points = positionedPointAnnotations.map((annotation, index) => {
     const referenceLetter = getReferenceLetter(annotation.referenceIndex);
     const point =
