@@ -113,8 +113,6 @@ export const createOptionsForRadarChart = ({
 }) => {
   const anySeriesHighlighted = highlightSeriesCodes.length > 0;
 
-  console.log('positionedPointAnnotations', positionedPointAnnotations); //DEBUG
-
   const allSeries = mapWithIndex((series, seriesIndex) => {
     const seriesCodeLowercase = series.code.toLowerCase();
 
