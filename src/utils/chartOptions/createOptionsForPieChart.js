@@ -16,6 +16,7 @@ import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
+import { getReferenceLetter } from './getReferenceLetter';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -39,6 +40,7 @@ export const createOptionsForPieChart = ({
   disableLegendInteraction = false,
   chartSize,
   disableAnimation = false,
+  positionedPointAnnotations,
 }) => {
   const allSeries = R.map(
     (series) => ({
@@ -68,11 +70,23 @@ export const createOptionsForPieChart = ({
           categoriesAreDatesOrNumberForDataParsing,
         );
 
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return annotation.categoryCode === categoryCodeLowercase;
+          },
+        );
+
+        const referenceLetter = correspondingAnnotation
+          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+          : '';
+
         const customPointOptions = {
           ...dataPoint.custom,
           categoryCodeLowercase,
           isHighlighted: highlightCodes.includes(categoryCodeLowercase),
           isBaseline: baselineCodes.includes(categoryCodeLowercase),
+          hasAnnotation: R.isNotNil(correspondingAnnotation),
+          referenceLetter,
         };
 
         return {
@@ -121,11 +135,19 @@ export const createOptionsForPieChart = ({
         borderRadius: 0,
       },
       pie: {
-        dataLabels: {
-          enabled: !hideXAxisLabels,
-          ...R.prop('xAxisLabels', formatters),
-          style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        },
+        dataLabels: [
+          {
+            enabled: !hideXAxisLabels,
+            ...R.prop('xAxisLabels', formatters),
+            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+          },
+          {
+            format: '{getReferenceSymbolForAnnotation}',
+            distance: -20,
+            useHTML: true,
+            verticalAlign: 'middle',
+          },
+        ],
         showInLegend: !hideLegend,
       },
     },
