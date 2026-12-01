@@ -1,6 +1,7 @@
 import * as R from 'ramda';
 
 import { numericSymbols } from '../utils/highchartsUtil';
+import { referenceCssStyles } from '../utils/chartOptions/referenceSymbolStyles';
 
 const customizeHighcharts = (Highcharts) => {
   if (typeof Highcharts === 'object') {
@@ -91,6 +92,14 @@ const customizeHighcharts = (Highcharts) => {
 
       return parseFloat(valueAsString);
     };
+
+    Highcharts.Templating.helpers.getReferenceSymbolForAnnotation =
+      function () {
+        if (this.formatPrefix !== 'point') return null; // We are only interested in pointy elements
+        return this.custom.hasAnnotation
+          ? `<span style="${referenceCssStyles()}">${this.custom.referenceLetter}</span>`
+          : null;
+      };
 
     Highcharts.Templating.helpers.isBold = function () {
       const context = this;
