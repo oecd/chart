@@ -543,10 +543,6 @@ export const createOptionsForMapChart = ({
       type: 'map',
       enableMouseTracking: false,
       showInLegend: false,
-      dataLabels: {
-        enabled: mapDisplayCountriesName,
-        format: '{point.name}',
-      },
       allAreas: true,
       nullColor: '#bbbbbb',
     },
@@ -728,7 +724,8 @@ export const createOptionsForMapChart = ({
         animation: disableAnimation ? false : animationConfig,
         dataLabels: [
           {
-            ...R.prop('dataLabels', formatters),
+            enabled: mapDisplayCountriesName,
+            format: '{point.name}',
             style: fontStyleForTextElement(textElementTypes.legend, chartSize),
           },
           {
