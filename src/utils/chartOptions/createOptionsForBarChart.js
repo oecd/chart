@@ -137,13 +137,16 @@ export const createOptionsForBarChart = ({
   );
 
   const plotBands = createAnnotationPlotBands({
-    positionedBandAnnotations: positionedBandAnnotations,
+    positionedBandAnnotations,
     chartSize,
     showLabelsInline: showAnnotationLabelsInline,
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType(positionedPointAnnotations, chartType)
+  const annotationPoints = createAnnotationPointsForChartType(
+    positionedPointAnnotations,
+    chartType,
+  );
 
   const marginTop = (() => {
     /** @type {number | undefined} */

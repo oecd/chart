@@ -24,8 +24,8 @@ import {
   fontStyleForTextElement,
 } from '../stylingUtil';
 import { createAnnotationPlotBands } from './createAnnotationPlotBands';
-import { parseCategories } from './parseCategories';
 import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
+import { parseCategories } from './parseCategories';
 
 // Symbol sizes
 const RADIUS = 6;
@@ -291,7 +291,7 @@ export const createOptionsForScatterChart = ({
 
   const plotBands = positionedBandAnnotations
     ? createAnnotationPlotBands({
-        positionedBandAnnotations: positionedBandAnnotations,
+        positionedBandAnnotations,
         chartSize,
         showLabelsInline: showAnnotationLabelsInline,
         position: 'top',
