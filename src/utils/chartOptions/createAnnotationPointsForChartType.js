@@ -132,7 +132,7 @@ export const createAnnotationPointsForChartType = (
   onlyOneSeries = false,
 ) => {
   const positioningFunc =
-    positioningForChartType[chartType] ?? positioningForChartType['default'];
+    positioningForChartType[chartType] ?? positioningForChartType.default;
 
   const points = positionedPointAnnotations.map((annotation, index) => {
     const referenceLetter = getReferenceLetter(annotation.referenceIndex);
@@ -156,7 +156,8 @@ export const createAnnotationPointsForChartType = (
     };
   });
 
-  let result = [
+  /** @type {import("highcharts").AnnotationsOptions[]} */
+  const result = [
     {
       labelOptions: {
         useHTML: true,
@@ -167,7 +168,6 @@ export const createAnnotationPointsForChartType = (
         distance: 0,
       },
       draggable: '',
-      // allowOverlap: true,
       allowOverlap: true,
       labels: points,
     },
