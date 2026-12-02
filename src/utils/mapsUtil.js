@@ -23,6 +23,7 @@ import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from './stylingUtil';
+import { getReferenceLetter } from './chartOptions/getReferenceLetter';
 
 const dottedBorderNames = {
   ETH_SOM: 'ETH_SOM',
@@ -455,7 +456,13 @@ export const createOptionsForMapChart = ({
   seriesFrequency,
   chartSize,
   disableAnimation = false,
+  positionedPointAnnotations,
 }) => {
+  const getCorrespondingAnnotation = (categoryCode) =>
+    positionedPointAnnotations.find((annotation) => {
+      return annotation.categoryCode === categoryCode.toLowerCase();
+    });
+
   const createMapDatapoint = (d) =>
     mapType === mapTypes.normal.value
       ? {
@@ -572,6 +579,22 @@ export const createOptionsForMapChart = ({
             if (!countryCode) return acc;
             const codeLowercase = R.toLower(countryCode);
 
+            // Finding an Annotation for datapoints
+            const correspondingAnnotation = positionedPointAnnotations.find(
+              (annotation) => {
+                return annotation.categoryCode === codeLowercase.toLowerCase();
+              },
+            );
+            const referenceLetter = correspondingAnnotation
+              ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+              : '';
+
+            const customAnnotationOptions = {
+              ...d.custom,
+              hasAnnotation: R.isNotNil(correspondingAnnotation),
+              referenceLetter,
+            };
+
             // For baseline and highlighting, take label from the TopoJSON into account
             /** @type {string | undefined} */
             const label = getLabelFromMap(R.toUpper(countryCode));
@@ -604,6 +627,7 @@ export const createOptionsForMapChart = ({
               {
                 code: countryCode,
                 ...createMapDatapoint(d, mapType),
+                custom: customAnnotationOptions,
                 ...(baselineOrHighlightColor
                   ? { color: baselineOrHighlightColor }
                   : null),
@@ -706,10 +730,18 @@ export const createOptionsForMapChart = ({
       },
       series: {
         animation: disableAnimation ? false : animationConfig,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-          style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        },
+        dataLabels: [
+          {
+            ...R.prop('dataLabels', formatters),
+            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+          },
+          {
+            enabled: true,
+            format: '{getReferenceSymbolForAnnotation}',
+            allowOverlap: true,
+            useHTML: true,
+          },
+        ],
         borderColor: '#bbbbbb',
       },
     },
