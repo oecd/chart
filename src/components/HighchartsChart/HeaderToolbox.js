@@ -1,22 +1,30 @@
-import { useCallback, useContext } from 'react';
+import { useContext, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import * as R from 'ramda';
 
-import CsvIcon from '../Icons/CsvIcon';
 import DotsIcon from '../Icons/DotsIcon';
-import PngIcon from '../Icons/PngIcon';
-import SvgIcon from '../Icons/SvgIcon';
-import ExpandIcon from '../Icons/ExpandIcon';
+import FullScreenIcon from '../Icons/FullScreenIcon';
 import InfoIcon from '../Icons/InfoIcon';
 import ActionIcon from '../Icons/ActionIcon';
 import { MenuContext, Menu, MenuItem, PopoverContent } from '../floating/Menu';
-import { postJson } from '../../utils/fetchUtil';
-import { apiUrl, chartSizes } from '../../constants/chart';
-import { createExportFileName } from '../../utils/chartUtilCommon';
-import { createFooter } from '../../utils/chartUtil';
-import { fontColors, fontFamilies } from '../../constants/styling';
-import { getSizeCssClass } from '../../utils/stylingUtil';
+import {
+  fontColors,
+  fontFamilies,
+  textElementTypes,
+} from '../../constants/styling';
+import {
+  fontStyleForTextElement,
+  getSizeCssClass,
+} from '../../utils/stylingUtil';
+import DownloadIcon from '../Icons/DownloadIcon';
+import ShareIcon from '../Icons/ShareIcon';
+import EmbedIcon from '../Icons/EmbedIcon';
+import { getTranslation, translationKeys } from '../../constants/translation';
+import { chartSizes } from '../../constants/chart';
+import ExportDialog from '../dialogs/ExportDialog';
+import ShareDialog from '../dialogs/ShareDialog';
+import EmbedDialog from '../dialogs/EmbedDialog';
 
 const RootTrigger = () => {
   const { isOpen } = useContext(MenuContext);
@@ -34,7 +42,7 @@ const RootTrigger = () => {
   );
 };
 
-const Toolbox = ({
+const HeaderToolbox = ({
   chartRef,
   chartType,
   inlineLabels,
@@ -42,12 +50,12 @@ const Toolbox = ({
   parsedSubtitle,
   onDownloadData = null,
   onExpandChart = null,
-  isInIframe,
   hideExpand,
   openChartFullScreen,
   definition,
   note,
   source,
+  lang,
   displayNoteAsTooltip,
   noteShouldBeDisplayedInTooltip,
   sourceShouldBeDisplayedInTooltip,
@@ -57,74 +65,55 @@ const Toolbox = ({
   onActionButtonClick,
   chartSize,
   exportDisabled = false,
+  imagePreviewUrl,
+  shareUrl,
 }) => {
-  const downloadCSV = useCallback(() => {
-    if (chartRef.current?.chart.downloadCSV) {
-      chartRef.current?.chart.downloadCSV();
-      if (onDownloadData) {
-        onDownloadData();
-      }
-    }
-  }, [chartRef, onDownloadData]);
+  const [isExportDialogOpened, setIsExportDialogOpened] = useState(false);
+  const [isShareDialogOpened, setIsShareDialogOpened] = useState(false);
+  const [isEmbedDialogOpened, setIsEmbedDialogOpened] = useState(false);
 
-  const exportImage = useCallback(
-    async (format) => {
-      const chartOptions = chartRef.current?.chart.options;
-      if (!chartOptions) {
-        return;
-      }
-
-      const options = R.compose(
-        R.when((o) => !R.has('map', o.chart), R.omit(['colorAxis'])),
-        R.assocPath(
-          ['caption', 'text'],
-          createFooter({
-            source,
-            note: displayNoteAsTooltip ? '' : note,
-            stripLinks: true,
-          }),
-        ),
-        R.assocPath(['subtitle', 'text'], parsedSubtitle),
-        R.assocPath(['title', 'text'], parsedTitle),
-      )(chartOptions);
-
-      try {
-        const { exportId } = await postJson(`${apiUrl}/api/public/export`, {
-          chartOptions: options,
-          format,
-          fileName: createExportFileName(),
-          chartType,
-          inlineLabels,
-        });
-
-        window.location.href = `${apiUrl}/api/public/export/${exportId}`;
-
-        if (onDownloadData) {
-          onDownloadData();
-        }
-      } catch {
-        // too bad, the export has failed but there is no elegant way to notify the user
-      }
-    },
-    [
-      chartType,
-      inlineLabels,
-      displayNoteAsTooltip,
-      note,
-      onDownloadData,
-      parsedSubtitle,
-      parsedTitle,
-      source,
-      chartRef,
-    ],
-  );
+  const menuLabel = getTranslation(translationKeys.menu, lang);
+  const infoLabel = getTranslation(translationKeys.info, lang);
+  const downloadLabel = getTranslation(translationKeys.download, lang);
+  const shareLabel = getTranslation(translationKeys.share, lang);
+  const embedLabel = getTranslation(translationKeys.embed, lang);
+  const fullScreenLabel = getTranslation(translationKeys.fullScreen, lang);
 
   const menuItems = R.compose(
     R.when(
-      () => (onExpandChart || !isInIframe) && !hideExpand,
-      R.prepend({
-        label: 'Expand',
-        content: <ExpandIcon />,
+      () => chartSize === chartSizes.small,
+      R.concat([
+        {
+          label: downloadLabel,
+          icon: <DownloadIcon />,
+          disabled: exportDisabled,
+          onSelect: () => {
+            setIsExportDialogOpened(true);
+          },
+        },
+        {
+          label: shareLabel,
+          icon: <ShareIcon />,
+          disabled: exportDisabled,
+          onSelect: () => {
+            setIsShareDialogOpened(true);
+          },
+        },
+        {
+          label: embedLabel,
+          icon: <EmbedIcon />,
+          disabled: exportDisabled,
+          onSelect: () => {
+            setIsEmbedDialogOpened(true);
+          },
+        },
+      ]),
+    ),
+    R.when(
+      () => onExpandChart && !hideExpand,
+      R.append({
+        label: fullScreenLabel,
+        icon: <FullScreenIcon />,
         disabled: exportDisabled,
         onSelect: () => {
           if (onExpandChart) {
@@ -135,41 +124,16 @@ const Toolbox = ({
         },
       }),
     ),
-    // eslint-disable-next-line react-hooks/refs
-  )([
-    {
-      label: 'CSV',
-      content: <CsvIcon />,
-      disabled: exportDisabled,
-      onSelect: downloadCSV,
-    },
-    {
-      label: 'PNG',
-      content: <PngIcon />,
-      disabled: exportDisabled,
-      onSelect: async () => {
-        exportImage('png');
-      },
-    },
-    {
-      label: 'SVG',
-      content: <SvgIcon />,
-      disabled: exportDisabled,
-      onSelect: () => {
-        exportImage('svg');
-      },
-    },
-  ]);
+  )([]);
 
   const isLarge = chartSize === chartSizes.large;
 
   return (
     <>
       {displayActionButton && (
-        <div
-          role="button"
+        <button
           aria-label={actionButtonLabel}
-          className="cb-tool"
+          className="cb-tool-root"
           tabIndex={0}
           onClick={onActionButtonClick}
           onKeyDown={(e) => {
@@ -181,7 +145,7 @@ const Toolbox = ({
           style={{ marginLeft: '6px' }}
         >
           <ActionIcon />
-        </div>
+        </button>
       )}
 
       {(noteShouldBeDisplayedInTooltip ||
@@ -191,7 +155,9 @@ const Toolbox = ({
           <Menu
             label={<InfoIcon />}
             placement="bottom-end"
-            className="cb-tool"
+            className="cb-tool-root"
+            style={{ marginLeft: '6px' }}
+            aria-label="Info"
             tooltipContainerId={tooltipContainerId}
             containsPopover
           >
@@ -221,9 +187,11 @@ const Toolbox = ({
         )}
       <Menu
         label={<RootTrigger />}
-        className="cb-tool"
+        className="cb-tool-root"
         tooltipContainerId={tooltipContainerId}
         style={{ marginLeft: '6px' }}
+        placement="bottom-end"
+        aria-label={menuLabel}
       >
         <div className={`cb-toolbox ${getSizeCssClass(chartSize)}`}>
           {(noteShouldBeDisplayedInTooltip ||
@@ -231,11 +199,20 @@ const Toolbox = ({
             !R.isNil(definition)) &&
             !isLarge && (
               <Menu
-                label={<InfoIcon />}
+                label={
+                  <>
+                    <InfoIcon /> {infoLabel}
+                  </>
+                }
                 placement="left"
-                className="cb-tool"
+                className="cb-tool-item"
+                style={fontStyleForTextElement(
+                  textElementTypes.source,
+                  chartSize,
+                )}
                 tooltipContainerId={tooltipContainerId}
                 containsPopover
+                aria-label={infoLabel}
               >
                 <PopoverContent tooltipContainerId={tooltipContainerId}>
                   <div
@@ -270,21 +247,59 @@ const Toolbox = ({
                     i.onSelect();
                   }
                 }}
-                className={`cb-tool ${i.disabled ? 'cb-disabled' : ''}`}
+                className={`cb-tool-item ${i.disabled ? 'cb-disabled' : ''}`}
+                style={fontStyleForTextElement(
+                  textElementTypes.source,
+                  chartSize,
+                )}
                 disabled={i.disabled}
               >
-                {i.content}
+                {i.icon} {i.label}
               </MenuItem>
             ),
             menuItems,
           )}
         </div>
       </Menu>
+
+      {chartSize === chartSizes.small && (
+        <>
+          <ExportDialog
+            isOpened={isExportDialogOpened}
+            closeDialog={() => setIsExportDialogOpened(false)}
+            lang={lang}
+            chartRef={chartRef}
+            onDownloadData={onDownloadData}
+            chartType={chartType}
+            inlineLabels={inlineLabels}
+            displayNoteAsTooltip={displayNoteAsTooltip}
+            note={note}
+            parsedSubtitle={parsedSubtitle}
+            parsedTitle={parsedTitle}
+            source={source}
+            imagePreviewUrl={imagePreviewUrl}
+          />
+          <ShareDialog
+            isOpened={isShareDialogOpened}
+            closeDialog={() => setIsShareDialogOpened(false)}
+            lang={lang}
+            imagePreviewUrl={imagePreviewUrl}
+            shareUrl={shareUrl}
+          />
+          <EmbedDialog
+            isOpened={isEmbedDialogOpened}
+            closeDialog={() => setIsEmbedDialogOpened(false)}
+            lang={lang}
+            imagePreviewUrl={imagePreviewUrl}
+            shareUrl={shareUrl}
+          />
+        </>
+      )}
     </>
   );
 };
 
-Toolbox.propTypes = {
+HeaderToolbox.propTypes = {
   chartRef: PropTypes.object.isRequired,
   chartType: PropTypes.string.isRequired,
   inlineLabels: PropTypes.bool.isRequired,
@@ -292,12 +307,12 @@ Toolbox.propTypes = {
   parsedSubtitle: PropTypes.string.isRequired,
   onDownloadData: PropTypes.func,
   onExpandChart: PropTypes.func,
-  isInIframe: PropTypes.bool.isRequired,
   hideExpand: PropTypes.bool.isRequired,
   openChartFullScreen: PropTypes.func.isRequired,
   definition: PropTypes.string,
   note: PropTypes.string,
   source: PropTypes.string,
+  lang: PropTypes.string.isRequired,
   displayNoteAsTooltip: PropTypes.bool.isRequired,
   noteShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
   sourceShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
@@ -307,6 +322,8 @@ Toolbox.propTypes = {
   onActionButtonClick: PropTypes.func.isRequired,
   chartSize: PropTypes.string.isRequired,
   exportDisabled: PropTypes.bool,
+  imagePreviewUrl: PropTypes.string.isRequired,
+  shareUrl: PropTypes.string.isRequired,
 };
 
-export default Toolbox;
+export default HeaderToolbox;

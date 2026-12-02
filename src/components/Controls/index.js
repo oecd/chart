@@ -27,7 +27,6 @@ const Controls = ({
   controlIdForWhichDataLoadingIsPending,
   onControlChange,
   lang,
-  isDisplayedOnRightSide = false,
 }) => {
   const chartSize = useContext(ChartSizeContext);
 
@@ -56,37 +55,29 @@ const Controls = ({
   const sizeCssClass = getSizeCssClass(chartSize);
 
   return R.isEmpty(validControls) ? null : (
-    <>
-      {isDisplayedOnRightSide ? (
-        <div style={{ height: '7px' }} />
-      ) : (
-        <div className={`cb-controls-separator ${sizeCssClass}`} />
-      )}
-      <div
-        className={`cb-controls ${sizeCssClass}`}
-        style={{ display: 'flex', flexWrap: 'wrap' }}
-      >
-        {R.map((c) => {
-          const ControlComponent = getControlForType(c.type);
-          return (
-            <Suspense key={c.id} fallback={<ControlFallback {...c} />}>
-              <ControlComponent
-                key={c.id}
-                vars={vars}
-                changeVar={changeVar}
-                codeLabelMapping={codeLabelMapping}
-                noData={noData}
-                onControlChange={onControlChange}
-                lang={lang}
-                {...R.omit(['codeLabelMapping'], c)}
-                disabled={isDisabled(c.id)}
-                isDisplayedOnRightSide={isDisplayedOnRightSide}
-              />
-            </Suspense>
-          );
-        }, controls)}
-      </div>
-    </>
+    <div
+      className={`cb-controls ${sizeCssClass}`}
+      style={{ display: 'flex', flexWrap: 'wrap' }}
+    >
+      {R.map((c) => {
+        const ControlComponent = getControlForType(c.type);
+        return (
+          <Suspense key={c.id} fallback={<ControlFallback {...c} />}>
+            <ControlComponent
+              key={c.id}
+              vars={vars}
+              changeVar={changeVar}
+              codeLabelMapping={codeLabelMapping}
+              noData={noData}
+              onControlChange={onControlChange}
+              lang={lang}
+              {...R.omit(['codeLabelMapping'], c)}
+              disabled={isDisabled(c.id)}
+            />
+          </Suspense>
+        );
+      }, controls)}
+    </div>
   );
 };
 
@@ -99,7 +90,6 @@ Controls.propTypes = {
   controlIdForWhichDataLoadingIsPending: PropTypes.string,
   onControlChange: PropTypes.func.isRequired,
   lang: PropTypes.string.isRequired,
-  isDisplayedOnRightSide: PropTypes.bool,
 };
 
 export default Controls;

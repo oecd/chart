@@ -119,8 +119,7 @@ export const debugInfoTypes = {
 
 export const maxSupprortedNumberOfDataPoint = 15000;
 
-export const minChartWidthForControlsDisplayOnRightSide = 850;
-export const minChartHeightForControlsDisplayBelow = 280;
+export const minChartHeightForControlsDisplay = 280;
 
 export const chartSpacing = [0, 2, 10, 2];
 export const chartSpacingFullScreenAndExport = [20, 20, 40, 20];

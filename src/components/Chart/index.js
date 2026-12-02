@@ -13,10 +13,12 @@ import { fontColors, fontFamilies } from '../../constants/styling';
 const textPropIsEqualToTrue = (textProp) =>
   textProp === true || textProp === 'true' || textProp === '';
 
-const fallbackErrorMessage = (
-  <CenteredContainer>
+const getFallbackErrorMessage = (hideBorder) => (
+  <CenteredContainer
+    className={`cb-container ${hideBorder ? 'cb-hide-border' : ''}`}
+  >
     <div
-      className="cb-container"
+      className="cb-chart"
       style={{
         fontFamily: fontFamilies.normal,
         color: fontColors.normal,
@@ -40,6 +42,7 @@ const Chart = ({
   hideXAxisLabels = false,
   hideYAxisLabels = false,
   hideLegend = false,
+  hideBorder = false,
   ...otherProps
 }) => {
   const finalWidth = useMemo(
@@ -100,9 +103,14 @@ const Chart = ({
     [hideLegend],
   );
 
+  const finalHideBorder = useMemo(
+    () => textPropIsEqualToTrue(hideBorder),
+    [hideBorder],
+  );
+
   if (lazyLoad === false || lazyLoad === 'false') {
     return (
-      <ChartErrorBoundary fallback={fallbackErrorMessage}>
+      <ChartErrorBoundary fallback={getFallbackErrorMessage(finalHideBorder)}>
         <Component
           width={finalWidth}
           height={finalHeight}
@@ -115,6 +123,7 @@ const Chart = ({
           {...(finalHideXAxisLabels ? { hideXAxisLabels: true } : {})}
           {...(finalHideYAxisLabels ? { hideYAxisLabels: true } : {})}
           {...(finalHideLegend ? { hideLegend: true } : {})}
+          {...(finalHideBorder ? { hideBorder: true } : {})}
           {...R.omit(
             ['hideXAxisLabels', 'hideYAxisLabels', 'hideLegend'],
             otherProps,
@@ -125,7 +134,7 @@ const Chart = ({
   }
 
   return (
-    <ChartErrorBoundary fallback={fallbackErrorMessage}>
+    <ChartErrorBoundary fallback={getFallbackErrorMessage(finalHideBorder)}>
       <LazyLoadComponent
         placeholder={
           <div
@@ -147,6 +156,7 @@ const Chart = ({
           {...(finalHideXAxisLabels ? { hideXAxisLabels: true } : {})}
           {...(finalHideYAxisLabels ? { hideYAxisLabels: true } : {})}
           {...(finalHideLegend ? { hideLegend: true } : {})}
+          {...(finalHideBorder ? { hideBorder: true } : {})}
           {...R.omit(
             ['hideXAxisLabels', 'hideYAxisLabels', 'hideLegend'],
             otherProps,
@@ -176,6 +186,7 @@ Chart.propTypes = {
   hideXAxisLabels: PropTypes.bool,
   hideYAxisLabels: PropTypes.bool,
   hideLegend: PropTypes.bool,
+  hideBorder: PropTypes.bool,
   tooltipContainerId: PropTypes.string,
 };
 

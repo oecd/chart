@@ -27,6 +27,7 @@ const OecdChart = r2wc(Chart, {
     hideXAxisLabels: 'boolean',
     hideYAxisLabels: 'boolean',
     hideLegend: 'boolean',
+    hideBorder: 'boolean',
     tooltipContainerId: 'string',
   },
 });

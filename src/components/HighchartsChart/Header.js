@@ -1,8 +1,8 @@
-import { useMemo, useContext } from 'react';
+import { useContext } from 'react';
 import PropTypes from 'prop-types';
 import * as R from 'ramda';
 
-import Toolbox from './Toolbox';
+import HeaderToolbox from './HeaderToolbox';
 import ChartSizeContext from '../../contexts/ChartSizeContext';
 import { textElementTypes } from '../../constants/styling';
 import { fontStyleForTextElement } from '../../utils/stylingUtil';
@@ -31,12 +31,9 @@ const Header = ({
   actionButtonLabel,
   onActionButtonClick,
   chartRef,
+  imagePreviewUrl,
+  shareUrl,
 }) => {
-  const isInIframe = useMemo(
-    () => window.location !== window.parent.location,
-    [],
-  );
-
   const chartSize = useContext(ChartSizeContext);
 
   if (R.isEmpty(title) && R.isEmpty(subtitle) && hideToolbox) {
@@ -76,7 +73,7 @@ const Header = ({
             flexWrap: 'nowrap',
           }}
         >
-          <Toolbox
+          <HeaderToolbox
             chartRef={chartRef}
             chartType={chartType}
             inlineLabels={inlineLabels}
@@ -84,7 +81,6 @@ const Header = ({
             parsedSubtitle={subtitle}
             onDownloadData={onDownloadData}
             onExpandChart={onExpandChart}
-            isInIframe={isInIframe}
             hideExpand={hideExpand}
             openChartFullScreen={openChartFullScreen}
             definition={definition}
@@ -100,6 +96,8 @@ const Header = ({
             onActionButtonClick={onActionButtonClick}
             chartSize={chartSize}
             exportDisabled={exportDisabled}
+            imagePreviewUrl={imagePreviewUrl}
+            shareUrl={shareUrl}
           />
         </div>
       )}
@@ -131,6 +129,8 @@ Header.propTypes = {
   actionButtonLabel: PropTypes.string.isRequired,
   onActionButtonClick: PropTypes.func.isRequired,
   chartRef: PropTypes.object.isRequired,
+  imagePreviewUrl: PropTypes.string.isRequired,
+  shareUrl: PropTypes.string.isRequired,
 };
 
 export default Header;

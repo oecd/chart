@@ -24,7 +24,6 @@ const ControlTimeSlider = ({
   hideTitle = false,
   isStandalone = false,
   disabled = false,
-  isDisplayedOnRightSide = false,
 }) => {
   const finalLabel = useMemo(() => {
     if (isNilOrEmpty(label) || R.isNil(codeLabelMapping)) {
@@ -59,7 +58,6 @@ const ControlTimeSlider = ({
       hideTitle={hideTitle}
       isStandalone={isStandalone}
       disabled={disabled}
-      isDisplayedOnRightSide={isDisplayedOnRightSide}
     />
   );
 };
@@ -81,7 +79,6 @@ ControlTimeSlider.propTypes = {
   hideTitle: PropTypes.bool,
   isStandalone: PropTypes.bool,
   disabled: PropTypes.bool,
-  isDisplayedOnRightSide: PropTypes.bool,
 };
 
 export default ControlTimeSlider;

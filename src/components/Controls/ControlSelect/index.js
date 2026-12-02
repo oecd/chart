@@ -15,6 +15,7 @@ import { possibleVariables } from '../../../utils/configUtil';
 import {
   MultiValueContainer,
   DropdownIndicator,
+  DropdownIndicatorMultiple,
   OptionLabelSingle,
   createOptionLabelMultiple,
   createOptionLabelMultipleWithStar,
@@ -43,18 +44,16 @@ const ControlSelect = ({
   isStandalone = false,
   sortBy,
   disabled = false,
-  isDisplayedOnRightSide = false,
   lang,
 }) => {
   const selectInstanceId = useId();
-  const finalLang = isNilOrEmpty(lang) || lang === 'default' ? 'en' : lang;
 
   const finalOptions = useMemo(
     () =>
       R.compose(
         R.when(
           () => sortBy === selectControlSortByOptions.label.value,
-          R.sort(R.ascendNatural(finalLang, R.prop('label'))),
+          R.sort(R.ascendNatural(lang, R.prop('label'))),
         ),
         R.map((o) => {
           const codeThatCanContainVars =
@@ -84,7 +83,7 @@ const ControlSelect = ({
           )(o);
         }),
       )(R.reject(R.compose(isNilOrEmpty, R.prop('value')), options || [])),
-    [options, codeLabelMapping, type, sortBy, finalLang],
+    [options, codeLabelMapping, type, sortBy, lang],
   );
 
   const finalLabel = useMemo(() => {
@@ -159,7 +158,7 @@ const ControlSelect = ({
       );
 
       return R.compose(
-        R.sort(R.ascendNatural(finalLang, R.prop('label'))),
+        R.sort(R.ascendNatural(lang, R.prop('label'))),
         R.reduce((acc, item) => {
           const option = R.find(
             R.compose(R.equals(R.toUpper(item)), R.toUpper, R.prop('value')),
@@ -190,7 +189,7 @@ const ControlSelect = ({
       R.compose(R.equals(optionValue), R.toUpper, R.prop('value')),
       finalOptions,
     );
-  }, [vars, varName, finalOptions, multiple, type, finalLang]);
+  }, [vars, varName, finalOptions, multiple, type, lang]);
 
   const starSelectedOptionChanged = useCallback(
     (value) => {
@@ -250,14 +249,16 @@ const ControlSelect = ({
       noOptionMeansAllOptions
         ? { IndicatorSeparator: null }
         : {}),
-      ...(multiple ? { DropdownIndicator } : {}),
+      ...(multiple
+        ? { DropdownIndicator: DropdownIndicatorMultiple }
+        : { DropdownIndicator }),
     }),
     [displayClearAllOptions, noOptionMeansAllOptions, multiple, selectedOption],
   );
 
   const { customSelectTheme, customSelectStyles } = useMemo(
-    () => getBasicStylingConfigs(isStandalone, isDisplayedOnRightSide),
-    [isStandalone, isDisplayedOnRightSide],
+    () => getBasicStylingConfigs(isStandalone),
+    [isStandalone],
   );
 
   return R.isNil(codeLabelMapping) ? (
@@ -269,7 +270,7 @@ const ControlSelect = ({
     />
   ) : (
     <div
-      className={`${isStandalone ? 'cb-control-standalone' : 'cb-control'} ${isDisplayedOnRightSide ? 'cb-control-right-side' : ''}  ${disabled ? 'disabled' : ''}`}
+      className={`${isStandalone ? 'cb-control-standalone' : 'cb-control'} ${disabled ? 'disabled' : ''}`}
       style={{ fontFamily: fontFamilies.normal }}
     >
       {!isNilOrEmpty(finalLabel) && !hideTitle && (
@@ -320,7 +321,6 @@ ControlSelect.propTypes = {
   isStandalone: PropTypes.bool,
   sortBy: PropTypes.string,
   disabled: PropTypes.bool.isRequired,
-  isDisplayedOnRightSide: PropTypes.bool,
   lang: PropTypes.string,
 };
 

@@ -46,12 +46,14 @@ const ChartWithConfig = ({
   var10DefaultValue = null,
   controls,
   hideControls = false,
+  hideBorder = false,
   getControlsWithAvailability = null,
   onVarChange = null,
   paletteId = null,
   colorPalette = null,
   smallerColorPalettes = null,
   highlightColors = null,
+  lang = 'default',
   ...otherProps
 }) => {
   const ChartWithConfigComponent = height
@@ -279,6 +281,13 @@ const ChartWithConfig = ({
 
   const hasHighlightColors = !isNilOrEmpty(highlightColors);
 
+  const finalLang = useMemo(
+    () => (isNilOrEmpty(lang) || lang === 'default' ? 'en' : lang),
+    [lang],
+  );
+
+  const finalHideBorder = useMemo(() => hideBorder ?? false, [hideBorder]);
+
   return (
     <ChartWithConfigComponent
       height={height}
@@ -311,6 +320,8 @@ const ChartWithConfig = ({
       smallerHighlightOutlineColors={
         hasHighlightColors ? null : highlightOutlinePalette.smallers
       }
+      hideBorder={finalHideBorder}
+      lang={finalLang}
       {...otherProps}
     />
   );
@@ -340,12 +351,14 @@ ChartWithConfig.propTypes = {
   var10DefaultValue: PropTypes.string,
   controls: PropTypes.array,
   hideControls: PropTypes.bool,
+  hideBorder: PropTypes.bool,
   onVarChange: PropTypes.func,
   getControlsWithAvailability: PropTypes.func,
   paletteId: PropTypes.string,
   colorPalette: PropTypes.array,
   smallerColorPalettes: PropTypes.array,
   highlightColors: PropTypes.array,
+  lang: PropTypes.string,
 };
 
 export default ChartWithConfig;

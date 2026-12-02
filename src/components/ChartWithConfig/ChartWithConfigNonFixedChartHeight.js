@@ -6,11 +6,8 @@ import * as R from 'ramda';
 import HighchartsChart from '../HighchartsChart';
 import { isNilOrEmpty } from '../../utils/ramdaUtil';
 import Controls from '../Controls';
-import { calcChartSize, getSizeCssClass } from '../../utils/stylingUtil';
-import {
-  minChartHeightForControlsDisplayBelow,
-  minChartWidthForControlsDisplayOnRightSide,
-} from '../../constants/chart';
+import { calcChartSize } from '../../utils/stylingUtil';
+import { minChartHeightForControlsDisplay } from '../../constants/chart';
 import ChartSizeContext from '../../contexts/ChartSizeContext';
 import { fontColors, fontFamilies } from '../../constants/styling';
 import useIsFontLoaded from '../../hook/useIsFontLoaded';
@@ -27,7 +24,8 @@ const ChartWithConfigNonFixedChartHeight = ({
   setControlIdForWhichDataLoadingIsPending,
   onDataReady,
   hideControls = false,
-  lang = 'default',
+  hideBorder,
+  lang,
   ...otherProps
 }) => {
   const {
@@ -35,169 +33,108 @@ const ChartWithConfigNonFixedChartHeight = ({
     height: fullContainerHeight,
     ref: fullContainerRef,
   } = useResizeDetector();
-  const {
-    width: chartWithControlsBelowContainerWidth,
-    height: chartWithControlsBelowContainerHeight,
-    ref: chartWithControlsBelowContainerRef,
-  } = useResizeDetector();
-  const {
-    width: chartOnlyContainerWidth,
-    height: chartOnlyContainerHeight,
-    ref: chartOnlyContainerRef,
-  } = useResizeDetector();
 
   const { height: controlsAutoSizerHeight, ref: controlsRef } =
     useResizeDetector();
 
-  const controlsCanFitOnRightSide = useMemo(
-    () =>
-      fullContainerWidth
-        ? fullContainerWidth >= minChartWidthForControlsDisplayOnRightSide
-        : false,
-    [fullContainerWidth],
-  );
-
   const finalChartHeight = useMemo(() => {
-    if (!chartWithControlsBelowContainerHeight) {
+    if (!fullContainerHeight) {
       return null;
     }
     if (
-      !controlsCanFitOnRightSide &&
-      chartWithControlsBelowContainerHeight - controlsAutoSizerHeight >
-        minChartHeightForControlsDisplayBelow
+      fullContainerHeight - controlsAutoSizerHeight >
+      minChartHeightForControlsDisplay
     ) {
-      return chartWithControlsBelowContainerHeight - controlsAutoSizerHeight;
+      return fullContainerHeight - controlsAutoSizerHeight;
     }
-    return chartWithControlsBelowContainerHeight;
-  }, [
-    chartWithControlsBelowContainerHeight,
-    controlsAutoSizerHeight,
-    controlsCanFitOnRightSide,
-  ]);
+    return fullContainerHeight;
+  }, [fullContainerHeight, controlsAutoSizerHeight]);
 
   const chartSize = useMemo(
     () => calcChartSize(fullContainerWidth, fullContainerHeight),
     [fullContainerWidth, fullContainerHeight],
   );
+
   const isFontLoaded = useIsFontLoaded();
+
+  const isThereControlsToDisplay = !isNilOrEmpty(controls) && !hideControls;
+
+  const controlsAreVisible =
+    finalChartHeight && fullContainerHeight !== finalChartHeight;
 
   return (
     <ChartSizeContext.Provider value={chartSize}>
       <div
         ref={fullContainerRef}
+        className={`cb-container ${hideBorder ? 'cb-hide-border' : ''}`}
         style={{
-          display: 'flex',
+          position: 'relative',
           width: '100%',
           maxWidth: width || '100%',
           height: '100%',
         }}
       >
         <div
-          ref={chartWithControlsBelowContainerRef}
           style={{
-            flex: '2',
             position: 'relative',
-            height: '100%',
-            maxWidth: '100%',
+            width: '0px',
+            height: '0px',
+            overflow: 'visible',
           }}
         >
-          <div
-            style={{
-              position: 'relative',
-              width: '0px',
-              height: '0px',
-              overflow: 'visible',
-            }}
-          >
-            {finalChartHeight && (
+          {finalChartHeight &&
+            (!isThereControlsToDisplay ||
+              (isThereControlsToDisplay && controlsAutoSizerHeight > 0)) && (
               <div
-                className={`cb-container ${getSizeCssClass(chartSize)} ${isFontLoaded ? 'cb-font-loaded' : ''}`}
+                className={isFontLoaded ? 'cb-font-loaded' : ''}
                 style={{
                   fontFamily: fontFamilies.normal,
                   color: fontColors.normal,
-                  width: chartWithControlsBelowContainerWidth,
+                  width: fullContainerWidth,
                   height: finalChartHeight,
-                  boxSizing: 'border-box',
                 }}
               >
-                <div
-                  ref={chartOnlyContainerRef}
-                  style={{ wdth: '100%', height: '100%' }}
-                >
-                  {chartOnlyContainerHeight && (
-                    <HighchartsChart
-                      width={chartOnlyContainerWidth}
-                      height={chartOnlyContainerHeight}
-                      vars={vars}
-                      lang={lang}
-                      onDataReady={onDataReady}
-                      getControlsWithAvailability={getControlsWithAvailability}
-                      {...R.omit(['height'], otherProps)}
-                    />
-                  )}
-                </div>
+                <HighchartsChart
+                  width={fullContainerWidth}
+                  height={finalChartHeight}
+                  vars={vars}
+                  lang={lang}
+                  onDataReady={onDataReady}
+                  getControlsWithAvailability={getControlsWithAvailability}
+                  isFixedChartHeight={false}
+                  isThereControlsToDisplay={
+                    isThereControlsToDisplay && controlsAreVisible
+                  }
+                  isControlPanelOpened
+                  setIsControlPanelOpened={null}
+                  {...R.omit(['height'], otherProps)}
+                />
               </div>
             )}
-          </div>
-          {!controlsCanFitOnRightSide && (
-            <div
-              ref={controlsRef}
-              style={{
-                position: 'relative',
-                top:
-                  finalChartHeight &&
-                  chartWithControlsBelowContainerHeight !== finalChartHeight
-                    ? finalChartHeight
-                    : '-1000px',
-                visibility:
-                  finalChartHeight &&
-                  chartWithControlsBelowContainerHeight !== finalChartHeight
-                    ? 'visible'
-                    : 'hidden',
-              }}
-            >
-              {!isNilOrEmpty(controls) && !hideControls && (
-                <Controls
-                  controls={controls}
-                  vars={vars}
-                  changeVar={changeVar}
-                  codeLabelMapping={codeLabelMappingForControls}
-                  noData={noDataForControls}
-                  controlIdForWhichDataLoadingIsPending={
-                    controlIdForWhichDataLoadingIsPending
-                  }
-                  onControlChange={setControlIdForWhichDataLoadingIsPending}
-                  lang={lang}
-                />
-              )}
-            </div>
+        </div>
+        <div
+          ref={controlsRef}
+          style={{
+            position: 'relative',
+            top: controlsAreVisible ? finalChartHeight : '-1000px',
+            visibility: controlsAreVisible ? 'visible' : 'hidden',
+          }}
+        >
+          {isThereControlsToDisplay && chartSize && (
+            <Controls
+              controls={controls}
+              vars={vars}
+              changeVar={changeVar}
+              codeLabelMapping={codeLabelMappingForControls}
+              noData={noDataForControls}
+              controlIdForWhichDataLoadingIsPending={
+                controlIdForWhichDataLoadingIsPending
+              }
+              onControlChange={setControlIdForWhichDataLoadingIsPending}
+              lang={lang}
+            />
           )}
         </div>
-        {controlsCanFitOnRightSide &&
-          !isNilOrEmpty(controls) &&
-          !hideControls && (
-            <div
-              style={{
-                flex: '1',
-                minWidth: '300px',
-                maxWidth: '430px',
-              }}
-            >
-              <Controls
-                controls={controls}
-                vars={vars}
-                changeVar={changeVar}
-                codeLabelMapping={codeLabelMappingForControls}
-                noData={noDataForControls}
-                controlIdForWhichDataLoadingIsPending={
-                  controlIdForWhichDataLoadingIsPending
-                }
-                onControlChange={setControlIdForWhichDataLoadingIsPending}
-                lang={lang}
-                isDisplayedOnRightSide
-              />
-            </div>
-          )}
       </div>
     </ChartSizeContext.Provider>
   );
@@ -215,7 +152,8 @@ ChartWithConfigNonFixedChartHeight.propTypes = {
   setControlIdForWhichDataLoadingIsPending: PropTypes.func.isRequired,
   onDataReady: PropTypes.func.isRequired,
   hideControls: PropTypes.bool,
-  lang: PropTypes.string,
+  hideBorder: PropTypes.bool.isRequired,
+  lang: PropTypes.string.isRequired,
 };
 
 export default ChartWithConfigNonFixedChartHeight;

@@ -6,6 +6,7 @@ import * as R from 'ramda';
 import StarIcon from '../../Icons/StarIcon';
 import CheckIcon from '../../Icons/CheckIcon';
 import MagnifyingGlassIcon from '../../Icons/MagnifyingGlassIcon';
+import ArrowDownIcon from '../../Icons/ArrowDownIcon';
 
 export const MultiValueContainer = ({ selectProps, data }) => {
   if (selectProps.inputValue !== '') {
@@ -26,6 +27,25 @@ export const MultiValueContainer = ({ selectProps, data }) => {
 };
 
 export const DropdownIndicator = (props) => {
+  const { selectProps } = props;
+
+  return (
+    <components.DropdownIndicator {...props}>
+      <div
+        className="cb-control-select-indicator"
+        style={{
+          display: 'flex',
+          transform: selectProps.menuIsOpen ? 'rotate(180deg)' : 'rotate(0deg)',
+          transition: 'all 250ms',
+        }}
+      >
+        <ArrowDownIcon />
+      </div>
+    </components.DropdownIndicator>
+  );
+};
+
+export const DropdownIndicatorMultiple = (props) => {
   return (
     <components.DropdownIndicator {...props}>
       <div className="cb-control-select-magnifying-glass">

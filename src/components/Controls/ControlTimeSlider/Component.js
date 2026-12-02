@@ -153,7 +153,6 @@ const ControlTimeSlider = ({
   hideTitle,
   isStandalone,
   disabled,
-  isDisplayedOnRightSide,
 }) => {
   const [stateFrequencies, setStateFrequencies] = useState(frequencies);
   useEffect(() => {
@@ -416,7 +415,7 @@ const ControlTimeSlider = ({
 
   return (
     <div
-      className={`${isStandalone ? 'cb-control-standalone' : 'cb-control'} ${isDisplayedOnRightSide ? 'cb-control-right-side' : ''}`}
+      className={isStandalone ? 'cb-control-standalone' : 'cb-control'}
       style={{ fontFamily: fontFamilies.normal }}
     >
       {!isNilOrEmpty(label) && !hideTitle && (
@@ -429,10 +428,7 @@ const ControlTimeSlider = ({
         <div
           style={{
             display: 'flex',
-            padding:
-              isStandalone || isDisplayedOnRightSide
-                ? '10px 0px 12px 0px'
-                : '0px 0px 12px 0px',
+            padding: isStandalone ? '10px 0px 12px 0px' : '0px 0px 12px 0px',
             justifyContent: 'flex-start',
             overflow: 'hidden',
           }}
@@ -553,7 +549,6 @@ ControlTimeSlider.propTypes = {
   hideTitle: PropTypes.bool.isRequired,
   isStandalone: PropTypes.bool.isRequired,
   disabled: PropTypes.bool.isRequired,
-  isDisplayedOnRightSide: PropTypes.bool.isRequired,
 };
 
 export default ControlTimeSlider;

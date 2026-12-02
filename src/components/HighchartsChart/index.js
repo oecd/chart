@@ -16,7 +16,9 @@ import {
 import striptags from 'striptags';
 
 import {
+  animationConfig,
   apiUrl,
+  chartSizes,
   chartTypes,
   dataSourceTypes,
   debugInfoTypes,
@@ -58,8 +60,12 @@ import Spinner from '../Spinner';
 import GenericChart from './GenericChart';
 import Header from './Header';
 import ChartSizeContext from '../../contexts/ChartSizeContext';
-import { fontStyleForTextElement } from '../../utils/stylingUtil';
+import {
+  fontStyleForTextElement,
+  getSizeCssClass,
+} from '../../utils/stylingUtil';
 import { textElementTypes } from '../../constants/styling';
+import FooterToolbox from './FooterToolbox';
 
 // dynamic import for code splitting
 const MapChart = lazy(() => import('./MapChart'));
@@ -96,6 +102,14 @@ customizeHighcharts(Highcharts);
 
 const getAnyVarEmpty = (varNames, vars) =>
   R.compose(R.any(R.isEmpty), R.values, R.pick(R.__, vars))(varNames || []);
+
+const createVarsParam = R.compose(
+  R.join('/'),
+  R.map(encodeURIComponent),
+  R.dropLastWhile((v) => v === '-'),
+  R.map((v) => (R.isEmpty(v) ? '-' : v)),
+  R.values,
+);
 
 const HighchartsChart = ({
   id = 'temp-id',
@@ -184,6 +198,10 @@ const HighchartsChart = ({
   referenceValueCode = null,
   dataLastUpdateDate = null,
   disableAnimation = false,
+  isFixedChartHeight,
+  isThereControlsToDisplay,
+  isControlPanelOpened = null,
+  setIsControlPanelOpened = null,
 }) => {
   const ChartForType = getChartForType(chartType);
 
@@ -325,19 +343,13 @@ const HighchartsChart = ({
         return;
       }
 
+      const varsParam = createVarsParam(vars);
+
+      const configParams = `${id}${
+        R.isEmpty(varsParam) ? '' : `/${varsParam}`
+      }`;
+
       if (anyVarHasChanged || lang !== prevLang) {
-        const varsParam = R.compose(
-          R.join('/'),
-          R.map(encodeURIComponent),
-          R.dropLastWhile((v) => v === '-'),
-          R.map((v) => (R.isEmpty(v) ? '-' : v)),
-          R.values,
-        )(vars);
-
-        const configParams = `${id}${
-          R.isEmpty(varsParam) ? '' : `/${varsParam}`
-        }`;
-
         setIsFetching(true);
         setMergedOptions(null);
         setErrorMessage(null);
@@ -404,6 +416,14 @@ const HighchartsChart = ({
     onDataReady,
     debug,
   ]);
+
+  const chartUrls = useMemo(() => {
+    const varsParam = createVarsParam(vars);
+    return {
+      imagePreviewUrl: `${apiUrl}/api/public/chartConfig/export/${id}${R.isEmpty(varsParam) ? '' : `/${varsParam}`}?format=svg&hideSource&hideNote&width=720&height=360&&lang=${R.toLower(lang)}`,
+      shareUrl: `${apiUrl}/${id}${R.isEmpty(varsParam) ? '' : `/${varsParam}`}?lang=${R.toLower(lang)}`,
+    };
+  }, [vars, id, lang]);
 
   // onDataReady
   useEffect(() => {
@@ -863,7 +883,9 @@ const HighchartsChart = ({
   ]);
 
   const headerRef = useRef(null);
+  const chartContainerRef = useRef(null);
   const footerRef = useRef(null);
+  const footerToolboxRef = useRef(null);
 
   const parsedTitle = useMemo(
     () =>
@@ -935,10 +957,22 @@ const HighchartsChart = ({
 
   // height calculations
   useEffect(() => {
+    const chartContainerStyle = getComputedStyle(chartContainerRef.current);
+    const chartContainerPaddingTop = parseFloat(chartContainerStyle.paddingTop);
+    const chartContainerPaddingBottom = parseFloat(
+      chartContainerStyle.paddingBottom,
+    );
+    const chartContainerVerticalPadding =
+      chartContainerPaddingTop + chartContainerPaddingBottom;
+
+    const innerHeight = height - chartContainerVerticalPadding;
+
     const isThereEnoughSpaceForFooter =
       displayNoteAsTooltip && displaySourceAsTooltip
         ? false
-        : height - footerRef.current.clientHeight >=
+        : innerHeight -
+            footerRef.current.clientHeight -
+            (hideToolbox ? 0 : footerToolboxRef.current.clientHeight) >=
           minChartHeightForFooterDisplay;
 
     setHeaderHeight(headerRef.current.clientHeight);
@@ -948,11 +982,10 @@ const HighchartsChart = ({
     );
 
     setChartHeight(
-      isThereEnoughSpaceForFooter
-        ? height -
-            headerRef.current.clientHeight -
-            footerRef.current.clientHeight
-        : height - headerRef.current.clientHeight,
+      innerHeight -
+        headerRef.current.clientHeight -
+        (hideToolbox ? 0 : footerToolboxRef.current.clientHeight) -
+        (isThereEnoughSpaceForFooter ? footerRef.current.clientHeight : 0),
     );
 
     setAllHeightCalculationsHaveBeenDone(true);
@@ -965,6 +998,7 @@ const HighchartsChart = ({
     source,
     displayNoteAsTooltip,
     displaySourceAsTooltip,
+    hideToolbox,
   ]);
 
   const chartCanBedisplayed =
@@ -1027,6 +1061,8 @@ const HighchartsChart = ({
     () => R.replace(/\r\n/gm, '', customTooltip || ''),
     [customTooltip],
   );
+
+  const animationRendered = useRef(false);
 
   // get create option func inside effect because of lazy loading
   useEffect(() => {
@@ -1142,7 +1178,7 @@ const HighchartsChart = ({
         inlineLabels,
         disableLegendInteraction,
         sortOrder,
-        disableAnimation,
+        disableAnimation: disableAnimation || animationRendered.current,
       });
 
       setMergedOptions(
@@ -1151,6 +1187,12 @@ const HighchartsChart = ({
           optionsOverrideInternal || {},
         ),
       );
+
+      const timer = setTimeout(() => {
+        animationRendered.current = true;
+      }, animationConfig.duration);
+
+      return () => clearTimeout(timer);
     } else {
       setMergedOptions(null);
     }
@@ -1238,94 +1280,152 @@ const HighchartsChart = ({
     }
   }, [dataSourceType, dataLastUpdateDate]);
 
+  const shouldDisplayFooterToolbox = useMemo(() => {
+    if (hideToolbox) {
+      return false;
+    }
+    if (!isThereControlsToDisplay && chartSize === chartSizes.small) {
+      return false;
+    }
+    if (isThereControlsToDisplay && chartSize === chartSizes.small) {
+      return isFixedChartHeight;
+    }
+
+    return true;
+  }, [hideToolbox, isThereControlsToDisplay, chartSize, isFixedChartHeight]);
+
   return (
-    <div>
+    <>
       <div
-        ref={headerRef}
-        style={
-          R.isNil(headerHeight)
-            ? {
-                width,
-                position: 'fixed',
-                visibility: 'hidden',
-              }
-            : {}
-        }
+        ref={chartContainerRef}
+        className={`cb-chart ${getSizeCssClass(chartSize)}`}
+        style={{
+          ...(isThereControlsToDisplay || shouldDisplayFooterToolbox
+            ? { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }
+            : {}),
+        }}
       >
-        {!(
-          isNilOrEmpty(parsedTitle) &&
-          isNilOrEmpty(parsedSubtitle) &&
-          hideToolbox
-        ) && (
-          <Header
-            chartType={chartType}
-            inlineLabels={inlineLabels || false}
-            title={parsedTitle}
-            subtitle={parsedSubtitle}
-            definition={parsedDefinition}
-            lang={lang}
-            note={parsedNote}
-            source={parsedSource}
-            canTitleAndSubtitleBeDisplayed={canTitleAndSubtitleBeDisplayed}
-            displayNoteAsTooltip={displayNoteAsTooltip}
-            noteShouldBeDisplayedInTooltip={noteShouldBeDisplayedInTooltip}
-            sourceShouldBeDisplayedInTooltip={sourceShouldBeDisplayedInTooltip}
-            hideToolbox={hideToolbox}
+        <div
+          ref={headerRef}
+          className={`cb-header-container ${R.isNil(headerHeight) ? 'cb-hidden' : ''}`}
+          style={
+            R.isNil(headerHeight)
+              ? {
+                  width,
+                  position: 'fixed',
+                  visibility: 'hidden',
+                  boxSizing: 'border-box',
+                }
+              : {}
+          }
+        >
+          {!(
+            isNilOrEmpty(parsedTitle) &&
+            isNilOrEmpty(parsedSubtitle) &&
+            hideToolbox
+          ) && (
+            <Header
+              chartType={chartType}
+              inlineLabels={inlineLabels || false}
+              title={parsedTitle}
+              subtitle={parsedSubtitle}
+              definition={parsedDefinition}
+              lang={lang}
+              note={parsedNote}
+              source={parsedSource}
+              canTitleAndSubtitleBeDisplayed={canTitleAndSubtitleBeDisplayed}
+              displayNoteAsTooltip={displayNoteAsTooltip}
+              noteShouldBeDisplayedInTooltip={noteShouldBeDisplayedInTooltip}
+              sourceShouldBeDisplayedInTooltip={
+                sourceShouldBeDisplayedInTooltip
+              }
+              hideToolbox={hideToolbox}
+              exportDisabled={!chartCanBedisplayed}
+              onDownloadData={onDownloadData}
+              onExpandChart={onExpandChart}
+              hideExpand={hideExpand}
+              openChartFullScreen={openChartFullScreen}
+              displayActionButton={displayActionButton}
+              actionButtonLabel={actionButtonLabel}
+              onActionButtonClick={actionButtonClick}
+              tooltipContainerId={tooltipContainerId}
+              chartRef={chartRef}
+              imagePreviewUrl={chartUrls.imagePreviewUrl}
+              shareUrl={chartUrls.shareUrl}
+            />
+          )}
+        </div>
+
+        {chartCanBedisplayed && !R.isNil(mergedOptions) ? (
+          <Suspense
+            fallback={
+              <CenteredContainer height={chartHeight}>
+                <Spinner />
+              </CenteredContainer>
+            }
+          >
+            <ChartForType ref={chartRef} options={mergedOptions} />
+          </Suspense>
+        ) : (
+          <CenteredContainer height={chartHeight}>
+            {!R.isNil(errorMessage) ? errorMessage : <Spinner />}
+          </CenteredContainer>
+        )}
+
+        <div
+          ref={footerRef}
+          className={`cb-footer ${R.isNil(footerHeight) || footerHeight === 0 ? 'cb-hidden' : ''}`}
+          style={
+            R.isNil(footerHeight) || footerHeight === 0
+              ? {
+                  width,
+                  position: 'fixed',
+                  visibility: 'hidden',
+                  boxSizing: 'border-box',
+                  ...fontStyleForTextElement(
+                    textElementTypes.source,
+                    chartSize,
+                  ),
+                }
+              : fontStyleForTextElement(textElementTypes.source, chartSize)
+          }
+        >
+          <div
+            dangerouslySetInnerHTML={{
+              __html: R.compose(
+                R.join(''),
+                R.when(() => !displaySourceAsTooltip, R.append(parsedSource)),
+                R.when(() => !displayNoteAsTooltip, R.append(parsedNote)),
+              )([]),
+            }}
+          />
+        </div>
+      </div>
+      <div ref={footerToolboxRef}>
+        {shouldDisplayFooterToolbox && (
+          <FooterToolbox
+            id={id}
+            isFixedChartHeight={isFixedChartHeight}
+            isThereControlsToDisplay={isThereControlsToDisplay}
+            isControlPanelOpened={isControlPanelOpened}
+            setIsControlPanelOpened={setIsControlPanelOpened}
             exportDisabled={!chartCanBedisplayed}
-            onDownloadData={onDownloadData}
-            onExpandChart={onExpandChart}
-            hideExpand={hideExpand}
-            openChartFullScreen={openChartFullScreen}
-            displayActionButton={displayActionButton}
-            actionButtonLabel={actionButtonLabel}
-            onActionButtonClick={actionButtonClick}
-            tooltipContainerId={tooltipContainerId}
+            lang={lang}
             chartRef={chartRef}
+            onDownloadData={onDownloadData}
+            chartType={chartType}
+            inlineLabels={inlineLabels}
+            displayNoteAsTooltip={displayNoteAsTooltip}
+            note={note}
+            parsedSubtitle={parsedSubtitle}
+            parsedTitle={parsedTitle}
+            source={source}
+            imagePreviewUrl={chartUrls.imagePreviewUrl}
+            shareUrl={chartUrls.shareUrl}
           />
         )}
       </div>
-
-      {chartCanBedisplayed && !R.isNil(mergedOptions) ? (
-        <Suspense
-          fallback={
-            <CenteredContainer height={chartHeight}>
-              <Spinner />
-            </CenteredContainer>
-          }
-        >
-          <ChartForType ref={chartRef} options={mergedOptions} />
-        </Suspense>
-      ) : (
-        <CenteredContainer height={chartHeight}>
-          {!R.isNil(errorMessage) ? errorMessage : <Spinner />}
-        </CenteredContainer>
-      )}
-
-      <div
-        ref={footerRef}
-        className="cb-footer"
-        style={
-          R.isNil(footerHeight) || footerHeight === 0
-            ? {
-                width,
-                position: 'fixed',
-                visibility: 'hidden',
-                ...fontStyleForTextElement(textElementTypes.source, chartSize),
-              }
-            : fontStyleForTextElement(textElementTypes.source, chartSize)
-        }
-      >
-        <div
-          dangerouslySetInnerHTML={{
-            __html: R.compose(
-              R.join(''),
-              R.when(() => !displaySourceAsTooltip, R.append(parsedSource)),
-              R.when(() => !displayNoteAsTooltip, R.append(parsedNote)),
-            )([]),
-          }}
-        />
-      </div>
-    </div>
+    </>
   );
 };
 
@@ -1422,6 +1522,10 @@ HighchartsChart.propTypes = {
   referenceValueCode: PropTypes.string,
   dataLastUpdateDate: PropTypes.string,
   disableAnimation: PropTypes.bool,
+  isFixedChartHeight: PropTypes.bool.isRequired,
+  isThereControlsToDisplay: PropTypes.bool.isRequired,
+  isControlPanelOpened: PropTypes.bool,
+  setIsControlPanelOpened: PropTypes.func,
 };
 
 export default memo(HighchartsChart);

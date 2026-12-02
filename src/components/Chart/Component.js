@@ -12,7 +12,7 @@ import { errorMessages } from '../../constants/chartErrorMessages';
 import { isNilOrEmpty } from '../../utils/ramdaUtil';
 import { fontColors, fontFamilies } from '../../constants/styling';
 
-const Chart = ({ chartId, language, ...otherProps }) => {
+const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
   const [prevChartId, setPrevChartId] = useState(null);
   const [prevLanguage, setPrevLanguage] = useState(null);
   const [chartConfigData, setChartConfigData] = useState({
@@ -155,12 +155,15 @@ const Chart = ({ chartId, language, ...otherProps }) => {
     R.has('error', chartConfigData.chartConfig)
   ) {
     return (
-      <CenteredContainer minHeight={otherProps.height}>
+      <CenteredContainer
+        minHeight={otherProps.height}
+        className={`cb-container ${hideBorder ? 'cb-hide-border' : ''}`}
+      >
         {chartConfigData.isLoading ? (
           <Spinner />
         ) : (
           <div
-            className="cb-container"
+            className="cb-chart"
             style={{
               fontFamily: fontFamilies.normal,
               color: fontColors.normal,
@@ -183,12 +186,14 @@ const Chart = ({ chartId, language, ...otherProps }) => {
       {...finalVars}
       {...R.omit([...possibleVariables], otherProps)}
       onVarChange={changeVarSetByInternalControls}
+      hideBorder={hideBorder}
     />
   );
 };
 
 Chart.propTypes = {
   chartId: PropTypes.string.isRequired,
+  hideBorder: PropTypes.bool,
   ...R.fromPairs(
     R.map((varName) => [varName, PropTypes.string], possibleVariables),
   ),

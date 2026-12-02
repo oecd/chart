@@ -1,14 +1,14 @@
 import { fontColors } from '../constants/styling';
 
-const getOptionPadding = (isMulti, isStandalone, isDisplayedOnRightSide) => {
+const getOptionPadding = (isMulti, isStandalone) => {
   if (isMulti) {
     return '0px';
   }
 
-  return isStandalone || isDisplayedOnRightSide ? '8px 17px' : '4px 7px';
+  return isStandalone ? '8px 17px' : '4px 7px';
 };
 
-const getBasicStylingConfigs = (isStandalone, isDisplayedOnRightSide) => {
+const getBasicStylingConfigs = (isStandalone) => {
   const customSelectTheme = (theme) => ({
     ...theme,
     colors: {
@@ -32,7 +32,7 @@ const getBasicStylingConfigs = (isStandalone, isDisplayedOnRightSide) => {
   const customSelectStyles = {
     control: (provided, state) => ({
       ...provided,
-      padding: isStandalone || isDisplayedOnRightSide ? '10px' : '0px',
+      padding: isStandalone ? '10px' : '0px',
       backgroundColor: '#E8EDF2',
       boxShadow: 'none',
       fontSize: '14px',
@@ -60,11 +60,7 @@ const getBasicStylingConfigs = (isStandalone, isDisplayedOnRightSide) => {
       backgroundColor: getOptionBackgroundColor(state),
       color: !state.isMulti && state.isSelected ? '#ffffff' : fontColors.dark,
       fontSize: '14px',
-      padding: getOptionPadding(
-        state.isMulti,
-        isStandalone,
-        isDisplayedOnRightSide,
-      ),
+      padding: getOptionPadding(state.isMulti, isStandalone),
     }),
     clearIndicator: (provided) => ({
       ...provided,
