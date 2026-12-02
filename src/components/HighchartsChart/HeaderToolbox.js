@@ -110,7 +110,7 @@ const HeaderToolbox = ({
       ]),
     ),
     R.when(
-      () => onExpandChart && !hideExpand,
+      () => !hideExpand,
       R.append({
         label: fullScreenLabel,
         icon: <FullScreenIcon />,
