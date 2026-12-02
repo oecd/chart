@@ -166,9 +166,9 @@ export const createAnnotationPointsForChartType = (
         borderWidth: 0,
         padding: 0,
         distance: 0,
+        allowOverlap: true,
       },
       draggable: '',
-      allowOverlap: true,
       labels: points,
     },
   ];
