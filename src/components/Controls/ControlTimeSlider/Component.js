@@ -477,16 +477,19 @@ const ControlTimeSlider = ({
           pushable={1}
           allowCross={false}
           disabled={R.isEmpty(steps.codes) || disabled}
-          trackStyle={{ backgroundColor: disabled ? '#dee3e9' : '#156DF9' }}
+          trackStyle={{ backgroundColor: disabled ? '#dee3e9' : '#156df9' }}
           railStyle={{
             backgroundColor: '#DEE5ED',
             left: '-8px',
             width: 'calc(100% + 16px)',
           }}
           handleStyle={{
+            width: '16px',
+            height: '16px',
+            marginTop: '-6px',
             opacity: 1,
-            border: 'none',
-            backgroundColor: disabled ? '#dee3e9' : '#156DF9',
+            border: disabled ? '1px solid #dee3e9' : '1px solid #156df9',
+            backgroundColor: '#f6f7f9',
           }}
           ariaLabelForHandle={
             isRange
@@ -515,9 +518,11 @@ const ControlTimeSlider = ({
             </div>
             <div
               style={{
-                padding: '5px',
-                border: '2px solid #DEE5ED',
-                borderRadius: '9px',
+                padding: '4px',
+                backgroundColor: '#156df9',
+                borderRadius: '8px',
+                color: '#fff',
+                fontSize: '13px',
               }}
             >
               {getLabel(currentRange.minCode)}
