@@ -8,11 +8,6 @@ import { referenceCssStyles } from './referenceSymbolStyles';
  */
 const distance = 10;
 
-/** @type (min: number, value: number, max: number) => boolean */
-const isBetween = (min, value, max) => {
-  return min <= value && value <= max;
-};
-
 /**
  * @typedef {typeof chartTypes[keyof typeof chartTypes] | 'default'} chartTypesKey
  * @typedef {(
@@ -104,8 +99,8 @@ const positioningForChartType = {
   [chartTypes.radar]: (_, { index, maxLength }) => {
     const step = 360 / maxLength;
     const halfstep = step / 2;
-    const angle = index * step + halfstep + 270;  // Mathematical and Highcharts starting angle are different, hence the added 270°
-    const radians = angle * Math.PI / 180;
+    const angle = index * step + halfstep + 270; // Mathematical and Highcharts starting angle are different, hence the added 270°
+    const radians = (angle * Math.PI) / 180;
     const hypothenuse = 15;
     let x = hypothenuse * Math.cos(radians);
     let y = hypothenuse * Math.sin(radians);
