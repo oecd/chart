@@ -327,13 +327,16 @@ export const createOptionsForLineChart = ({
     : R.map(R.prop('parsedLabel'), parsedCategories);
 
   const plotBands = createAnnotationPlotBands({
-    positionedBandAnnotations: positionedBandAnnotations,
+    positionedBandAnnotations,
     chartSize,
     showLabelsInline: showAnnotationLabelsInline,
     position: 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType(positionedPointAnnotations, chartTypes.line);
+  const annotationPoints = createAnnotationPointsForChartType(
+    positionedPointAnnotations,
+    chartTypes.line,
+  );
 
   const labelStyle = fontStyleForTextElement(
     textElementTypes.legend,
