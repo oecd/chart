@@ -24,9 +24,9 @@ import {
   referenceGap,
   referenceOuterSize,
 } from './createAnnotationPlotBands';
+import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { createDatapoint } from './createDataPoint';
 import { parseCategories } from './parseCategories';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 
 /**
  * @param {{
@@ -251,7 +251,7 @@ export const createOptionsForStackedChart = ({
   chartSize,
   disableAnimation = false,
   positionedBandAnnotations,
-  positionedPointAnnotations
+  positionedPointAnnotations,
 }) => {
   const horizontal = chartType === chartTypes.stackedRow;
   const area = chartType === chartTypes.stackedArea;
@@ -345,13 +345,16 @@ export const createOptionsForStackedChart = ({
   );
 
   const plotBands = createAnnotationPlotBands({
-    positionedBandAnnotations: positionedBandAnnotations,
+    positionedBandAnnotations,
     chartSize,
     showLabelsInline: showAnnotationLabelsInline,
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType(positionedPointAnnotations, chartType);
+  const annotationPoints = createAnnotationPointsForChartType(
+    positionedPointAnnotations,
+    chartType,
+  );
 
   const marginTop = (() => {
     /** @type {number | undefined} */
@@ -378,11 +381,9 @@ export const createOptionsForStackedChart = ({
       ? referenceOuterSize + referenceGap
       : 0;
 
-  
-
   return {
     annotations: annotationPoints,
-    
+
     custom: customChartOptions,
 
     chart: {
