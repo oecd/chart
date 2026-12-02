@@ -458,10 +458,6 @@ export const createOptionsForMapChart = ({
   disableAnimation = false,
   positionedPointAnnotations,
 }) => {
-  const getCorrespondingAnnotation = (categoryCode) =>
-    positionedPointAnnotations.find((annotation) => {
-      return annotation.categoryCode === categoryCode.toLowerCase();
-    });
 
   const createMapDatapoint = (d) =>
     mapType === mapTypes.normal.value
