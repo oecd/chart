@@ -256,7 +256,7 @@ export const createOptionsForRadarChart = ({
     }
   });
 
-  const annotationPoints = createAnnotationPointsForChartType(pointAnnotationsWithId, chartTypes.radar)
+  const annotationPoints = createAnnotationPointsForChartType(pointAnnotationsWithId, chartTypes.radar, true, data)
 
   return {
     annotations: annotationPoints,

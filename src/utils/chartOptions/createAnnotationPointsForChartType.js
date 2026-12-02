@@ -96,10 +96,10 @@ const positioningForChartType = {
           y: 0,
         };
   },
-  [chartTypes.radar]: (_, { index, maxLength }) => {
+  [chartTypes.radar]: (annotation, { index, maxLength }) => {
     const step = 360 / maxLength;
     const halfstep = step / 2;
-    const angle = index * step + halfstep + 270; // Mathematical and Highcharts starting angle are different, hence the added 270°
+    const angle = (index * step + halfstep + 270) % 360; // Mathematical and Highcharts starting angle are different, hence the added 270°
     const radians = (angle * Math.PI) / 180;
     const hypothenuse = 15;
     let x = hypothenuse * Math.cos(radians);
@@ -125,17 +125,25 @@ const positioningForChartType = {
  * @param {import('./annotation').PositionedPointAnnotation[]} positionedPointAnnotations
  * @param {typeof chartTypes[keyof typeof chartTypes] | 'default'} chartType
  * @param {boolean} onlyOneSeries
+ * @param {any} data
  */
 export const createAnnotationPointsForChartType = (
   positionedPointAnnotations,
   chartType,
   onlyOneSeries = false,
+  data,
 ) => {
   const positioningFunc =
     positioningForChartType[chartType] ?? positioningForChartType.default;
 
+  /** @type {Map<string, number>} */
+  const categoryCodeToIndex = new Map(
+    data.categories.map(({ code }, index) => [code.toLowerCase(), index]),
+  );
+
   const points = positionedPointAnnotations.map((annotation, index) => {
     const referenceLetter = getReferenceLetter(annotation.referenceIndex);
+    const categoryIndex = categoryCodeToIndex.get(annotation.categoryCode);
     const point =
       chartType === chartTypes.radar
         ? annotation.point
@@ -150,8 +158,8 @@ export const createAnnotationPointsForChartType = (
       point: point,
       ...positioningFunc(annotation, {
         onlyOneSeries,
-        index,
-        maxLength: positionedPointAnnotations.length,
+        index: categoryIndex,
+        maxLength: data.categories.length,
       }),
     };
   });
