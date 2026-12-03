@@ -15,7 +15,7 @@
 
 ## Build & Development
 
-- **Build:** `npm run build` (uses Rollup, see `rollup.config.js`).
+- **Build:** `npm run build` (uses Rolldown, see `rolldown.config.js`).
 - **Lint:** `npm run lint` (ESLint, Prettier, Husky pre-commit hooks).
 - **Testing:** Jest with React Testing Library configured (`jest.config.js`, `src/setupTests.js`).
 - **Environment:** API endpoint set via `.env` (`API_URL`).
@@ -29,7 +29,7 @@
 - Follows functional React patterns, minimal class components.
 - Uses `highcharts`, `highcharts-react-official`, and other visualization dependencies.
 - Styling via `index.css` and component-level CSS.
-- Uses Babel for transpilation (see Rollup config for details).
+- Uses Babel for transpilation (see Rolldown config for details).
 - Prefer destructuring for React props and state.
 
 ## Integration & Usage
@@ -42,7 +42,7 @@
 ## Notable Project-Specific Details
 
 - Controls and chart sizing: see README for sizing strategies and how controls affect layout.
-- API URL is injected at build time via Rollup plugin and `.env`.
+- API URL is injected at build time via a plugin and `.env`.
 - Peer dependencies: React and ReactDOM 18+ required in host app.
 - Testing setup with Jest, React Testing Library, and comprehensive mocks for Highcharts and browser APIs.
 
@@ -75,4 +75,4 @@
 
 ---
 
-For more, see `README.md`, `rollup.config.js`, `src/components/Chart/Component.js`, and `TESTING.md`.
+For more, see `README.md`, `rolldown.config.js`, `src/components/Chart/Component.js`, and `TESTING.md`.

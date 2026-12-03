@@ -9,7 +9,7 @@ import 'highcharts/es-modules/masters/modules/broken-axis.src';
 import 'highcharts/es-modules/masters/modules/annotations.src';
 import 'highcharts/es-modules/masters/modules/exporting.src';
 import 'highcharts/es-modules/masters/modules/export-data.src';
-import HighchartsReact from 'highcharts-react-official';
+import { HighchartsReact } from 'highcharts-react-official';
 
 const GenericChart = forwardRef(({ options }, ref) => (
   <HighchartsReact

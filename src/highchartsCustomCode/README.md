@@ -6,7 +6,7 @@ Code in this folder is used both:
 - by the custom export server (https://github.com/oecd/oecd-highcharts-export-server)
 
 In order to make it usable by the cstom export server an UMD bundle is made from `src/index-custom-export-server.js`
-(see `rollup.config.js`)
+(see `rolldown.config.js`)
 
 Then Chart.builder makes it available under
 `{Chart.Builder url}/static-js/customExportServerUmd.js` (see `scripts/expose-custom-export-server-umd.js` in the Chart.builder repo)

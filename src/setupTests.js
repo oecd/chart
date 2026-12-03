@@ -58,4 +58,5 @@ jest.mock('highcharts/es-modules/masters/highcharts.src', () => ({
 jest.mock('highcharts-react-official', () => ({
   __esModule: true,
   default: jest.fn(() => null),
+  HighchartsReact: jest.fn(() => null),
 }));

@@ -1,15 +1,12 @@
 /*global process*/
 import replace from '@rollup/plugin-replace';
-import resolve from '@rollup/plugin-node-resolve';
 import babel from '@rollup/plugin-babel';
-import commonjs from '@rollup/plugin-commonjs';
 import external from 'rollup-plugin-peer-deps-external';
-import json from '@rollup/plugin-json';
 import postcss from 'rollup-plugin-postcss';
-import terser from '@rollup/plugin-terser';
 import nodePolyfills from 'rollup-plugin-polyfill-node';
 import externalGlobals from 'rollup-plugin-external-globals';
 import dotenv from 'dotenv';
+import { esmExternalRequirePlugin } from 'rolldown/plugins';
 
 dotenv.config();
 
@@ -19,23 +16,25 @@ const env = process.env.NODE_ENV || 'production';
 export default [
   {
     input: './src/index.js',
+    moduleTypes: { '.css': 'js' },
     output: [
       {
         dir: 'dist/esm',
         format: 'esm',
+        minify: true,
         sourcemap: true,
         entryFileNames: () => 'index.js',
       },
     ],
-    external: [/@babel\/runtime/],
     plugins: [
       replace({
         'process.env.NODE_ENV': JSON.stringify(env),
         'process.env.API_URL': JSON.stringify(apiUrl),
         preventAssignment: true,
       }),
-      external(),
-      resolve(),
+      esmExternalRequirePlugin({
+        external: [/^react(?:\/|$)/, /^react-dom(?:\/|$)/, /^@babel\/runtime/],
+      }),
       babel({
         presets: [
           '@babel/preset-env',
@@ -45,31 +44,30 @@ export default [
         exclude: [/node_modules/],
         babelHelpers: 'runtime',
       }),
-      commonjs(),
-      json(),
       postcss(),
-      terser(),
     ],
   },
   {
     input: './src/index-util.js',
+    moduleTypes: { '.css': 'js' },
     output: [
       {
         dir: 'dist/esm',
         format: 'esm',
+        minify: true,
         sourcemap: true,
         entryFileNames: () => 'util.js',
       },
     ],
-    external: [/@babel\/runtime/],
     plugins: [
       replace({
         'process.env.NODE_ENV': JSON.stringify(env),
         'process.env.API_URL': JSON.stringify(apiUrl),
         preventAssignment: true,
       }),
-      external(),
-      resolve(),
+      esmExternalRequirePlugin({
+        external: [/^react(?:\/|$)/, /^react-dom(?:\/|$)/, /^@babel\/runtime/],
+      }),
       babel({
         presets: [
           '@babel/preset-env',
@@ -79,18 +77,17 @@ export default [
         exclude: [/node_modules/],
         babelHelpers: 'runtime',
       }),
-      commonjs(),
-      json(),
       postcss(),
-      terser(),
     ],
   },
   {
     input: './src/index-browser.js',
+    moduleTypes: { '.css': 'js' },
     output: [
       {
         dir: 'dist/browser',
         format: 'esm',
+        minify: true,
         sourcemap: true,
         entryFileNames: () => 'oecd-chart-latest.js',
       },
@@ -102,7 +99,6 @@ export default [
         'process.env.NEXT_PUBLIC_CHART_LIB_API_URL': JSON.stringify(apiUrl),
         preventAssignment: true,
       }),
-      resolve(),
       babel({
         presets: [
           '@babel/preset-env',
@@ -111,16 +107,16 @@ export default [
         exclude: [/node_modules/],
         babelHelpers: 'bundled',
       }),
-      commonjs(),
       nodePolyfills(),
+      esmExternalRequirePlugin({
+        external: ['react', 'react-dom', 'react-dom/client'],
+      }),
       externalGlobals({
         react: 'React',
         'react-dom': 'ReactDOM',
         'react-dom/client': 'ReactDOMClient',
       }),
-      json(),
       postcss(),
-      terser(),
     ],
   },
   {
@@ -129,6 +125,7 @@ export default [
       {
         dir: 'dist/umd',
         format: 'umd',
+        minify: true,
         sourcemap: true,
         entryFileNames: () => 'customExportServerUmd.js',
         name: 'customExportServerUmd',
@@ -142,9 +139,6 @@ export default [
         preventAssignment: true,
       }),
       external(),
-      resolve(),
-      commonjs(),
-      terser(),
     ],
   },
 ];

@@ -53,6 +53,12 @@ const eslintConfig = [
       globals: globals.node,
     },
   },
+  {
+    files: ['tests/**'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
 ];
 
 export default eslintConfig;

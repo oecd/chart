@@ -115,8 +115,12 @@ Once loaded, charts can be used as follow:
 
 ### Building
 
+Rolldown requires Node.js 20.19+ (20.x) or 22.12+.
+All bundles use Rolldown's native minifier and include source maps.
+
 ```shell
 npm run build
+npm run test:build
 ```
 
 ### Testing
