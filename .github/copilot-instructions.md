@@ -1,5 +1,11 @@
 # Copilot Instructions for OECD Chart Library
 
+## Shared Instructions
+
+- Before responding, read and follow the applicable `.github/instructions/**/*.instructions.md` files, including for requests without file context.
+- Instruction files intended for every task should use `applyTo: '**'`. Keep their guidance consistent with this file.
+- For implementation requests, follow the Planner → Implementer → Reviewer workflow in `.github/instructions/implementation-workflow.instructions.md`.
+
 ## Project Overview
 
 - This is a modular React charting library for embedding OECD charts in web applications.
@@ -37,7 +43,7 @@
 
 - Controls and chart sizing: see README for sizing strategies and how controls affect layout.
 - API URL is injected at build time via Rollup plugin and `.env`.
-- Peer dependencies: React 18+ required in host app.
+- Peer dependencies: React and ReactDOM 18+ required in host app.
 - Testing setup with Jest, React Testing Library, and comprehensive mocks for Highcharts and browser APIs.
 
 ## Testing Framework

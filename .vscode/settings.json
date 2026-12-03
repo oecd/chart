@@ -26,6 +26,9 @@
 
   "javascript.updateImportsOnPaste.enabled": false,
 
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "chat.includeApplyingInstructions": true,
+
   "editor.formatOnSave": true,
 
   "eslint.workingDirectories": [
