@@ -16,14 +16,14 @@ const getMinHeight = (
       (h) => `${h}px`,
       R.when(() => hasFrequencyButtons, R.add(57)),
       R.when(() => !hideTitle && !isNilOrEmpty(label), R.add(18)),
-    )(type === controlTypes.timeSlider.value ? 58 : 51);
+    )(51);
   }
 
   return R.compose(
     (h) => `${h}px`,
     R.when(() => hasFrequencyButtons, R.add(47)),
     R.when(() => !isNilOrEmpty(label), R.add(18)),
-  )(type === controlTypes.timeSlider.value ? 56 : 43);
+  )(type === controlTypes.timeSlider.value ? 50 : 43);
 };
 
 const ControlFallback = ({
