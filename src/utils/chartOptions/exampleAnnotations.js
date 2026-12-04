@@ -37,16 +37,14 @@ export const exampleAnnotations = [
     type: 'band',
     fromCategoryCode: 'Grapes',
     toCategoryCode: 'Pineapple',
-    label:
-      'Grapes ↔ Pineapple Quand un pingouin prend un goûter, les autres pingouins prennent un goûter, et ça fait beaucoup de goûters pour les pingouins.',
+    label: 'Grapes ↔ Pineapple The quick brown fox jumps over the lazy dog.',
     showLabelInline: false,
   },
   {
     type: 'band',
     fromCategoryCode: 'Avocado',
     toCategoryCode: 'Avocado',
-    label:
-      'Avocado ↔ Avocado Quand un pingouin prend un goûter, les autres pingouins prennent un goûter, et ça fait beaucoup de goûters pour les pingouins.',
+    label: 'Avocado ↔ Avocado The quick brown fox jumps over the lazy dog.',
     showLabelInline: false,
   },
 
