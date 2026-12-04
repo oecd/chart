@@ -41,8 +41,6 @@ import { createOptionsForStackedChart } from './createOptionsForStackedChart';
 import { getBaselineAndHighlightCodes } from './getBaselineAndHighlightCodes';
 import { getSmallerPalette } from './getSmallerPalette';
 
-const mapsUtil = import('../mapsUtil');
-
 /**
  * @param {Function} createOptionsFuncForChartType
  */
@@ -365,7 +363,9 @@ export const getCreateOptionsFuncForChartType = async (chartType) => {
       return createChartOptionsFunc(createOptionsForStackedChart);
 
     case chartTypes.map:
-      return createChartOptionsFunc((await mapsUtil).createOptionsForMapChart);
+      return createChartOptionsFunc(
+        (await import('../mapsUtil')).createOptionsForMapChart,
+      );
 
     case chartTypes.symbol:
     case chartTypes.scatter:
