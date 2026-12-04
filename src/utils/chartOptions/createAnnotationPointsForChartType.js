@@ -144,7 +144,6 @@ export const createAnnotationPointsForChartType = ({
   chartType,
   data,
 }) => {
-  console.log('data', data);
   const onlyOneSeries = data.series.length === 1;
   const positioningFunc =
     positioningForChartType[chartType] ?? defaultPositioningFunc;
