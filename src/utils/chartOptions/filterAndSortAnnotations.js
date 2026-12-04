@@ -36,7 +36,7 @@ const getTimeRange = (categories, categoriesFrequency) => {
  * @returns {import('./annotation').Annotation[]}
  */
 export const filterAndSortAnnotations = (data, annotations) => {
-  if (!data || !data.categories || data.categories.length === 0) {
+  if (data.categories.length === 0) {
     return [];
   }
 
@@ -52,7 +52,6 @@ export const filterAndSortAnnotations = (data, annotations) => {
     categoriesFrequency,
   );
 
-  /** @type {Map<string, number>} */
   const categoryCodeToIndex = new Map(
     data.categories.map(({ code }, index) => [code.toLowerCase(), index]),
   );
@@ -62,14 +61,16 @@ export const filterAndSortAnnotations = (data, annotations) => {
   );
 
   /**
-   * @param {import('./annotation').PointAnnotation}} annotation
-   * @returns number
+   * @param {import('./annotation').PointAnnotation} annotation
+   * @returns {number | null}
    */
   const getCorrespondingDataPointFor = (annotation) => {
     const { categoryCode, seriesCode } = annotation;
     const categoryIndex = categoryCodeToIndex.get(categoryCode);
     const seriesIndex = seriesCodeToIndex.get(seriesCode);
-    if (R.any(R.isNil, [categoryIndex, seriesIndex])) return null;
+    if (categoryIndex === undefined || seriesIndex === undefined) {
+      return null;
+    }
 
     return R.flow(data.series, [
       R.pluck('data'),
@@ -96,7 +97,10 @@ export const filterAndSortAnnotations = (data, annotations) => {
       // Point annotation: Point needs to appear in the categories explicitly
       // and needs a corresponding datapoint in the series
       if (categoryCode) {
-        return categoryCodeToIndex.has(categoryCode) && !R.isNil(getCorrespondingDataPointFor(annotation));
+        return (
+          categoryCodeToIndex.has(categoryCode) &&
+          !R.isNil(getCorrespondingDataPointFor(annotation))
+        );
       }
       // Band annotation, categories are dates: from and to categories
       // need to appear in the time range implicitly.

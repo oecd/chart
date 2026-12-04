@@ -31,7 +31,7 @@ export const createPositionedAnnotations = ({
   annotations,
   categoriesFrequency,
   chartType,
-  stacking
+  stacking,
 }) => {
   if (data.series.length === 0) {
     return {
@@ -77,7 +77,7 @@ export const createPositionedAnnotations = ({
         categoriesFrequency,
         areCategoriesDates: data.areCategoriesDates,
         chartType,
-        stacking
+        stacking,
       })
     : [];
 
