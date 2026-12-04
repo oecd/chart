@@ -10,10 +10,6 @@ import { referenceCssStyles } from './referenceSymbolStyles';
 const distance = 10;
 
 /**
- * @typedef {typeof chartTypes[keyof typeof chartTypes] | 'default'} ChartTypesKey
- */
-
-/**
  * @typedef {(
  *   annotation: import('./annotation').PositionedPointAnnotation,
  *   options: { onlyOneSeries: boolean; index: number; maxLength: number; }
@@ -31,7 +27,7 @@ const defaultPositioningFunc = () => {
 };
 
 /**
- * @type {{ [key in ChartTypesKey]?: PositioningFunc }}
+ * @type {{ [key in import('./annotation').ChartType]?: PositioningFunc }}
  */
 const positioningForChartType = {
   [chartTypes.line]: () => {
@@ -132,7 +128,7 @@ const positioningForChartType = {
 /**
  * @param {{
  * positionedPointAnnotations: import('./annotation').PositionedPointAnnotation[],
- * chartType: typeof chartTypes[keyof typeof chartTypes] | 'default',
+ * chartType: import('./annotation').ChartType,
  * data: {
  *   series: { code: string }[];
  *   categories: { code: string }[];
