@@ -1,4 +1,5 @@
 //  @ts-check
+import * as R from 'ramda';
 import { chartTypes } from '../../constants/chart';
 import { getReferenceLetter } from './getReferenceLetter';
 import { referenceCssStyles } from './referenceSymbolStyles';
@@ -9,13 +10,28 @@ import { referenceCssStyles } from './referenceSymbolStyles';
 const distance = 10;
 
 /**
- * @typedef {typeof chartTypes[keyof typeof chartTypes] | 'default'} chartTypesKey
+ * @typedef {typeof chartTypes[keyof typeof chartTypes] | 'default'} ChartTypesKey
+ */
+
+/**
  * @typedef {(
  *   annotation: import('./annotation').PositionedPointAnnotation,
- *   options: {[key: string]: any}
- * ) => import('highcharts').AnnotationsLabelOptions} positioningFunc
- *
- * @type {{ [key in chartTypesKey]: positioningFunc }}
+ *   options: { onlyOneSeries: boolean; index: number; maxLength: number; }
+ * ) => import('highcharts').AnnotationsLabelOptions} PositioningFunc
+ */
+
+/** @type {PositioningFunc} */
+const defaultPositioningFunc = () => {
+  return {
+    align: 'left',
+    verticalAlign: 'middle',
+    x: 0,
+    y: 0,
+  };
+};
+
+/**
+ * @type {{ [key in ChartTypesKey]?: PositioningFunc }}
  */
 const positioningForChartType = {
   [chartTypes.line]: () => {
@@ -111,21 +127,16 @@ const positioningForChartType = {
       y,
     };
   },
-  default: () => {
-    return {
-      align: 'left',
-      verticalAlign: 'middle',
-      x: 0,
-      y: 0,
-    };
-  },
 };
 
 /**
  * @param {import('./annotation').PositionedPointAnnotation[]} positionedPointAnnotations
  * @param {typeof chartTypes[keyof typeof chartTypes] | 'default'} chartType
  * @param {boolean} onlyOneSeries
- * @param {any} data
+ * @param {{
+ * series: { code: string }[];
+ * categories: { code: string }[];
+ * }} data
  */
 export const createAnnotationPointsForChartType = (
   positionedPointAnnotations,
@@ -134,35 +145,38 @@ export const createAnnotationPointsForChartType = (
   data,
 ) => {
   const positioningFunc =
-    positioningForChartType[chartType] ?? positioningForChartType.default;
+    positioningForChartType[chartType] ?? defaultPositioningFunc;
 
   /** @type {Map<string, number>} */
   const categoryCodeToIndex = new Map(
     data.categories.map(({ code }, index) => [code.toLowerCase(), index]),
   );
 
-  const points = positionedPointAnnotations.map((annotation, index) => {
-    const referenceLetter = getReferenceLetter(annotation.referenceIndex);
-    const categoryIndex = categoryCodeToIndex.get(annotation.categoryCode);
-    const point =
-      chartType === chartTypes.radar
-        ? annotation.point
-        : {
-            x: annotation.x,
-            y: annotation.y,
-            xAxis: 0,
-            yAxis: 0,
-          };
-    return {
-      text: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
-      point: point,
-      ...positioningFunc(annotation, {
-        onlyOneSeries,
-        index: categoryIndex,
-        maxLength: data.categories.length,
-      }),
-    };
-  });
+  const points = positionedPointAnnotations
+    .map((annotation) => {
+      const referenceLetter = getReferenceLetter(annotation.referenceIndex);
+      const categoryIndex = categoryCodeToIndex.get(annotation.categoryCode);
+      if (categoryIndex === undefined) return;
+      const point =
+        chartType === chartTypes.radar
+          ? annotation.point
+          : {
+              x: annotation.x,
+              y: annotation.y,
+              xAxis: 0,
+              yAxis: 0,
+            };
+      return {
+        text: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+        point: point,
+        ...positioningFunc(annotation, {
+          onlyOneSeries,
+          index: categoryIndex,
+          maxLength: data.categories.length,
+        }),
+      };
+    })
+    .filter(R.isNotNil);
 
   /** @type {import("highcharts").AnnotationsOptions[]} */
   const result = [

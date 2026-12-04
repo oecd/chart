@@ -336,6 +336,8 @@ export const createOptionsForLineChart = ({
   const annotationPoints = createAnnotationPointsForChartType(
     positionedPointAnnotations,
     chartTypes.line,
+    data.series.length === 1,
+    data,
   );
 
   const labelStyle = fontStyleForTextElement(
