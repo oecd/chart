@@ -26,8 +26,8 @@ export const normalizeAnnotationCodes = (data, annotations) => {
         const { seriesCode, categoryCode } = annotation;
 
         const resultSeries = identify(seriesCode, 'series');
+        // Drop point annotations whose series/category does not appear in the data
         if (!resultSeries) return;
-
         const resultCategory = identify(categoryCode, 'category');
         if (!resultCategory) return;
 
@@ -42,15 +42,16 @@ export const normalizeAnnotationCodes = (data, annotations) => {
         const { fromCategoryCode, toCategoryCode } = annotation;
 
         const resultFromCategory = identify(fromCategoryCode, 'category');
-        if (!resultFromCategory) return;
         const resultToCategory = identify(toCategoryCode, 'category');
-        if (!resultToCategory) return;
 
         /** @type {import('./annotation').BandAnnotation} */
         annotationWithCodes = {
           ...annotation,
-          fromCategoryCode: resultFromCategory.code,
-          toCategoryCode: resultToCategory.code,
+          // Allow band annotations whose series/category does not appear in the data
+          // explicitly. This allows a band annotation from e.g. 2011-2013 when
+          // there are data points for 2010 and 2014.
+          fromCategoryCode: resultFromCategory?.code ?? fromCategoryCode,
+          toCategoryCode: resultToCategory?.code ?? toCategoryCode,
         };
       }
 
