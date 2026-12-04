@@ -354,6 +354,8 @@ export const createOptionsForStackedChart = ({
   const annotationPoints = createAnnotationPointsForChartType(
     positionedPointAnnotations,
     chartType,
+    data.series.length === 1,
+    data,
   );
 
   const marginTop = (() => {
