@@ -351,12 +351,11 @@ export const createOptionsForStackedChart = ({
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType(
+  const annotationPoints = createAnnotationPointsForChartType({
     positionedPointAnnotations,
     chartType,
-    data.series.length === 1,
     data,
-  );
+  });
 
   const marginTop = (() => {
     /** @type {number | undefined} */

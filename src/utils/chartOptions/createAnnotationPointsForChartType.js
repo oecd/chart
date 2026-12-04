@@ -130,20 +130,22 @@ const positioningForChartType = {
 };
 
 /**
- * @param {import('./annotation').PositionedPointAnnotation[]} positionedPointAnnotations
- * @param {typeof chartTypes[keyof typeof chartTypes] | 'default'} chartType
- * @param {boolean} onlyOneSeries
  * @param {{
- * series: { code: string }[];
- * categories: { code: string }[];
- * }} data
+ * positionedPointAnnotations: import('./annotation').PositionedPointAnnotation[],
+ * chartType: typeof chartTypes[keyof typeof chartTypes] | 'default',
+ * data: {
+ *   series: { code: string }[];
+ *   categories: { code: string }[];
+ * }
+ * }} options
  */
-export const createAnnotationPointsForChartType = (
+export const createAnnotationPointsForChartType = ({
   positionedPointAnnotations,
   chartType,
-  onlyOneSeries = false,
   data,
-) => {
+}) => {
+  console.log('data', data);
+  const onlyOneSeries = data.series.length === 1;
   const positioningFunc =
     positioningForChartType[chartType] ?? defaultPositioningFunc;
 
