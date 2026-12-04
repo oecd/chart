@@ -333,12 +333,11 @@ export const createOptionsForLineChart = ({
     position: 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType(
+  const annotationPoints = createAnnotationPointsForChartType({
     positionedPointAnnotations,
-    chartTypes.line,
-    data.series.length === 1,
+    chartType: chartTypes.line,
     data,
-  );
+  });
 
   const labelStyle = fontStyleForTextElement(
     textElementTypes.legend,
