@@ -298,12 +298,13 @@ export const createOptionsForScatterChart = ({
       })
     : null;
 
-  const onlyOneSeries = data.series.length === 1 ? true : false;
+  const onlyOneSeries = data.series.length === 1;
 
   const annotationPoints = createAnnotationPointsForChartType(
     positionedPointAnnotations,
     chartType,
     onlyOneSeries,
+    data,
   );
 
   return {
