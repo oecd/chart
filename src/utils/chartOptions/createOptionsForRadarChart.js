@@ -24,9 +24,9 @@ import {
   calcRadarPaneSize,
   fontStyleForTextElement,
 } from '../stylingUtil';
+import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
@@ -241,22 +241,28 @@ export const createOptionsForRadarChart = ({
     areCategoriesDates: data.areCategoriesDates,
   };
 
-  const pointAnnotationsWithId = positionedPointAnnotations.map((annotation) => {
-    const seriesCodeLowercase = annotation.seriesCode.toLowerCase();
-    const categoryCodeLowercase = annotation.categoryCode.toLowerCase();
-    return {
-      categoryCode: annotation.categoryCode,
-      id: annotation.id,
-      label: annotation.label,
-      referenceIndex: annotation.referenceIndex,
-      seriesCode: annotation.seriesCode,
-      showLabelInline: annotation.showLabelInline,
-      type: annotation.type,
-      point: `${seriesCodeLowercase}-${categoryCodeLowercase}`,
-    }
-  });
+  const pointAnnotationsWithId = positionedPointAnnotations.map(
+    (annotation) => {
+      const seriesCodeLowercase = annotation.seriesCode.toLowerCase();
+      const categoryCodeLowercase = annotation.categoryCode.toLowerCase();
+      return {
+        categoryCode: annotation.categoryCode,
+        id: annotation.id,
+        label: annotation.label,
+        referenceIndex: annotation.referenceIndex,
+        seriesCode: annotation.seriesCode,
+        showLabelInline: annotation.showLabelInline,
+        type: annotation.type,
+        point: `${seriesCodeLowercase}-${categoryCodeLowercase}`,
+      };
+    },
+  );
 
-  const annotationPoints = createAnnotationPointsForChartType(pointAnnotationsWithId, chartTypes.radar, true, data)
+  const annotationPoints = createAnnotationPointsForChartType({
+    positionedPointAnnotations: pointAnnotationsWithId,
+    chartType: chartTypes.radar,
+    data,
+  });
 
   return {
     annotations: annotationPoints,
