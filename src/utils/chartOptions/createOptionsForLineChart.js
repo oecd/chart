@@ -28,6 +28,7 @@ import { createAnnotationPointsForChartType } from './createAnnotationPointsForC
 import { createDatapoint } from './createDataPoint';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
+import { getReferenceLetter } from './getReferenceLetter';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
@@ -178,6 +179,17 @@ export const createOptionsForLineChart = ({
               )
             : null;
 
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return annotation.categoryCode === categoryCodeLowercase && annotation.seriesCode === seriesCodeLowercase;
+          },
+        );
+
+        const referenceLetter = correspondingAnnotation
+          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+          : '';
+        
+        
         const customPointOptions = {
           ...dataPoint.custom,
           // For time scales, `point.category` contains timestamps,
@@ -190,6 +202,8 @@ export const createOptionsForLineChart = ({
           isSeriesHighlighted,
           isCategoryHighlighted,
           highlightColor,
+          hasAnnotation: R.isNotNil(correspondingAnnotation),
+          referenceLetter,
         };
 
         return {
@@ -247,18 +261,25 @@ export const createOptionsForLineChart = ({
       },
       color: seriesColor,
 
-      dataLabels: inlineLabels
-        ? null
-        : {
-            ...R.prop('dataLabels', formatters),
-            style: {
-              ...fontStyleForTextElement(textElementTypes.legend, chartSize),
-              color: dataLabelColor,
-              textShadow:
-                '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
-              textOutline: 'none',
+      dataLabels: [
+        inlineLabels
+          ? null
+          : {
+              ...R.prop('dataLabels', formatters),
+              style: {
+                ...fontStyleForTextElement(textElementTypes.legend, chartSize),
+                color: dataLabelColor,
+                textShadow:
+                  '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
+                textOutline: 'none',
+              },
             },
-          },
+        {
+          enabled: true,
+          format: '{getReferenceSymbolForAnnotation}',
+          useHTML: true,
+        },
+      ],
       ...(isSeriesHighlighted ? { zIndex: 1 } : null),
     };
   }, data.series);
@@ -333,12 +354,6 @@ export const createOptionsForLineChart = ({
     position: 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations,
-    chartType: chartTypes.line,
-    data,
-  });
-
   const labelStyle = fontStyleForTextElement(
     textElementTypes.legend,
     chartSize,
@@ -357,8 +372,6 @@ export const createOptionsForLineChart = ({
   })();
 
   return {
-    annotations: annotationPoints,
-
     custom: customChartOptions,
 
     chart: {
