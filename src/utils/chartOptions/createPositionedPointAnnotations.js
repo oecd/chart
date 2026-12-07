@@ -35,7 +35,6 @@ export const createPositionedPointAnnotations = ({
   /**
    * @type {Map<string, {
    *   datapoints: number[],
-   *   maximum: number,
    *   midpoints: number[],
    *   total: number,
    *   stackedValues: number[],
@@ -48,7 +47,6 @@ export const createPositionedPointAnnotations = ({
       /** @type number[] */
       const midpoints = [];
       let currentSegmentBottomXPos = 0;
-      let maximum = 0;
       let total = 0;
       /** @type number[] */
       let stackedValues = [];
@@ -58,7 +56,6 @@ export const createPositionedPointAnnotations = ({
         datapoints.push(value);
         midpoints.push(value / 2 + currentSegmentBottomXPos);
         currentSegmentBottomXPos += value;
-        maximum = maximum > value ? maximum : value;
         total += value;
         stackedValues.push(total);
       });
@@ -67,7 +64,6 @@ export const createPositionedPointAnnotations = ({
         category.code.toLowerCase(),
         {
           datapoints,
-          maximum,
           midpoints,
           total,
           stackedValues,
@@ -123,10 +119,6 @@ export const createPositionedPointAnnotations = ({
       switch (chartType) {
         case chartTypes.line:
           y = dataForCategory.datapoints[seriesIndex];
-          break;
-        case chartTypes.bar:
-        case chartTypes.row:
-          y = dataForCategory.maximum;
           break;
         case chartTypes.stackedBar:
         case chartTypes.stackedRow: {
