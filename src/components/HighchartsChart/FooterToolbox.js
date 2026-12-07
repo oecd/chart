@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { use, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import ShareIcon from '../Icons/ShareIcon';
@@ -37,7 +37,7 @@ const FooterToolbox = ({
   imagePreviewUrl,
   shareUrl,
 }) => {
-  const chartSize = useContext(ChartSizeContext);
+  const chartSize = use(ChartSizeContext);
   const [isExportDialogOpened, setIsExportDialogOpened] = useState(false);
   const [isShareDialogOpened, setIsShareDialogOpened] = useState(false);
   const [isEmbedDialogOpened, setIsEmbedDialogOpened] = useState(false);

@@ -1,4 +1,3 @@
-// eslint-disable-next-line react/prop-types
 const ErrorMessage = ({ message }) => (
   <div style={{ textAlign: 'center' }}>{message}</div>
 );

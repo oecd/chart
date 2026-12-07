@@ -185,6 +185,7 @@ export const createDotStatUrl = (
       } catch (e) {
         throw new Error(
           `Could not get {min_date} or {max_date}: ${e.message}.`,
+          { cause: e },
         );
       }
     },
@@ -245,6 +246,7 @@ export const fetchDotStatData = async (url, lang, fetchConfig = {}) => {
       }
       throw new Error(
         R.isEmpty(response.statusText) ? response.status : response.statusText,
+        { cause: e },
       );
     }
   }

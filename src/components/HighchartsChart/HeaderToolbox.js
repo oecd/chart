@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+import { use, useState } from 'react';
 import PropTypes from 'prop-types';
 
 import * as R from 'ramda';
@@ -27,7 +27,7 @@ import ShareDialog from '../dialogs/ShareDialog';
 import EmbedDialog from '../dialogs/EmbedDialog';
 
 const RootTrigger = () => {
-  const { isOpen } = useContext(MenuContext);
+  const { isOpen } = use(MenuContext);
 
   return (
     <div
@@ -168,6 +168,7 @@ const HeaderToolbox = ({
                   fontFamily: fontFamilies.normal,
                   color: fontColors.normal,
                 }}
+                // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
                 dangerouslySetInnerHTML={{
                   __html: R.compose(
                     R.join(''),
@@ -217,6 +218,7 @@ const HeaderToolbox = ({
                 <PopoverContent tooltipContainerId={tooltipContainerId}>
                   <div
                     className="cb-floating cb-tooltip"
+                    // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
                     dangerouslySetInnerHTML={{
                       __html: R.compose(
                         R.join(''),

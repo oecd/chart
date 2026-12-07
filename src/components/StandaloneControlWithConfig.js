@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/static-components */
 import {
   useMemo,
   useCallback,
@@ -51,6 +50,7 @@ const StandaloneControlWithConfig = ({
   hideTitle = false,
   ...otherProps
 }) => {
+  // eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components.
   const ControlComponent = getControlForType(type);
 
   const propsVars = useMemo(
@@ -83,7 +83,7 @@ const StandaloneControlWithConfig = ({
   const [prevPropsVars, setPrevPropsVars] = useState(propsVars);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setPrevPropsVars(propsVars);
   }, [propsVars]);
 
@@ -169,7 +169,7 @@ const StandaloneControlWithConfig = ({
     [type],
   );
 
-  const isInitialChange = useRef(true);
+  const isInitialChangeRef = useRef(true);
 
   useEffect(() => {
     R.forEach(([varName, varValue]) => {
@@ -181,13 +181,13 @@ const StandaloneControlWithConfig = ({
               dataComponentId: dataComponentId || '',
               varName,
               varValue: varValue === '-' ? '' : varValue,
-              isInitialChange: isInitialChange.current,
+              isInitialChange: isInitialChangeRef.current,
             },
           }),
         );
       }
     }, R.toPairs(vars));
-    isInitialChange.current = false;
+    isInitialChangeRef.current = false;
   }, [id, dataComponentId, vars, type]);
 
   useEffect(() => {
@@ -196,7 +196,7 @@ const StandaloneControlWithConfig = ({
         propsVars[otherProps.varName] &&
         propsVars[otherProps.varName] !== prevPropsVars[otherProps.varName]
       ) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         changeVar(otherProps.varName, propsVars[otherProps.varName]);
       }
       if (
@@ -247,6 +247,7 @@ const StandaloneControlWithConfig = ({
         />
       }
     >
+      {/* eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components. */}
       <ControlComponent
         vars={vars}
         changeVar={changeVar}

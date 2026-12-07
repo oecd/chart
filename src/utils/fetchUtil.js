@@ -4,7 +4,7 @@ const handleResponse = async (response) => {
   if (response.status >= 200 && response.status < 300) {
     return response.json();
   }
-  let errorResponse = null;
+  let errorResponse;
   try {
     errorResponse = await response.json();
   } catch {

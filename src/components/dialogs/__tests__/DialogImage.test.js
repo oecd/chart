@@ -36,7 +36,10 @@ test('restarts loading when the preview URL changes or the dialog reopens', () =
   const { rerender } = render(<DialogImage {...props} />);
   fireEvent.load(screen.getByRole('img', { hidden: true }));
 
-  const nextProps = { ...props, imagePreviewUrl: 'https://example.com/new.png' };
+  const nextProps = {
+    ...props,
+    imagePreviewUrl: 'https://example.com/new.png',
+  };
   rerender(<DialogImage {...nextProps} />);
   expect(screen.getByTestId('spinner')).toBeInTheDocument();
 

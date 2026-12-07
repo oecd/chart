@@ -1,12 +1,4 @@
-/* eslint-disable react/display-name */
-import {
-  useMemo,
-  forwardRef,
-  memo,
-  useCallback,
-  useEffect,
-  useRef,
-} from 'react';
+import { useMemo, memo, useCallback, useEffect, useRef } from 'react';
 import PropTypes from 'prop-types';
 import Highcharts from 'highcharts/es-modules/masters/highcharts.src';
 import 'highcharts/es-modules/masters/modules/accessibility.src';
@@ -18,7 +10,7 @@ import { HighchartsReact } from 'highcharts-react-official';
 import { debounce } from 'throttle-debounce';
 import * as R from 'ramda';
 
-const MapChart = forwardRef(({ options }, ref) => {
+const MapChart = ({ ref, options }) => {
   const optionalDottedMapLines = useMemo(
     () =>
       R.compose(R.find(R.propEq('mapline', 'type')), R.prop('series'))(options),
@@ -67,7 +59,7 @@ const MapChart = forwardRef(({ options }, ref) => {
       updateArgs={[true, true, false]}
     />
   );
-});
+};
 
 MapChart.propTypes = {
   options: PropTypes.object.isRequired,

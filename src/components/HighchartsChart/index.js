@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/static-components */
 import Highcharts from 'highcharts/es-modules/masters/highcharts.src';
 import PropTypes from 'prop-types';
 import * as R from 'ramda';
@@ -8,7 +7,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
-  useContext,
+  use,
   useMemo,
   useRef,
   useState,
@@ -203,11 +202,12 @@ const HighchartsChart = ({
   isControlPanelOpened = null,
   setIsControlPanelOpened = null,
 }) => {
+  // eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components.
   const ChartForType = getChartForType(chartType);
 
   const chartRef = useRef(null);
-  const lastRequestedDataKey = useRef(null);
-  const newControlWillCauseVarChange = useRef(false);
+  const lastRequestedDataKeyRef = useRef(null);
+  const newControlWillCauseVarChangeRef = useRef(false);
 
   const [createOptionsFuncForChartType, setCreateOptionsFuncForChartType] =
     useState(null);
@@ -216,7 +216,8 @@ const HighchartsChart = ({
     useState(null);
   const [sdmxJson, setSdmxJson] = useState(null);
   const [isFetching, setIsFetching] = useState(
-    dataSourceType === dataSourceTypes.dotStat.value &&
+    () =>
+      dataSourceType === dataSourceTypes.dotStat.value &&
       !isNilOrEmpty(dotStatUrl),
   );
   const [errorMessage, setErrorMessage] = useState(null);
@@ -294,7 +295,7 @@ const HighchartsChart = ({
       (dataSourceType === dataSourceTypes.dotStatSnapshot.value &&
         firstSnapshotHasBeenFetched)
     ) {
-      newControlWillCauseVarChange.current = false;
+      newControlWillCauseVarChangeRef.current = false;
 
       const varsThatCauseNewPreParsedDataFetch = R.propOr(
         {},
@@ -324,7 +325,7 @@ const HighchartsChart = ({
         : false;
 
       if (anyRequiredVarIsEmpty) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(errorMessages.noData.getLabel());
 
         const newVarsThatCauseNewPreParsedDataFetch = R.compose(
@@ -333,6 +334,7 @@ const HighchartsChart = ({
           R.keys,
         )(varsThatCauseNewPreParsedDataFetch);
 
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setParsedData(
           R.assoc(
             'varsThatCauseNewPreParsedDataFetch',
@@ -350,13 +352,16 @@ const HighchartsChart = ({
       }`;
 
       if (anyVarHasChanged || lang !== prevLang) {
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setIsFetching(true);
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setMergedOptions(null);
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(null);
 
         const getNewPreParsedData = async () => {
           try {
-            lastRequestedDataKey.current = configParams;
+            lastRequestedDataKeyRef.current = configParams;
 
             if (debug) {
               sendDebugInfo({
@@ -376,16 +381,16 @@ const HighchartsChart = ({
               )}`,
             );
 
-            if (lastRequestedDataKey.current !== configParams) {
+            if (lastRequestedDataKeyRef.current !== configParams) {
               // discard result from outdated request(s)
               return;
             }
 
             if (R.has('controls', newPreParsedData)) {
-              newControlWillCauseVarChange.current = setControls(
+              newControlWillCauseVarChangeRef.current = setControls(
                 R.prop('controls', newPreParsedData),
               );
-              if (newControlWillCauseVarChange.current) {
+              if (newControlWillCauseVarChangeRef.current) {
                 return;
               }
             }
@@ -442,7 +447,7 @@ const HighchartsChart = ({
     const numberOfCategory = R.length(parsedData.categories);
     const numberOfSeries = R.length(parsedData.series);
     if (numberOfCategory * numberOfSeries > maxSupprortedNumberOfDataPoint) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setErrorMessage(errorMessages.generic.getLabel());
       if (debug) {
         sendDebugInfo({
@@ -524,21 +529,25 @@ const HighchartsChart = ({
         vars,
       );
       if (anyRequiredVarIsEmpty) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(errorMessages.noData.getLabel());
         return;
       }
 
-      newControlWillCauseVarChange.current = false;
+      newControlWillCauseVarChangeRef.current = false;
 
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setIsFetching(true);
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setSdmxJson(null);
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setParsedData(null);
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setErrorMessage(null);
 
       const getDotStatData = async () => {
         try {
-          lastRequestedDataKey.current = `${finalDotStatUrl}|${dotStatLang}`;
+          lastRequestedDataKeyRef.current = `${finalDotStatUrl}|${dotStatLang}`;
 
           if (debug) {
             sendDebugInfo({
@@ -565,7 +574,7 @@ const HighchartsChart = ({
                 await controlsWithAvailabilityRequest;
 
               if (
-                lastRequestedDataKey.current !==
+                lastRequestedDataKeyRef.current !==
                 `${finalDotStatUrl}|${dotStatLang}`
               ) {
                 // discard result from outdated request(s)
@@ -575,11 +584,11 @@ const HighchartsChart = ({
                 controlsWithAvailabilityResponse.newControls &&
                 !controlsWithAvailabilityResponse.error
               ) {
-                newControlWillCauseVarChange.current = setControls(
+                newControlWillCauseVarChangeRef.current = setControls(
                   controlsWithAvailabilityResponse.newControls,
                 );
 
-                if (newControlWillCauseVarChange.current) {
+                if (newControlWillCauseVarChangeRef.current) {
                   return;
                 }
               }
@@ -591,7 +600,8 @@ const HighchartsChart = ({
           const newSdmxJson = await newSdmxJsonRequest;
 
           if (
-            lastRequestedDataKey.current !== `${finalDotStatUrl}|${dotStatLang}`
+            lastRequestedDataKeyRef.current !==
+            `${finalDotStatUrl}|${dotStatLang}`
           ) {
             // discard result from outdated request(s)
             return;
@@ -601,7 +611,8 @@ const HighchartsChart = ({
           setIsFetching(false);
         } catch (e) {
           if (
-            lastRequestedDataKey.current !== `${finalDotStatUrl}|${dotStatLang}`
+            lastRequestedDataKeyRef.current !==
+            `${finalDotStatUrl}|${dotStatLang}`
           ) {
             return;
           }
@@ -679,7 +690,7 @@ const HighchartsChart = ({
 
     try {
       if (isSdmxJsonEmpty(sdmxJson)) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(errorMessages.noData.getLabel());
 
         const codeLabelMapping = createCodeLabelMapping({
@@ -689,6 +700,7 @@ const HighchartsChart = ({
           lang: dotStatLang,
         });
 
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setParsedData({
           ...emptyData,
           codeLabelMapping,
@@ -697,8 +709,10 @@ const HighchartsChart = ({
         return;
       }
 
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setErrorMessage(null);
 
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setParsedData(
         createDataFromSdmxJson({
           sdmxJson,
@@ -727,7 +741,9 @@ const HighchartsChart = ({
         }),
       );
     } catch {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setErrorMessage(errorMessages.generic.getLabel());
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setParsedData(emptyData);
     }
   }, [
@@ -765,7 +781,7 @@ const HighchartsChart = ({
       R.isNil(preParsedData)
     ) {
       try {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setParsedData(
           createDataFromCSV({
             staticCsvData,
@@ -786,9 +802,12 @@ const HighchartsChart = ({
           }),
         );
 
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(null);
       } catch {
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(errorMessages.generic.getLabel());
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setParsedData(emptyData);
       }
     }
@@ -948,7 +967,7 @@ const HighchartsChart = ({
     doesTitleOrSubtitleContainVar && isFetching
   );
 
-  const chartSize = useContext(ChartSizeContext);
+  const chartSize = use(ChartSizeContext);
 
   const [
     allHeightCalculationsHaveBeenDone,
@@ -988,6 +1007,7 @@ const HighchartsChart = ({
         (isThereEnoughSpaceForFooter ? footerRef.current.clientHeight : 0),
     );
 
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setAllHeightCalculationsHaveBeenDone(true);
   }, [
     width,
@@ -1023,7 +1043,6 @@ const HighchartsChart = ({
   const sourceShouldBeDisplayedInTooltip =
     !R.isNil(parsedSource) && (footerHeight === 0 || displaySourceAsTooltip);
 
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const csvExportColumnHeaderFormatter = useMemo(() => {
     if (isNilOrEmpty(parsedTitle) && isNilOrEmpty(parsedSubtitle)) {
       return () => false;
@@ -1062,7 +1081,7 @@ const HighchartsChart = ({
     [customTooltip],
   );
 
-  const animationRendered = useRef(false);
+  const animationRenderedRef = useRef(false);
 
   // get create option func inside effect because of lazy loading
   useEffect(() => {
@@ -1108,7 +1127,7 @@ const HighchartsChart = ({
       allHeightCalculationsHaveBeenDone
     ) {
       if (parsedData?.dotStatServerFetchFailed) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(errorMessages.generic.getLabel());
 
         trackChartError(
@@ -1123,6 +1142,7 @@ const HighchartsChart = ({
         parsedData?.dotStatResponseWasEmpty === true ||
         isParsedDataEmpty(parsedData)
       ) {
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setErrorMessage(errorMessages.noData.getLabel());
         return;
       }
@@ -1178,7 +1198,7 @@ const HighchartsChart = ({
         inlineLabels,
         disableLegendInteraction,
         sortOrder,
-        disableAnimation: disableAnimation || animationRendered.current,
+        disableAnimation: disableAnimation || animationRenderedRef.current,
       });
 
       setMergedOptions(
@@ -1189,11 +1209,12 @@ const HighchartsChart = ({
       );
 
       const timer = setTimeout(() => {
-        animationRendered.current = true;
+        animationRenderedRef.current = true;
       }, animationConfig.duration);
 
       return () => clearTimeout(timer);
     } else {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setMergedOptions(null);
     }
   }, [
@@ -1275,7 +1296,7 @@ const HighchartsChart = ({
         dataSourceTypes.csv.value,
       ])
     ) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setFinalDataLastUpdateDate(dataLastUpdateDate);
     }
   }, [dataSourceType, dataLastUpdateDate]);
@@ -1364,6 +1385,7 @@ const HighchartsChart = ({
               </CenteredContainer>
             }
           >
+            {/* eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components. */}
             <ChartForType ref={chartRef} options={mergedOptions} />
           </Suspense>
         ) : (
@@ -1391,6 +1413,7 @@ const HighchartsChart = ({
           }
         >
           <div
+            // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
             dangerouslySetInnerHTML={{
               __html: R.compose(
                 R.join(''),

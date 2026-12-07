@@ -20,15 +20,15 @@ const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
     isLoading: true,
     hasFetchFailed: false,
   });
-  const lastRequestedConfig = useRef(null);
+  const lastRequestedConfigRef = useRef(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setPrevChartId(chartId);
   }, [chartId]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setPrevLanguage(language);
   }, [language]);
 
@@ -42,11 +42,10 @@ const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
         {},
         possibleVariables,
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo
+    // eslint-disable-next-line @eslint-react/exhaustive-deps
     [...R.map(R.prop(R.__, otherProps), possibleVariables)],
   );
 
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const getChartConfig = useCallback(async (id, lang, vars) => {
     try {
       setChartConfigData(
@@ -67,13 +66,13 @@ const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
         R.isEmpty(varsParam) ? '' : `/${varsParam}`
       }${langParam}`;
 
-      lastRequestedConfig.current = configParams;
+      lastRequestedConfigRef.current = configParams;
       const config = await fetchJson(
         `${apiUrl}/api/public/chartConfig/${configParams}`,
       );
 
       // discard result from outdated request(s)
-      if (configParams === lastRequestedConfig.current) {
+      if (configParams === lastRequestedConfigRef.current) {
         setChartConfigData(
           R.compose(
             R.assoc('hasFetchFailed', false),
@@ -97,9 +96,9 @@ const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
       return;
     }
     if (prevChartId !== chartId || prevLanguage !== language) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       getChartConfig(chartId, language, propsVars);
       if (prevChartId !== chartId) {
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setVarsChangedByInternalControls({});
       }
     }

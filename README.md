@@ -135,6 +135,10 @@ npm run test:coverage   # Run tests with coverage report
 
 ### Linting
 
+Linting checks source files, tests, scripts, and configuration files. Generated
+`dist` and `coverage` files are excluded.
+
 ```shell
 npm run lint
+npm run test:lint       # Verify ESLint configuration
 ```

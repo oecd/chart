@@ -60,7 +60,7 @@ const ChartWithConfig = ({
     ? ChartWithConfigFixedChartHeight
     : ChartWithConfigNonFixedChartHeight;
 
-  const [vars, setVars] = useState({
+  const [vars, setVars] = useState(() => ({
     var1: isNilOrEmpty(var1)
       ? (var1DefaultValue ?? '')
       : tryDecodeURIComponent(var1),
@@ -91,10 +91,10 @@ const ChartWithConfig = ({
     var10: isNilOrEmpty(var10)
       ? (var10DefaultValue ?? '')
       : tryDecodeURIComponent(var10),
-  });
+  }));
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setVars({
       var1: isNilOrEmpty(var1)
         ? (var1DefaultValue ?? '')
@@ -167,8 +167,9 @@ const ChartWithConfig = ({
   ] = useState(() => getConnectedControlsDotStatDimensionIds(controls));
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setStateControls(controls);
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setControlConnectedDotStatDimensionIds(
       getConnectedControlsDotStatDimensionIds(controls),
     );

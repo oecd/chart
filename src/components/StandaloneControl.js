@@ -23,15 +23,15 @@ const StandaloneControl = ({
     isLoading: true,
     hasFetchFailed: false,
   });
-  const lastRequestedConfig = useRef(null);
+  const lastRequestedConfigRef = useRef(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setPrevControlId(controlId);
   }, [controlId]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setPrevLanguage(language);
   }, [language]);
 
@@ -44,13 +44,13 @@ const StandaloneControl = ({
       const langParam = lang ? `?lang=${R.toLower(lang)}` : '';
       const configParams = `${id}${langParam}`;
 
-      lastRequestedConfig.current = configParams;
+      lastRequestedConfigRef.current = configParams;
       const config = await fetchJson(
         `${apiUrl}/api/public/control/${configParams}`,
       );
 
       // discard result from outdated request(s)
-      if (configParams === lastRequestedConfig.current) {
+      if (configParams === lastRequestedConfigRef.current) {
         setControlConfigData(
           R.compose(
             R.assoc('hasFetchFailed', false),
@@ -71,7 +71,6 @@ const StandaloneControl = ({
       return;
     }
     if (prevControlId !== controlId || prevLanguage !== language) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       getControlConfig(controlId, language);
     }
   }, [prevControlId, controlId, prevLanguage, language, getControlConfig]);

@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { use } from 'react';
 import PropTypes from 'prop-types';
 import * as R from 'ramda';
 
@@ -34,7 +34,7 @@ const Header = ({
   imagePreviewUrl,
   shareUrl,
 }) => {
-  const chartSize = useContext(ChartSizeContext);
+  const chartSize = use(ChartSizeContext);
 
   if (R.isEmpty(title) && R.isEmpty(subtitle) && hideToolbox) {
     return null;
@@ -47,6 +47,7 @@ const Header = ({
           <div
             className="cb-title"
             style={fontStyleForTextElement(textElementTypes.title, chartSize)}
+            // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
             dangerouslySetInnerHTML={{
               __html: title,
             }}
@@ -59,6 +60,7 @@ const Header = ({
               textElementTypes.subtitle,
               chartSize,
             )}
+            // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
             dangerouslySetInnerHTML={{
               __html: subtitle,
             }}

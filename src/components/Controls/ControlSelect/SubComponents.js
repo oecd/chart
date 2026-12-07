@@ -1,5 +1,3 @@
-/* eslint-disable react/display-name */
-/* eslint-disable react/prop-types */
 import { components } from 'react-select';
 import * as R from 'ramda';
 
@@ -58,6 +56,7 @@ export const DropdownIndicatorMultiple = (props) => {
 export const OptionLabelSingle = ({ label, disabled }) => (
   <span
     style={disabled ? { color: '#c2cbd6' } : {}}
+    // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
     dangerouslySetInnerHTML={{ __html: label }}
   />
 );

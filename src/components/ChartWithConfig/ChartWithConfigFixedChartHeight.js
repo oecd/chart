@@ -45,7 +45,7 @@ const ChartWithConfigFixedChartHeight = ({
   const [isControlPanelOpened, setIsControlPanelOpened] = useState(true);
 
   return (
-    <ChartSizeContext.Provider value={chartSize}>
+    <ChartSizeContext value={chartSize}>
       <div
         className={`cb-container ${hideBorder ? 'cb-hide-border' : ''}`}
         style={{ width: '100%', maxWidth: width || '100%', height: 'unset' }}
@@ -112,7 +112,7 @@ const ChartWithConfigFixedChartHeight = ({
             />
           )}
       </div>
-    </ChartSizeContext.Provider>
+    </ChartSizeContext>
   );
 };
 

@@ -1,4 +1,3 @@
-/*global process*/
 import replace from '@rollup/plugin-replace';
 import babel from '@rollup/plugin-babel';
 import external from 'rollup-plugin-peer-deps-external';

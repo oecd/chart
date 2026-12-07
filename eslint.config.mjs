@@ -1,25 +1,20 @@
-import js from '@eslint/js';
-import { FlatCompat } from '@eslint/eslintrc';
+import eslintReact from '@eslint-react/eslint-plugin';
+import eslintJs from '@eslint/js';
+import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
+import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 
-const compat = new FlatCompat({
-  baseDirectory: import.meta.dirname,
-  recommendedConfig: js.configs.recommended,
-});
-
-const eslintConfig = [
-  ...compat.config({
-    settings: {
-      react: {
-        version: 'detect',
-      },
+const eslintConfig = defineConfig([
+  {
+    ignores: ['.github/modernize/**', 'coverage/**', 'dist/**'],
+  },
+  eslintJs.configs.recommended,
+  {
+    files: ['src/**'],
+    extends: [eslintReact.configs['recommended']],
+    languageOptions: {
+      globals: globals.browser,
     },
-    extends: [
-      'eslint:recommended',
-      'plugin:react/recommended',
-      'plugin:react-hooks/recommended',
-      'prettier',
-    ],
     rules: {
       'no-console': [
         'error',
@@ -27,28 +22,19 @@ const eslintConfig = [
           allow: ['error'],
         },
       ],
-      'react/react-in-jsx-scope': 'off',
-      'react/no-unknown-property': ['error', { ignore: ['closedby'] }],
-    },
-  }),
-  {
-    files: ['src/**'],
-    languageOptions: {
-      globals: globals.browser,
     },
   },
   {
-    files: ['**/__tests__/**'],
+    files: ['src/**/__tests__/**'],
     languageOptions: {
       globals: {
-        ...globals.mocha,
         ...globals.jest,
         ...globals.node,
       },
     },
   },
   {
-    files: ['scripts/**'],
+    files: ['scripts/**', '*.config.{js,mjs,cjs}'],
     languageOptions: {
       globals: globals.node,
     },
@@ -59,6 +45,7 @@ const eslintConfig = [
       globals: { ...globals.node, ...globals.browser },
     },
   },
-];
+  eslintPluginPrettierRecommended,
+]);
 
 export default eslintConfig;

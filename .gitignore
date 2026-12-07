@@ -1,6 +1,5 @@
 node_modules
 dist
-dist-browser
 coverage
 .env
 .npmrc

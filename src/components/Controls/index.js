@@ -1,4 +1,4 @@
-import { useMemo, lazy, Suspense, useCallback, useContext } from 'react';
+import { useMemo, lazy, Suspense, useCallback, use } from 'react';
 import PropTypes from 'prop-types';
 import * as R from 'ramda';
 
@@ -28,7 +28,7 @@ const Controls = ({
   onControlChange,
   lang,
 }) => {
-  const chartSize = useContext(ChartSizeContext);
+  const chartSize = use(ChartSizeContext);
 
   const validControls = useMemo(
     () => R.filter((c) => R.has(c.type, controlTypes), controls),
@@ -60,9 +60,11 @@ const Controls = ({
       style={{ display: 'flex', flexWrap: 'wrap' }}
     >
       {R.map((c) => {
+        // eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components.
         const ControlComponent = getControlForType(c.type);
         return (
           <Suspense key={c.id} fallback={<ControlFallback {...c} />}>
+            {/* eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components. */}
             <ControlComponent
               key={c.id}
               vars={vars}

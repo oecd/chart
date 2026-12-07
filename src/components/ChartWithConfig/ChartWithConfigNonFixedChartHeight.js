@@ -63,7 +63,7 @@ const ChartWithConfigNonFixedChartHeight = ({
     finalChartHeight && fullContainerHeight !== finalChartHeight;
 
   return (
-    <ChartSizeContext.Provider value={chartSize}>
+    <ChartSizeContext value={chartSize}>
       <div
         ref={fullContainerRef}
         className={`cb-container ${hideBorder ? 'cb-hide-border' : ''}`}
@@ -136,7 +136,7 @@ const ChartWithConfigNonFixedChartHeight = ({
           )}
         </div>
       </div>
-    </ChartSizeContext.Provider>
+    </ChartSizeContext>
   );
 };
 

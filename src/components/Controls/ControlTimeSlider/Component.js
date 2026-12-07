@@ -156,24 +156,24 @@ const ControlTimeSlider = ({
 }) => {
   const [stateFrequencies, setStateFrequencies] = useState(frequencies);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setStateFrequencies(frequencies);
   }, [frequencies]);
 
   const [statePrevFrequencies, setStatePrevFrequencies] =
     useState(stateFrequencies);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setStatePrevFrequencies(stateFrequencies);
   }, [stateFrequencies]);
 
-  const [currentFrequency, setCurrentFrequency] = useState(
+  const [currentFrequency, setCurrentFrequency] = useState(() =>
     getFrequency(vars[frequencyVarName], stateFrequencies),
   );
 
   const [prevVars, setPrevVars] = useState(vars);
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setPrevVars(vars);
   }, [vars]);
 
@@ -263,7 +263,7 @@ const ControlTimeSlider = ({
           : R.findIndex(R.equals(newMaxCode), newSteps.codes);
 
       if (noData) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
+        // eslint-disable-next-line @eslint-react/set-state-in-effect
         setCurrentRange({
           minCode: R.nth(newMinIndex, newSteps.codes),
           minIndex: newMinIndex,
@@ -273,6 +273,7 @@ const ControlTimeSlider = ({
         return;
       }
 
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setCurrentRange({
         minCode: R.nth(newMinIndex, newSteps.codes),
         minIndex: newMinIndex,
@@ -280,13 +281,16 @@ const ControlTimeSlider = ({
         maxIndex: newMaxIndex,
       });
     } else {
+      // eslint-disable-next-line @eslint-react/set-state-in-effect
       setCurrentRange({
         minCode: R.nth(newMinIndex, newSteps.codes),
         minIndex: newMinIndex,
       });
     }
 
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setCurrentFrequency(newFrequency);
+    // eslint-disable-next-line @eslint-react/set-state-in-effect
     setSteps(newSteps);
   }, [
     changeVar,
