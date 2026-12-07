@@ -27,6 +27,11 @@ export const createPositionedPointAnnotations = ({
   chartType,
   stacking,
 }) => {
+  // In maps, annotations do not need an x/y positioning.
+  if (chartType === chartTypes.map) {
+    return annotations.map((annotation) => ({ ...annotation, x: 0, y: 0 }));
+  }
+
   /**
    * @type {Map<string, {
    *   datapoints: number[],

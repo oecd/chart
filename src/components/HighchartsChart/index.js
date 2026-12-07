@@ -994,6 +994,7 @@ const HighchartsChart = ({
       usedAnnotations,
     );
     const filteredAnnotations = filterAndSortAnnotations(
+      chartType,
       parsedData,
       normalizedAnnotations,
     );
@@ -1002,7 +1003,7 @@ const HighchartsChart = ({
       parsedData.codeLabelMapping,
     );
     return translatedAnnotations;
-  }, [parsedData, usedAnnotations]);
+  }, [chartType, parsedData, usedAnnotations]);
 
   const annotationsForFooter = useMemo(() => {
     return createAnnotationFooter(processedAnnotations);
