@@ -8,6 +8,8 @@ import {
   mapTypes,
 } from '../constants/chart';
 
+import { textElementTypes } from '../constants/styling';
+import { getReferenceLetter } from './chartOptions/getReferenceLetter';
 import {
   convertColorToHex,
   createLighterColor,
@@ -17,13 +19,11 @@ import {
 import { isCastableToNumber } from './configUtil';
 import { numberFormatAbbreviatedForm } from './highchartsUtil';
 import { isNilOrEmpty, mapWithIndex, reduceWithIndex } from './ramdaUtil';
-import map from './world-highres-custom-topo.json';
-import { textElementTypes } from '../constants/styling';
 import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from './stylingUtil';
-import { getReferenceLetter } from './chartOptions/getReferenceLetter';
+import map from './world-highres-custom-topo.json';
 
 const dottedBorderNames = {
   ETH_SOM: 'ETH_SOM',
@@ -431,6 +431,8 @@ const createMapDataClasses = (
   );
 };
 
+const POINT_SIZE = 8;
+
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
  */
@@ -458,7 +460,6 @@ export const createOptionsForMapChart = ({
   disableAnimation = false,
   positionedPointAnnotations,
 }) => {
-
   const createMapDatapoint = (d) =>
     mapType === mapTypes.normal.value
       ? {
@@ -511,6 +512,18 @@ export const createOptionsForMapChart = ({
       R.find(R.pathEq(code, ['properties', 'iso-a3']), geometries),
     );
 
+  /**
+   * @param {string} nameUppercase
+   */
+  const getCodeFromMap = (nameUppercase) =>
+    R.path(
+      ['properties', 'iso-a3'],
+      R.find(
+        (geometry) => geometry.properties.name?.toUpperCase() === nameUppercase,
+        geometries,
+      ),
+    );
+
   const finalColorPalette = R.when(
     (cp) =>
       R.equals(1, R.length(cp)) &&
@@ -556,8 +569,8 @@ export const createOptionsForMapChart = ({
         color: getListItemAtTurningIndex(yIdx, finalColorPalette),
         ...(mapType !== mapTypes.normal.value
           ? {
-              minSize: 8,
-              maxSize: mapType === mapTypes.point.value ? 8 : '10%',
+              minSize: POINT_SIZE,
+              maxSize: mapType === mapTypes.point.value ? POINT_SIZE : '10%',
             }
           : null),
 
@@ -570,11 +583,21 @@ export const createOptionsForMapChart = ({
             const countryCode = R.nth(xIdx, data.categories)?.code;
             if (!countryCode) return acc;
             const codeLowercase = R.toLower(countryCode);
+            const codeUppercase = R.toUpper(countryCode);
 
-            // Finding an Annotation for datapoints
+            // Find an annotation for datapoints
             const correspondingAnnotation = positionedPointAnnotations.find(
-              (annotation) => {
-                return annotation.categoryCode === codeLowercase.toLowerCase();
+              ({ categoryCode }) => {
+                // In maps, the categoryCode cannot be not normalized to a code.
+                // It contains the raw user input which might be a code or label with mixed case.
+                const categoryCodeOrLabelUppercase = categoryCode.toUpperCase();
+                const codeFromMap = getCodeFromMap(
+                  categoryCodeOrLabelUppercase,
+                );
+                return (
+                  codeUppercase === categoryCodeOrLabelUppercase ||
+                  codeUppercase === codeFromMap
+                );
               },
             );
             const referenceLetter = correspondingAnnotation
@@ -733,6 +756,13 @@ export const createOptionsForMapChart = ({
             format: '{getReferenceSymbolForAnnotation}',
             allowOverlap: true,
             useHTML: true,
+            distance: 0,
+            x: 0,
+            y:
+              mapType === mapTypes.normal.value
+                ? 0
+                : // Bubble / point
+                  POINT_SIZE * 2,
           },
         ],
         borderColor: '#bbbbbb',

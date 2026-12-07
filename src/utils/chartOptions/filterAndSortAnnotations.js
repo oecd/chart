@@ -1,5 +1,6 @@
 // @ts-check
 import * as R from 'ramda';
+import { chartTypes } from '../../constants/chart';
 import { frequencies } from '../dateUtil';
 
 /** @type {[undefined, undefined]} */
@@ -26,6 +27,7 @@ const getTimeRange = (categories, categoriesFrequency) => {
 };
 
 /**
+ * @param {import("./annotation").ChartType} chartType
  * @param {{
  * series: { code: string }[];
  * categories: { code: string }[];
@@ -35,7 +37,7 @@ const getTimeRange = (categories, categoriesFrequency) => {
  * @param {import('./annotation').Annotation[]} annotations
  * @returns {import('./annotation').Annotation[]}
  */
-export const filterAndSortAnnotations = (data, annotations) => {
+export const filterAndSortAnnotations = (chartType, data, annotations) => {
   if (data.categories.length === 0) {
     return [];
   }
@@ -98,8 +100,10 @@ export const filterAndSortAnnotations = (data, annotations) => {
       // and needs a corresponding datapoint in the series
       if (categoryCode) {
         return (
-          categoryCodeToIndex.has(categoryCode) &&
-          !R.isNil(getCorrespondingDataPointFor(annotation))
+          // In maps, labels come from the TopoJSON we cannot load here.
+          chartType === chartTypes.map ||
+          (categoryCodeToIndex.has(categoryCode) &&
+            !R.isNil(getCorrespondingDataPointFor(annotation)))
         );
       }
       // Band annotation, categories are dates: from and to categories
