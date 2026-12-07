@@ -38,14 +38,6 @@ const positioningForChartType = {
       y: -1 * distance,
     };
   },
-  [chartTypes.bar]: () => {
-    return {
-      align: 'center',
-      verticalAlign: 'bottom',
-      x: 0,
-      y: -1 * distance,
-    };
-  },
   [chartTypes.row]: () => {
     return {
       align: 'left',

@@ -26,6 +26,7 @@ import {
 } from './createAnnotationPlotBands';
 import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { parseCategories } from './parseCategories';
+import { getReferenceLetter } from './getReferenceLetter';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -143,12 +144,6 @@ export const createOptionsForBarChart = ({
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations,
-    chartType,
-    data,
-  });
-
   const marginTop = (() => {
     /** @type {number | undefined} */
     let marginTop;
@@ -175,8 +170,6 @@ export const createOptionsForBarChart = ({
       : 0;
 
   return {
-    annotations: annotationPoints,
-
     custom: customChartOptions,
 
     chart: {
@@ -380,6 +373,16 @@ export const createOptionsForBarChart = ({
             return null;
           })();
 
+          const correspondingAnnotation = positionedPointAnnotations.find(
+            (annotation) => {
+              return annotation.categoryCode === categoryCodeLowercase && annotation.seriesCode === seriesCodeLowercase;
+            },
+          );
+  
+          const referenceLetter = correspondingAnnotation
+            ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+            : '';
+
           const customPointOptions = {
             ...dataPoint.custom,
             categoryCodeLowercase,
@@ -393,6 +396,8 @@ export const createOptionsForBarChart = ({
             isCategoryHighlighted,
             highlightColor,
             categoryHighlightColor,
+            hasAnnotation: R.isNotNil(correspondingAnnotation),
+            referenceLetter,
           };
 
           return {
@@ -402,6 +407,16 @@ export const createOptionsForBarChart = ({
             color: pointColor,
           };
         }, series.data),
+
+        dataLabels: [{
+          enabled: true,
+          inside: true,
+          verticalAlign: top,
+          distance: 0,
+          format: '{getReferenceSymbolForAnnotation}',
+          useHTML: true,
+          y: 20,
+        }],
       };
     }, data.series),
   };
