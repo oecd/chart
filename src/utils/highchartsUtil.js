@@ -3,13 +3,11 @@ import { UTCDate } from '@date-fns/utc';
 import * as R from 'ramda';
 
 import { chartTypes, decimalPointTypes } from '../constants/chart';
+import { numericSymbols, thousandsSeparator } from '../constants/highcharts';
 import { isCastableToNumber, roundNumber } from './configUtil';
 import { isNilOrEmpty } from './ramdaUtil';
 import { frequencies } from './dateUtil';
 import { fontFamilies, fontWeights } from '../constants/styling';
-
-export const thousandsSeparator = ' ';
-export const numericSymbols = ['k', 'M', 'G', 'T', 'P', 'E'];
 
 const emptyIfNil = R.when(R.isNil, R.always(''));
 

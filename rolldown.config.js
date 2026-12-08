@@ -1,21 +1,25 @@
-import replace from '@rollup/plugin-replace';
-import babel from '@rollup/plugin-babel';
-import external from 'rollup-plugin-peer-deps-external';
-import postcss from 'rollup-plugin-postcss';
-import nodePolyfills from 'rollup-plugin-polyfill-node';
-import externalGlobals from 'rollup-plugin-external-globals';
+import babel from '@rolldown/plugin-babel';
+import nodePolyfills from '@rolldown/plugin-node-polyfills';
 import dotenv from 'dotenv';
+import postcss from 'rollup-plugin-postcss';
+import { externalGlobals } from 'rolldown-plugin-external-globals';
 import { esmExternalRequirePlugin } from 'rolldown/plugins';
 
 dotenv.config();
 
-const apiUrl = process.env.API_URL;
-const env = process.env.NODE_ENV || 'production';
+const apiUrl = JSON.stringify(process.env.API_URL) || 'undefined';
+const nodeEnv = JSON.stringify(process.env.NODE_ENV || 'production');
 
 export default [
   {
     input: './src/index.js',
     moduleTypes: { '.css': 'js' },
+    transform: {
+      define: {
+        'process.env.NODE_ENV': nodeEnv,
+        'process.env.API_URL': apiUrl,
+      },
+    },
     output: [
       {
         dir: 'dist/esm',
@@ -26,22 +30,16 @@ export default [
       },
     ],
     plugins: [
-      replace({
-        'process.env.NODE_ENV': JSON.stringify(env),
-        'process.env.API_URL': JSON.stringify(apiUrl),
-        preventAssignment: true,
-      }),
       esmExternalRequirePlugin({
         external: [/^react(?:\/|$)/, /^react-dom(?:\/|$)/, /^@babel\/runtime/],
       }),
       babel({
         presets: [
-          '@babel/preset-env',
+          ['@babel/preset-env', { modules: false }],
           ['@babel/preset-react', { runtime: 'automatic' }],
         ],
         plugins: [['@babel/plugin-transform-runtime', { corejs: 3 }]],
         exclude: [/node_modules/],
-        babelHelpers: 'runtime',
       }),
       postcss(),
     ],
@@ -49,6 +47,12 @@ export default [
   {
     input: './src/index-util.js',
     moduleTypes: { '.css': 'js' },
+    transform: {
+      define: {
+        'process.env.NODE_ENV': nodeEnv,
+        'process.env.API_URL': apiUrl,
+      },
+    },
     output: [
       {
         dir: 'dist/esm',
@@ -59,22 +63,16 @@ export default [
       },
     ],
     plugins: [
-      replace({
-        'process.env.NODE_ENV': JSON.stringify(env),
-        'process.env.API_URL': JSON.stringify(apiUrl),
-        preventAssignment: true,
-      }),
       esmExternalRequirePlugin({
         external: [/^react(?:\/|$)/, /^react-dom(?:\/|$)/, /^@babel\/runtime/],
       }),
       babel({
         presets: [
-          '@babel/preset-env',
+          ['@babel/preset-env', { modules: false }],
           ['@babel/preset-react', { runtime: 'automatic' }],
         ],
         plugins: [['@babel/plugin-transform-runtime', { corejs: 3 }]],
         exclude: [/node_modules/],
-        babelHelpers: 'runtime',
       }),
       postcss(),
     ],
@@ -82,6 +80,13 @@ export default [
   {
     input: './src/index-browser.js',
     moduleTypes: { '.css': 'js' },
+    transform: {
+      define: {
+        'process.env.NODE_ENV': nodeEnv,
+        'process.env.API_URL': apiUrl,
+        'process.env.NEXT_PUBLIC_CHART_LIB_API_URL': apiUrl,
+      },
+    },
     output: [
       {
         dir: 'dist/browser',
@@ -92,19 +97,12 @@ export default [
       },
     ],
     plugins: [
-      replace({
-        'process.env.NODE_ENV': JSON.stringify(env),
-        'process.env.API_URL': JSON.stringify(apiUrl),
-        'process.env.NEXT_PUBLIC_CHART_LIB_API_URL': JSON.stringify(apiUrl),
-        preventAssignment: true,
-      }),
       babel({
         presets: [
-          '@babel/preset-env',
+          ['@babel/preset-env', { modules: false }],
           ['@babel/preset-react', { runtime: 'automatic' }],
         ],
         exclude: [/node_modules/],
-        babelHelpers: 'bundled',
       }),
       nodePolyfills(),
       esmExternalRequirePlugin({
@@ -120,6 +118,13 @@ export default [
   },
   {
     input: './src/index-custom-export-server.js',
+    transform: {
+      define: {
+        'process.env.NODE_ENV': nodeEnv,
+        'process.env.API_URL': apiUrl,
+        'process.env.NEXT_PUBLIC_CHART_LIB_API_URL': apiUrl,
+      },
+    },
     output: [
       {
         dir: 'dist/umd',
@@ -130,14 +135,6 @@ export default [
         name: 'customExportServerUmd',
       },
     ],
-    plugins: [
-      replace({
-        'process.env.NODE_ENV': JSON.stringify(env),
-        'process.env.API_URL': JSON.stringify(apiUrl),
-        'process.env.NEXT_PUBLIC_CHART_LIB_API_URL': JSON.stringify(apiUrl),
-        preventAssignment: true,
-      }),
-      external(),
-    ],
+    external: [/^react(?:\/|$)/, /^react-dom(?:\/|$)/],
   },
 ];

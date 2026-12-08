@@ -23,11 +23,7 @@ import {
 import { parseCSV } from '../csvUtil';
 import { frequencies } from '../dateUtil';
 import { createCodeLabelMap } from '../generalUtil';
-import {
-  createFormatters,
-  numericSymbols,
-  thousandsSeparator,
-} from '../highchartsUtil';
+import { createFormatters } from '../highchartsUtil';
 import { getFinalPaletteColors } from '../paletteUtil';
 import { isNilOrEmpty } from '../ramdaUtil';
 import { fontStyleForTextElement } from '../stylingUtil';
@@ -40,6 +36,7 @@ import { createOptionsForScatterChart } from './createOptionsForScatterChart';
 import { createOptionsForStackedChart } from './createOptionsForStackedChart';
 import { getBaselineAndHighlightCodes } from './getBaselineAndHighlightCodes';
 import { getSmallerPalette } from './getSmallerPalette';
+import { numericSymbols, thousandsSeparator } from '../../constants/highcharts';
 
 /**
  * @param {Function} createOptionsFuncForChartType

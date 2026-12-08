@@ -171,10 +171,29 @@ test(
         typeof context.customExportServerUmd.customChartRenderByChartType.Bar,
         'function',
       );
-      assert.ok(
+      const highcharts = {
+        HTMLElement: {},
+        Templating: { helpers: {} },
+        SVGRenderer: { prototype: { symbols: {} } },
+        Axis: {},
+        addEvent() {},
+      };
+      vm.runInNewContext(umd, { Highcharts: highcharts });
+      assert.equal(highcharts.Templating.helpers.shorten(1500), 1.5);
+      assert.equal(highcharts.Templating.helpers.ns(-1500), 'k');
+
+      const umdSourceMap = JSON.parse(
         await readFile(
           path.join(directories[3], 'customExportServerUmd.js.map'),
+          'utf8',
         ),
+      );
+      assert.ok(
+        R.none(
+          (source) => R.includes('node_modules/highcharts/', source),
+          umdSourceMap.sources,
+        ),
+        'The export server bundle must use the supplied Highcharts instance',
       );
       chart.remove();
       await new Promise((resolve) => setTimeout(resolve, 0));

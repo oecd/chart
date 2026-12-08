@@ -1,6 +1,6 @@
 import * as R from 'ramda';
 
-import { numericSymbols } from '../utils/highchartsUtil';
+import { numericSymbols } from '../constants/highcharts';
 
 const customizeHighcharts = (Highcharts) => {
   if (typeof Highcharts === 'object') {
