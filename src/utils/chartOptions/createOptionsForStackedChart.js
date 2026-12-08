@@ -376,12 +376,6 @@ export const createOptionsForStackedChart = ({
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations,
-    chartType,
-    data,
-  });
-
   const marginTop = (() => {
     /** @type {number | undefined} */
     let marginTop;
