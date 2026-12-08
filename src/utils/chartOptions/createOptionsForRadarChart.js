@@ -251,7 +251,10 @@ export const createOptionsForRadarChart = ({
       plotBands,
       categories: xAxisCategories,
       labels: {
-        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        style: R.omit(
+          ['lineHeight'],
+          fontStyleForTextElement(textElementTypes.legend, chartSize),
+        ),
         ...R.prop('xAxisLabels', formatters),
         enabled: !hideXAxisLabels,
       },
