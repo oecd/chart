@@ -27,6 +27,7 @@ import {
 import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { createDatapoint } from './createDataPoint';
 import { parseCategories } from './parseCategories';
+import { getReferenceLetter } from './getReferenceLetter';
 
 /**
  * @param {{
@@ -44,6 +45,7 @@ import { parseCategories } from './parseCategories';
  * highlightCodes: string[];
  * highlightSeriesCodes: string[];
  * highlightCategoryCodes: string[];
+ * positionedPointAnnotations: import('./annotation').PositionedAnnotation[];
  * }} options
  */
 const createStackedDatapoints = ({
@@ -57,6 +59,7 @@ const createStackedDatapoints = ({
   highlightCodes,
   highlightSeriesCodes,
   highlightCategoryCodes,
+  positionedPointAnnotations,
 }) => {
   const anySeriesHighlighted = highlightSeriesCodes.length > 0;
   const anyCategoryHighlighted = highlightCategoryCodes.length > 0;
@@ -194,6 +197,19 @@ const createStackedDatapoints = ({
         };
         const pointColor = getPointColor();
 
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase
+            );
+          },
+        );
+
+        const referenceLetter = correspondingAnnotation
+          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+          : '';
+
         const customPointOptions = {
           ...dataPoint.custom,
           categoryCodeLowercase,
@@ -207,6 +223,8 @@ const createStackedDatapoints = ({
           isCategoryHighlighted,
           highlightColor,
           categoryHighlightColor,
+          hasAnnotation: R.isNotNil(correspondingAnnotation),
+          referenceLetter,
         };
 
         return {
@@ -216,6 +234,12 @@ const createStackedDatapoints = ({
           color: pointColor,
         };
       }, series.data),
+
+      dataLabels: {
+        enabled: true,
+        format: '{getReferenceSymbolForAnnotation}',
+        useHTML: true,
+      },
     };
   }, data.series);
 };
@@ -305,6 +329,7 @@ export const createOptionsForStackedChart = ({
     highlightCodes,
     highlightSeriesCodes,
     highlightCategoryCodes,
+    positionedPointAnnotations,
   });
 
   const parsedCategories = parseCategories(
@@ -383,8 +408,6 @@ export const createOptionsForStackedChart = ({
       : 0;
 
   return {
-    annotations: annotationPoints,
-
     custom: customChartOptions,
 
     chart: {
