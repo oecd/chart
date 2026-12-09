@@ -24,10 +24,10 @@ import {
   referenceGap,
   referenceOuterSize,
 } from './createAnnotationPlotBands';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { createDatapoint } from './createDataPoint';
 import { parseCategories } from './parseCategories';
 import { getReferenceLetter } from './getReferenceLetter';
+import { referenceCssStyles } from './referenceSymbolStyles';
 
 /**
  * @param {{
@@ -36,6 +36,7 @@ import { getReferenceLetter } from './getReferenceLetter';
  *   label: string;
  *   data: { value: number }[];
  * };
+ * chartType: import('./annotation').ChartType;
  * colorPalette: string[];
  * fixedColorIndexBySeries?: { [series: string]: number };
  * matchingHighlightColors: string[];
@@ -50,6 +51,7 @@ import { getReferenceLetter } from './getReferenceLetter';
  */
 const createStackedDatapoints = ({
   data,
+  chartType,
   colorPalette,
   fixedColorIndexBySeries,
   matchingHighlightColors,
@@ -206,6 +208,8 @@ const createStackedDatapoints = ({
           },
         );
 
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
         const referenceLetter = correspondingAnnotation
           ? getReferenceLetter(correspondingAnnotation.referenceIndex)
           : '';
@@ -223,23 +227,27 @@ const createStackedDatapoints = ({
           isCategoryHighlighted,
           highlightColor,
           categoryHighlightColor,
-          hasAnnotation: R.isNotNil(correspondingAnnotation),
-          referenceLetter,
         };
+
+        const dataLabelForAnnotation = hasAnnotation
+          ? {
+              enabled: true,
+              useHTML: true,
+              align: 'center',
+              verticalAlign:
+                chartType === chartTypes.stackedBar ? 'bottom' : 'middle',
+              format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+            }
+          : null;
 
         return {
           ...dataPoint,
           custom: customPointOptions,
           name: category.label,
           color: pointColor,
+          dataLabels: dataLabelForAnnotation,
         };
       }, series.data),
-
-      dataLabels: {
-        enabled: true,
-        format: '{getReferenceSymbolForAnnotation}',
-        useHTML: true,
-      },
     };
   }, data.series);
 };
@@ -320,6 +328,7 @@ export const createOptionsForStackedChart = ({
 
   const allSeries = createStackedDatapoints({
     data,
+    chartType,
     colorPalette,
     fixedColorIndexBySeries,
     matchingHighlightColors,

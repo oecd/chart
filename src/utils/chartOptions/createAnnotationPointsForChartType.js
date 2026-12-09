@@ -30,30 +30,6 @@ const defaultPositioningFunc = () => {
  * @type {{ [key in import('./annotation').ChartType]?: PositioningFunc }}
  */
 const positioningForChartType = {
-  [chartTypes.stackedBar]: () => {
-    return {
-      align: 'center',
-      verticalAlign: 'middle',
-      x: 0,
-      y: 0,
-    };
-  },
-  [chartTypes.stackedRow]: () => {
-    return {
-      align: 'center',
-      verticalAlign: 'middle',
-      x: 0,
-      y: 0,
-    };
-  },
-  [chartTypes.stackedArea]: () => {
-    return {
-      align: 'center',
-      verticalAlign: 'bottom',
-      x: 0,
-      y: -distance,
-    };
-  },
   [chartTypes.radar]: (annotation, { index, maxLength }) => {
     const step = 360 / maxLength;
     const halfstep = step / 2;
