@@ -24,9 +24,9 @@ import {
   referenceGap,
   referenceOuterSize,
 } from './createAnnotationPlotBands';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { parseCategories } from './parseCategories';
 import { getReferenceLetter } from './getReferenceLetter';
+import { referenceCssStyles } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -375,13 +375,31 @@ export const createOptionsForBarChart = ({
 
           const correspondingAnnotation = positionedPointAnnotations.find(
             (annotation) => {
-              return annotation.categoryCode === categoryCodeLowercase && annotation.seriesCode === seriesCodeLowercase;
+              return (
+                annotation.categoryCode === categoryCodeLowercase &&
+                annotation.seriesCode === seriesCodeLowercase
+              );
             },
           );
-  
+
+          const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
           const referenceLetter = correspondingAnnotation
             ? getReferenceLetter(correspondingAnnotation.referenceIndex)
             : '';
+
+          const annotationPositioningOptions =
+            chartType === chartTypes.bar
+              ? {
+                  verticalAlign: 'top',
+                  align: 'center',
+                  y: 10,
+                }
+              : {
+                  verticalAlign: 'middle',
+                  align: 'right',
+                  y: 0,
+                };
 
           const customPointOptions = {
             ...dataPoint.custom,
@@ -396,27 +414,24 @@ export const createOptionsForBarChart = ({
             isCategoryHighlighted,
             highlightColor,
             categoryHighlightColor,
-            hasAnnotation: R.isNotNil(correspondingAnnotation),
-            referenceLetter,
           };
 
           return {
             ...dataPoint,
             custom: customPointOptions,
+            dataLabels: hasAnnotation
+              ? {
+                  enabled: true,
+                  useHTML: true,
+                  inside: true,
+                  ...annotationPositioningOptions,
+                  format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                }
+              : null,
             name: category.label,
             color: pointColor,
           };
         }, series.data),
-
-        dataLabels: [{
-          enabled: true,
-          inside: true,
-          verticalAlign: top,
-          distance: 0,
-          format: '{getReferenceSymbolForAnnotation}',
-          useHTML: true,
-          y: 20,
-        }],
       };
     }, data.series),
   };
