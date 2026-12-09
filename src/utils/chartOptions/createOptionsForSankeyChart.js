@@ -5,18 +5,18 @@ import {
   chartSpacing,
   chartSpacingFullScreenAndExport,
 } from '../../constants/chart';
-import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
+import {
+  fontFamilies,
+  fontWeights,
+  textElementTypes,
+} from '../../constants/styling';
 import { getBaselineOrHighlightColor } from '../chartUtilCommon';
 import {
   addFromAndToColumns,
   createFromToPoints,
   rejectInvalidFromToPoints,
 } from '../sankeyUtil';
-import {
-  fontFamilies,
-  fontWeights,
-  textElementTypes,
-} from '../../constants/styling';
+import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
 import { getReferenceLetter } from './getReferenceLetter';
 
 /**
@@ -56,7 +56,7 @@ export const createOptionsForSankeyChart = ({
           ? getReferenceLetter(correspondingAnnotation.referenceIndex)
           : '';
 
-        let x = {
+        const customEdge = {
           ...edge,
           custom: {
             ...edge.custom,
@@ -64,7 +64,7 @@ export const createOptionsForSankeyChart = ({
             referenceLetter,
           },
         };
-        return x;
+        return customEdge;
       });
       return { data: customizedSeriesData, nodes };
     },
