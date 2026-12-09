@@ -24,7 +24,6 @@ import {
   fontStyleForTextElement,
 } from '../stylingUtil';
 import { createAnnotationPlotBands } from './createAnnotationPlotBands';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { parseCategories } from './parseCategories';
 import { referenceCssStyles } from './referenceSymbolStyles';
 import { getReferenceLetter } from './getReferenceLetter';
