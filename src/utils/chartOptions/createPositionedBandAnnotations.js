@@ -15,12 +15,13 @@ const getContinuousBandAnnotations = ({ annotations }) => {
   return annotations
     .map((annotation) => {
       const { fromCategoryCode, toCategoryCode } = annotation;
-      return {
-        ...annotation,
-        // TODO: add/subtract a half step
-        from: parseFloat(fromCategoryCode),
-        to: parseFloat(toCategoryCode),
-      };
+      let from = parseFloat(fromCategoryCode);
+      let to = parseFloat(toCategoryCode);
+      if (isNaN(from) || isNaN(to)) return;
+      // Start/end one half before/after the categories so they are enclosed with padding
+      from -= 0.5;
+      to += 0.5;
+      return { ...annotation, from, to };
     })
     .filter(R.isNotNil);
 };
