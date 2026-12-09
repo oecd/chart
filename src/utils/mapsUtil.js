@@ -463,7 +463,6 @@ export const createOptionsForMapChart = ({
   baseline,
   colorPalette,
   matchingHighlightColors,
-  formatters = {},
   hideLegend = false,
   fullscreenClose = null,
   isFullScreen = false,
