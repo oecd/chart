@@ -54,36 +54,6 @@ const positioningForChartType = {
       y: -distance,
     };
   },
-  [chartTypes.symbol]: (_, { onlyOneSeries }) => {
-    return onlyOneSeries
-      ? {
-          align: 'center',
-          verticalAlign: 'bottom',
-          x: 0,
-          y: -distance,
-        }
-      : {
-          align: 'left',
-          verticalAlign: 'middle',
-          x: distance,
-          y: 0,
-        };
-  },
-  [chartTypes.scatter]: (_, { onlyOneSeries }) => {
-    return onlyOneSeries
-      ? {
-          align: 'center',
-          verticalAlign: 'bottom',
-          x: 0,
-          y: -distance,
-        }
-      : {
-          align: 'left',
-          verticalAlign: 'middle',
-          x: distance,
-          y: 0,
-        };
-  },
   [chartTypes.radar]: (annotation, { index, maxLength }) => {
     const step = 360 / maxLength;
     const halfstep = step / 2;
