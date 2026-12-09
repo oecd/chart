@@ -34,10 +34,8 @@ import customizeHighcharts from '../../highchartsCustomCode/customizeHighcharts'
 import useMemoForArrayOrObject from '../../hook/useMemoForArrayOrObject';
 import { createAnnotationFooter } from '../../utils/chartOptions/createAnnotationFooter';
 import { deepMergeUserOptionsWithDefaultOptions } from '../../utils/chartOptions/deepMergeUserOptionsWithDefaultOptions';
-import { filterAndSortAnnotations } from '../../utils/chartOptions/filterAndSortAnnotations';
 import { getCreateOptionsFuncForChartType } from '../../utils/chartOptions/getCreateOptionsFuncForChartType';
-import { normalizeAnnotationCodes } from '../../utils/chartOptions/normalizeAnnotationCodes';
-import { translateAnnotations } from '../../utils/chartOptions/translateAnnotations';
+import { processAnnotations } from '../../utils/chartOptions/processAnnotations';
 import {
   createFooter,
   doesStringContainVar,
@@ -980,21 +978,8 @@ const HighchartsChart = ({
   ] = useState(false);
 
   const processedAnnotations = useMemo(() => {
-    if (!parsedData) return [];
-    const normalizedAnnotations = normalizeAnnotationCodes(
-      parsedData,
-      annotations,
-    );
-    const filteredAnnotations = filterAndSortAnnotations(
-      chartType,
-      parsedData,
-      normalizedAnnotations,
-    );
-    const translatedAnnotations = translateAnnotations(
-      filteredAnnotations,
-      parsedData.codeLabelMapping,
-    );
-    return translatedAnnotations;
+    if (!parsedData || !annotations) return [];
+    return processAnnotations(chartType, parsedData, annotations);
   }, [chartType, parsedData, annotations]);
 
   const annotationsForFooter = useMemo(() => {

@@ -97,7 +97,7 @@ export const filterAndSortAnnotations = (chartType, data, annotations) => {
     R.filter((annotation) => {
       const { categoryCode, fromCategoryCode, toCategoryCode } = annotation;
       // Point annotation: Point needs to appear in the categories explicitly
-      // and needs a corresponding datapoint in the series
+      // and needs a corresponding data point in the series.
       if (categoryCode) {
         return (
           // In maps, labels come from the TopoJSON we cannot load here.
