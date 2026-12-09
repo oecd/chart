@@ -30,14 +30,6 @@ const defaultPositioningFunc = () => {
  * @type {{ [key in import('./annotation').ChartType]?: PositioningFunc }}
  */
 const positioningForChartType = {
-  [chartTypes.row]: () => {
-    return {
-      align: 'left',
-      verticalAlign: 'middle',
-      x: distance,
-      y: 0,
-    };
-  },
   [chartTypes.stackedBar]: () => {
     return {
       align: 'center',
