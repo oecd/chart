@@ -34,7 +34,6 @@ import customizeHighcharts from '../../highchartsCustomCode/customizeHighcharts'
 import useMemoForArrayOrObject from '../../hook/useMemoForArrayOrObject';
 import { createAnnotationFooter } from '../../utils/chartOptions/createAnnotationFooter';
 import { deepMergeUserOptionsWithDefaultOptions } from '../../utils/chartOptions/deepMergeUserOptionsWithDefaultOptions';
-import { exampleAnnotations } from '../../utils/chartOptions/exampleAnnotations';
 import { filterAndSortAnnotations } from '../../utils/chartOptions/filterAndSortAnnotations';
 import { getCreateOptionsFuncForChartType } from '../../utils/chartOptions/getCreateOptionsFuncForChartType';
 import { normalizeAnnotationCodes } from '../../utils/chartOptions/normalizeAnnotationCodes';
@@ -209,13 +208,6 @@ const HighchartsChart = ({
   annotations,
 }) => {
   // eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components.
-  // TESTING
-  const usedAnnotations = useMemo(() => {
-    return !annotations || annotations.length === 0
-      ? exampleAnnotations
-      : annotations;
-  }, [annotations]);
-
   const ChartForType = getChartForType(chartType);
 
   const chartRef = useRef(null);
@@ -991,7 +983,7 @@ const HighchartsChart = ({
     if (!parsedData) return [];
     const normalizedAnnotations = normalizeAnnotationCodes(
       parsedData,
-      usedAnnotations,
+      annotations,
     );
     const filteredAnnotations = filterAndSortAnnotations(
       chartType,
@@ -1003,7 +995,7 @@ const HighchartsChart = ({
       parsedData.codeLabelMapping,
     );
     return translatedAnnotations;
-  }, [chartType, parsedData, usedAnnotations]);
+  }, [chartType, parsedData, annotations]);
 
   const annotationsForFooter = useMemo(() => {
     return createAnnotationFooter(processedAnnotations);
