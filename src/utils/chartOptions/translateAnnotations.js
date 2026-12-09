@@ -2,6 +2,8 @@
 import * as R from 'ramda';
 
 /**
+ * Translates the annotation labels according to the code/label mapping.
+ *
  * @param {import('./annotation').Annotation[]} annotations
  * @param {{ [key: string]: string }} codeLabelMapping
  */
