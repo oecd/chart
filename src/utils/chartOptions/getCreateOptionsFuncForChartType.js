@@ -7,6 +7,7 @@ import {
   defaultExportSize,
 } from '../../constants/chart';
 import { noDataErrorMessageString } from '../../constants/chartErrorMessages';
+import { numericSymbols, thousandsSeparator } from '../../constants/highcharts';
 import {
   fontColors,
   fontFamilies,
@@ -38,7 +39,6 @@ import { createOptionsForStackedChart } from './createOptionsForStackedChart';
 import { createPositionedAnnotations } from './createPositionedAnnotations';
 import { getBaselineAndHighlightCodes } from './getBaselineAndHighlightCodes';
 import { getSmallerPalette } from './getSmallerPalette';
-import { numericSymbols, thousandsSeparator } from '../../constants/highcharts';
 
 /**
  * @param {Function} createOptionsFuncForChartType
@@ -270,22 +270,6 @@ const createChartOptionsFunc =
       }
     };
 
-    /**
-     * Callback that runs when Highcharts has completed the animation
-     */
-    const animationComplete = () => {
-      if (
-        customChartRender &&
-        chart &&
-        // The chart object might be destroyed, than it is empty
-        chart.renderer &&
-        !renderedAfterAnimation
-      ) {
-        customChartRender({ chart, cbType: chartType });
-        renderedAfterAnimation = true;
-      }
-    };
-
     return R.compose(
       R.when(
         () => !R.isNil(customChartRender),
@@ -299,14 +283,6 @@ const createChartOptionsFunc =
           ['plotOptions', 'series', 'events', 'afterAnimate'],
           afterAnimate,
         ),
-      ),
-      // Animation complete callback: Call render callback again once
-      // after the animation completed
-      R.when(
-        (options2) =>
-          customChartRender &&
-          R.path(['plotOptions', 'series', 'animation'], options2) !== false,
-        R.assocPath(['chart', 'animation', 'complete'], animationComplete),
       ),
       R.assoc('lang', {
         decimalPoint,
