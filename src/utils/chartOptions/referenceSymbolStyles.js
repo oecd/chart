@@ -1,15 +1,16 @@
 // @ts-check
-
 import { fontColors } from '../../constants/styling';
 
 const referenceFontSize = '12px';
-export const referenceDiameter = 16;
+const referenceDiameter = 16;
 const referenceDiameterPx = `${referenceDiameter}px`;
 const referenceBorder = 1;
 
 /**
+ * Return styles for the annotation referring to the footer.
+ * A reference is a letter in a circle, e.g. (A).
+ *
  * @param {'block' | 'inline-block'} display
- * @returns
  */
 export const referenceCssStyles = (display = 'block') => `
   box-sizing: content-box;
@@ -25,5 +26,3 @@ export const referenceCssStyles = (display = 'block') => `
   background-color: white;
   pointer-events: none;
 `;
-
-export const referenceHighchartsStyles = {};
