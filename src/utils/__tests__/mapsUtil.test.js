@@ -58,6 +58,7 @@ describe('mapsUtil', () => {
         highlight: [],
         baseline: [],
         matchingHighlightColors: [],
+        positionedPointAnnotations: [],
       });
 
       const geometries = R.path(
@@ -85,6 +86,7 @@ describe('mapsUtil', () => {
         highlight: ['AUS', 'France'],
         baseline: ['USA', 'Canada'],
         matchingHighlightColors,
+        positionedPointAnnotations: [],
       });
 
       const dataSeries = R.find(R.propEq('Apples', 'name'), options.series);
