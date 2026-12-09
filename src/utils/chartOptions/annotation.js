@@ -1,4 +1,5 @@
 // @ts-check
+// Types for raw and processed annotations
 
 /**
  * @typedef {{
