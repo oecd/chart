@@ -17,6 +17,7 @@ import {
   fontStyleForTextElement,
 } from '../stylingUtil';
 import { getReferenceLetter } from './getReferenceLetter';
+import { referenceCssStyles } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -76,6 +77,8 @@ export const createOptionsForPieChart = ({
           },
         );
 
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
         const referenceLetter = correspondingAnnotation
           ? getReferenceLetter(correspondingAnnotation.referenceIndex)
           : '';
@@ -96,6 +99,16 @@ export const createOptionsForPieChart = ({
           ...dataPoint,
           color,
           custom: customPointOptions,
+          dataLabels: hasAnnotation
+            ? {
+                enabled: true,
+                useHTML: true,
+                distance: -20,
+                verticalAlign: 'middle',
+                align: 'left',
+                format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+              }
+            : null,
         };
       }, series.data),
     }),
@@ -135,7 +148,7 @@ export const createOptionsForPieChart = ({
         borderRadius: 0,
       },
       pie: {
-        dataLabels: [
+        dataLabels: 
           {
             enabled: !hideXAxisLabels,
             ...R.prop('xAxisLabels', formatters),
@@ -144,13 +157,6 @@ export const createOptionsForPieChart = ({
               fontStyleForTextElement(textElementTypes.legend, chartSize),
             ),
           },
-          {
-            format: '{getReferenceSymbolForAnnotation}',
-            distance: -20,
-            useHTML: true,
-            verticalAlign: 'middle',
-          },
-        ],
         showInLegend: !hideLegend,
       },
     },
