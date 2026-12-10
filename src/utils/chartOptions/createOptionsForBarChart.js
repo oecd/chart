@@ -25,8 +25,7 @@ import {
   referenceOuterSize,
 } from './createAnnotationPlotBands';
 import { parseCategories } from './parseCategories';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -384,10 +383,6 @@ export const createOptionsForBarChart = ({
 
           const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-          const referenceLetter = correspondingAnnotation
-            ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-            : '';
-
           const annotationPositioningOptions =
             chartType === chartTypes.bar
               ? {
@@ -425,7 +420,9 @@ export const createOptionsForBarChart = ({
                   useHTML: true,
                   inside: true,
                   ...annotationPositioningOptions,
-                  format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
                 }
               : null,
             name: category.label,

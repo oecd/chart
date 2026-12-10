@@ -26,8 +26,7 @@ import {
 } from './createAnnotationPlotBands';
 import { createDatapoint } from './createDataPoint';
 import { parseCategories } from './parseCategories';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {{
@@ -210,10 +209,6 @@ const createStackedDatapoints = ({
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
-
         const customPointOptions = {
           ...dataPoint.custom,
           categoryCodeLowercase,
@@ -236,7 +231,9 @@ const createStackedDatapoints = ({
               align: 'center',
               verticalAlign:
                 chartType === chartTypes.stackedBar ? 'bottom' : 'middle',
-              format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+              format: referenceSymbolFor(
+                correspondingAnnotation.referenceIndex,
+              ),
             }
           : null;
 
