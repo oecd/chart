@@ -23,7 +23,6 @@ import {
   calcRadarPaneSize,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
 import { getReferenceLetter } from './getReferenceLetter';
