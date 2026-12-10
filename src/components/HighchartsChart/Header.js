@@ -24,7 +24,6 @@ const Header = ({
   exportDisabled,
   onDownloadData = null,
   onExpandChart = null,
-  hideExpand,
   openChartFullScreen,
   tooltipContainerId,
   displayActionButton,
@@ -33,6 +32,7 @@ const Header = ({
   chartRef,
   imagePreviewUrl,
   shareUrl,
+  hideBorder,
 }) => {
   const chartSize = use(ChartSizeContext);
 
@@ -83,7 +83,6 @@ const Header = ({
             parsedSubtitle={subtitle}
             onDownloadData={onDownloadData}
             onExpandChart={onExpandChart}
-            hideExpand={hideExpand}
             openChartFullScreen={openChartFullScreen}
             definition={definition}
             note={note}
@@ -100,6 +99,7 @@ const Header = ({
             exportDisabled={exportDisabled}
             imagePreviewUrl={imagePreviewUrl}
             shareUrl={shareUrl}
+            hideBorder={hideBorder}
           />
         </div>
       )}
@@ -124,7 +124,6 @@ Header.propTypes = {
   exportDisabled: PropTypes.bool.isRequired,
   onDownloadData: PropTypes.func,
   onExpandChart: PropTypes.func,
-  hideExpand: PropTypes.bool.isRequired,
   openChartFullScreen: PropTypes.func.isRequired,
   tooltipContainerId: PropTypes.string,
   displayActionButton: PropTypes.bool.isRequired,
@@ -133,6 +132,7 @@ Header.propTypes = {
   chartRef: PropTypes.object.isRequired,
   imagePreviewUrl: PropTypes.string.isRequired,
   shareUrl: PropTypes.string.isRequired,
+  hideBorder: PropTypes.bool.isRequired,
 };
 
 export default Header;

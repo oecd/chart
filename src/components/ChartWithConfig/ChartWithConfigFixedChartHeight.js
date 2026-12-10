@@ -87,6 +87,7 @@ const ChartWithConfigFixedChartHeight = ({
                   isThereControlsToDisplay={isThereControlsToDisplay}
                   isControlPanelOpened={isControlPanelOpened}
                   setIsControlPanelOpened={setIsControlPanelOpened}
+                  hideBorder={hideBorder}
                   {...otherProps}
                 />
               </div>

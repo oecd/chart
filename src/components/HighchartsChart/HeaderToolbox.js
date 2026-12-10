@@ -50,7 +50,6 @@ const HeaderToolbox = ({
   parsedSubtitle,
   onDownloadData = null,
   onExpandChart = null,
-  hideExpand,
   openChartFullScreen,
   definition,
   note,
@@ -67,6 +66,7 @@ const HeaderToolbox = ({
   exportDisabled = false,
   imagePreviewUrl,
   shareUrl,
+  hideBorder,
 }) => {
   const [isExportDialogOpened, setIsExportDialogOpened] = useState(false);
   const [isShareDialogOpened, setIsShareDialogOpened] = useState(false);
@@ -79,9 +79,12 @@ const HeaderToolbox = ({
   const embedLabel = getTranslation(translationKeys.embed, lang);
   const fullScreenLabel = getTranslation(translationKeys.fullScreen, lang);
 
+  const shouldShowOptionalMenuItems =
+    chartSize === chartSizes.small || hideBorder;
+
   const menuItems = R.compose(
     R.when(
-      () => chartSize === chartSizes.small,
+      () => shouldShowOptionalMenuItems,
       R.concat([
         {
           label: downloadLabel,
@@ -109,22 +112,20 @@ const HeaderToolbox = ({
         },
       ]),
     ),
-    R.when(
-      () => !hideExpand,
-      R.append({
-        label: fullScreenLabel,
-        icon: <FullScreenIcon />,
-        disabled: exportDisabled,
-        onSelect: () => {
-          if (onExpandChart) {
-            onExpandChart();
-          } else {
-            openChartFullScreen();
-          }
-        },
-      }),
-    ),
-  )([]);
+  )([
+    {
+      label: fullScreenLabel,
+      icon: <FullScreenIcon />,
+      disabled: exportDisabled,
+      onSelect: () => {
+        if (onExpandChart) {
+          onExpandChart();
+        } else {
+          openChartFullScreen();
+        }
+      },
+    },
+  ]);
 
   const isLarge = chartSize === chartSizes.large;
 
@@ -264,7 +265,7 @@ const HeaderToolbox = ({
         </div>
       </Menu>
 
-      {chartSize === chartSizes.small && (
+      {shouldShowOptionalMenuItems && (
         <>
           <ExportDialog
             isOpened={isExportDialogOpened}
@@ -309,7 +310,6 @@ HeaderToolbox.propTypes = {
   parsedSubtitle: PropTypes.string.isRequired,
   onDownloadData: PropTypes.func,
   onExpandChart: PropTypes.func,
-  hideExpand: PropTypes.bool.isRequired,
   openChartFullScreen: PropTypes.func.isRequired,
   definition: PropTypes.string,
   note: PropTypes.string,
@@ -326,6 +326,7 @@ HeaderToolbox.propTypes = {
   exportDisabled: PropTypes.bool,
   imagePreviewUrl: PropTypes.string.isRequired,
   shareUrl: PropTypes.string.isRequired,
+  hideBorder: PropTypes.bool.isRequired,
 };
 
 export default HeaderToolbox;

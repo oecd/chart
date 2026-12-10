@@ -12,7 +12,7 @@ import { errorMessages } from '../../constants/chartErrorMessages';
 import { isNilOrEmpty } from '../../utils/ramdaUtil';
 import { fontColors, fontFamilies } from '../../constants/styling';
 
-const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
+const Chart = ({ chartId, language, hideBorder, ...otherProps }) => {
   const [prevChartId, setPrevChartId] = useState(null);
   const [prevLanguage, setPrevLanguage] = useState(null);
   const [chartConfigData, setChartConfigData] = useState({
@@ -192,7 +192,7 @@ const Chart = ({ chartId, language, hideBorder = false, ...otherProps }) => {
 
 Chart.propTypes = {
   chartId: PropTypes.string.isRequired,
-  hideBorder: PropTypes.bool,
+  hideBorder: PropTypes.bool.isRequired,
   ...R.fromPairs(
     R.map((varName) => [varName, PropTypes.string], possibleVariables),
   ),

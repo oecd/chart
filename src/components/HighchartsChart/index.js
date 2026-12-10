@@ -175,7 +175,6 @@ const HighchartsChart = ({
   displayActionButton = false,
   actionButtonLabel = '',
   onExpandChart = null,
-  hideExpand = false,
   onDownloadData = null,
   onDataReady = null,
   vars,
@@ -201,6 +200,7 @@ const HighchartsChart = ({
   isThereControlsToDisplay,
   isControlPanelOpened = null,
   setIsControlPanelOpened = null,
+  hideBorder,
 }) => {
   // eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components.
   const ChartForType = getChartForType(chartType);
@@ -1302,7 +1302,7 @@ const HighchartsChart = ({
   }, [dataSourceType, dataLastUpdateDate]);
 
   const shouldDisplayFooterToolbox = useMemo(() => {
-    if (hideToolbox) {
+    if (hideToolbox || hideBorder) {
       return false;
     }
     if (!isThereControlsToDisplay && chartSize === chartSizes.small) {
@@ -1313,7 +1313,13 @@ const HighchartsChart = ({
     }
 
     return true;
-  }, [hideToolbox, isThereControlsToDisplay, chartSize, isFixedChartHeight]);
+  }, [
+    hideToolbox,
+    isThereControlsToDisplay,
+    chartSize,
+    isFixedChartHeight,
+    hideBorder,
+  ]);
 
   return (
     <>
@@ -1364,7 +1370,6 @@ const HighchartsChart = ({
               exportDisabled={!chartCanBedisplayed}
               onDownloadData={onDownloadData}
               onExpandChart={onExpandChart}
-              hideExpand={hideExpand}
               openChartFullScreen={openChartFullScreen}
               displayActionButton={displayActionButton}
               actionButtonLabel={actionButtonLabel}
@@ -1373,6 +1378,7 @@ const HighchartsChart = ({
               chartRef={chartRef}
               imagePreviewUrl={chartUrls.imagePreviewUrl}
               shareUrl={chartUrls.shareUrl}
+              hideBorder={hideBorder}
             />
           )}
         </div>
@@ -1523,7 +1529,6 @@ HighchartsChart.propTypes = {
   displayActionButton: PropTypes.bool,
   actionButtonLabel: PropTypes.string,
   onExpandChart: PropTypes.func,
-  hideExpand: PropTypes.bool,
   onDownloadData: PropTypes.func,
   onDataReady: PropTypes.func,
   vars: PropTypes.object.isRequired,
@@ -1549,6 +1554,7 @@ HighchartsChart.propTypes = {
   isThereControlsToDisplay: PropTypes.bool.isRequired,
   isControlPanelOpened: PropTypes.bool,
   setIsControlPanelOpened: PropTypes.func,
+  hideBorder: PropTypes.bool.isRequired,
 };
 
 export default memo(HighchartsChart);

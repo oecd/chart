@@ -107,6 +107,7 @@ const ChartWithConfigNonFixedChartHeight = ({
                   }
                   isControlPanelOpened
                   setIsControlPanelOpened={null}
+                  hideBorder={hideBorder}
                   {...R.omit(['height'], otherProps)}
                 />
               </div>

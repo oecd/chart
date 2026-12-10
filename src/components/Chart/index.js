@@ -112,6 +112,7 @@ const Chart = ({
     return (
       <ChartErrorBoundary fallback={getFallbackErrorMessage(finalHideBorder)}>
         <Component
+          {...otherProps}
           width={finalWidth}
           height={finalHeight}
           displayActionButton={finalDisplayActionButton}
@@ -120,14 +121,12 @@ const Chart = ({
           hideNote={finalHideNote}
           hideSource={finalHideSource}
           hideToolbox={finalHideToolbox}
+          hideBorder={finalHideBorder}
+          // these props can also be part of the chart config
+          // so we don't want to override them unless explicitly set to true
           {...(finalHideXAxisLabels ? { hideXAxisLabels: true } : {})}
           {...(finalHideYAxisLabels ? { hideYAxisLabels: true } : {})}
           {...(finalHideLegend ? { hideLegend: true } : {})}
-          {...(finalHideBorder ? { hideBorder: true } : {})}
-          {...R.omit(
-            ['hideXAxisLabels', 'hideYAxisLabels', 'hideLegend'],
-            otherProps,
-          )}
         />
       </ChartErrorBoundary>
     );
@@ -145,6 +144,7 @@ const Chart = ({
         }
       >
         <Component
+          {...otherProps}
           width={finalWidth}
           height={finalHeight}
           displayActionButton={finalDisplayActionButton}
@@ -153,14 +153,12 @@ const Chart = ({
           hideNote={finalHideNote}
           hideSource={finalHideSource}
           hideToolbox={finalHideToolbox}
+          hideBorder={finalHideBorder}
+          // these props can also be part of the chart config
+          // so we don't want to override them unless explicitly set to true
           {...(finalHideXAxisLabels ? { hideXAxisLabels: true } : {})}
           {...(finalHideYAxisLabels ? { hideYAxisLabels: true } : {})}
           {...(finalHideLegend ? { hideLegend: true } : {})}
-          {...(finalHideBorder ? { hideBorder: true } : {})}
-          {...R.omit(
-            ['hideXAxisLabels', 'hideYAxisLabels', 'hideLegend'],
-            otherProps,
-          )}
         />
       </LazyLoadComponent>
     </ChartErrorBoundary>
