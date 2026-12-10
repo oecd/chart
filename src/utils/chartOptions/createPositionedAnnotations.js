@@ -1,7 +1,6 @@
 // @ts-check
 import * as R from 'ramda';
 import { createPositionedBandAnnotations } from './createPositionedBandAnnotations';
-import { createPositionedPointAnnotations } from './createPositionedPointAnnotations';
 
 /**
  * Adds positions for Highcharts to the annotations.
@@ -30,8 +29,6 @@ export const createPositionedAnnotations = ({
   data,
   annotations,
   categoriesFrequency,
-  chartType,
-  stacking,
 }) => {
   if (data.series.length === 0) {
     return {
@@ -55,9 +52,10 @@ export const createPositionedAnnotations = ({
     /** @type {import('./annotation').IndexedBandAnnotation[] | undefined} */ (
       groupedAnnotations.band
     );
-  const pointAnnotations =
-    /** @type {import('./annotation').IndexedPointAnnotation[] | undefined} */ (
-      groupedAnnotations.point
+  // Point annotation don't need positioning thanks to dataLabels
+  const positionedPointAnnotations =
+    /** @type {import('./annotation').PositionedPointAnnotation[]} */ (
+      groupedAnnotations.point ?? []
     );
 
   const positionedBandAnnotations = bandAnnotations
@@ -67,17 +65,6 @@ export const createPositionedAnnotations = ({
         areCategoriesNumbers: data.areCategoriesNumbers,
         areCategoriesDates: data.areCategoriesDates,
         categoriesFrequency,
-      })
-    : [];
-
-  const positionedPointAnnotations = pointAnnotations
-    ? createPositionedPointAnnotations({
-        annotations: pointAnnotations,
-        data,
-        categoriesFrequency,
-        areCategoriesDates: data.areCategoriesDates,
-        chartType,
-        stacking,
       })
     : [];
 
