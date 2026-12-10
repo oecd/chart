@@ -17,8 +17,7 @@ import {
   rejectInvalidFromToPoints,
 } from '../sankeyUtil';
 import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -55,10 +54,6 @@ export const createOptionsForSankeyChart = ({
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
-
         return {
           ...edge,
           dataLabels: hasAnnotation
@@ -66,7 +61,9 @@ export const createOptionsForSankeyChart = ({
                 useHTML: true,
                 distance: 0,
                 verticalAlign: 'middle',
-                format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
               }
             : null,
         };

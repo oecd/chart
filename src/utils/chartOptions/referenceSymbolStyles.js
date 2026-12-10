@@ -1,5 +1,6 @@
 // @ts-check
 import { fontColors } from '../../constants/styling';
+import { getReferenceLetter } from './getReferenceLetter';
 
 const referenceFontSize = '12px';
 export const referenceSymbolDiameter = 16;
@@ -26,3 +27,23 @@ export const referenceCssStyles = (display = 'block') => `
   background-color: white;
   pointer-events: none;
 `;
+
+/**
+ * Return the reference symbol in the form of an HTML span for a given
+ * referenceIndex. Formatting is a letter in a circle like Ⓐ
+ * @param {number} referenceIndex;
+ */
+export const referenceSymbolFor = (referenceIndex) => {
+  const referenceLetter = getReferenceLetter(referenceIndex);
+  return `<span style="${referenceCssStyles()}">${referenceLetter}</span>`;
+};
+
+/**
+ * Return the reference symbol in the form of an inline block HTML span
+ * for a given referenceIndex. Formatting is a letter in a circle like Ⓐ
+ * @param {number} referenceIndex;
+ */
+export const footerReferenceSymbolFor = (referenceIndex) => {
+  const referenceLetter = getReferenceLetter(referenceIndex);
+  return `<span style="${referenceCssStyles('inline-block')}">${referenceLetter}</span>`;
+};

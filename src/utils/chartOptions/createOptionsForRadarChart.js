@@ -25,8 +25,7 @@ import {
 } from '../stylingUtil';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
@@ -192,10 +191,6 @@ export const createOptionsForRadarChart = ({
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
-
         // additional "polar" distance from the center
         const [x, y] = (() => {
           const step = 360 / data.categories.length;
@@ -224,7 +219,7 @@ export const createOptionsForRadarChart = ({
                 verticalAlign: 'middle',
                 x,
                 y,
-                format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                format: referenceSymbolFor(correspondingAnnotation.referenceIndex),
               }
             : null,
         };

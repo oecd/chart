@@ -6,7 +6,6 @@ import {
   baselineColor,
   chartSpacing,
   chartSpacingFullScreenAndExport,
-  chartTypes,
   nonHighlightedOpacity,
 } from '../../constants/chart';
 import { textElementTypes } from '../../constants/styling';
@@ -27,8 +26,7 @@ import { createAnnotationPlotBands } from './createAnnotationPlotBands';
 import { createDatapoint } from './createDataPoint';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
@@ -190,10 +188,6 @@ export const createOptionsForLineChart = ({
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
-
         const customPointOptions = {
           ...dataPoint.custom,
           // For time scales, `point.category` contains timestamps,
@@ -242,7 +236,9 @@ export const createOptionsForLineChart = ({
                   verticalAlign: 'bottom',
                   align: 'middle',
                   y: -10,
-                  format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
                 }
               : { enabled: false },
           ],

@@ -25,8 +25,7 @@ import {
 } from '../stylingUtil';
 import { createAnnotationPlotBands } from './createAnnotationPlotBands';
 import { parseCategories } from './parseCategories';
-import { referenceCssStyles } from './referenceSymbolStyles';
-import { getReferenceLetter } from './getReferenceLetter';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 // Symbol sizes
 const RADIUS = 6;
@@ -183,10 +182,6 @@ export const createOptionsForScatterChart = ({
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
-
         const dataPoint = createDatapoint(
           pointData,
           categoriesAreDatesOrNumberForDataParsing,
@@ -247,7 +242,9 @@ export const createOptionsForScatterChart = ({
             ? {
                 enabled: true,
                 useHTML: true,
-                format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
                 distance: 0,
                 ...annotationPositioningOptions,
               }

@@ -7,8 +7,7 @@ import {
   fontStyleByTextElementTypes,
   textElementTypes,
 } from '../../constants/styling';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /** Default band fill color */
 const BAND_COLOR = '#F0F4F8';
@@ -81,13 +80,11 @@ pointer-events: none;
  * @returns {import('highcharts').XAxisPlotBandsLabelOptions}
  */
 const getReferenceLabelOptions = (index, position) => {
-  // Uppercase Latin alphabet
-  const referenceLetter = getReferenceLetter(index);
   const isRight = position === 'right';
   return {
     align: isRight ? 'right' : 'center',
     useHTML: true,
-    text: `<span style="${referenceCssStyles()}">${escapeHTML(referenceLetter)}</span>`,
+    text: referenceSymbolFor(index),
     x: isRight ? referenceOuterSize + referenceGap : undefined,
     y: isRight ? 3 : -(referenceOuterSize / 2),
     style: {
