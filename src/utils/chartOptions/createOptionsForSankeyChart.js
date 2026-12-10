@@ -18,6 +18,7 @@ import {
 } from '../sankeyUtil';
 import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
 import { getReferenceLetter } from './getReferenceLetter';
+import { referenceCssStyles } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -52,19 +53,23 @@ export const createOptionsForSankeyChart = ({
           },
         );
 
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
         const referenceLetter = correspondingAnnotation
           ? getReferenceLetter(correspondingAnnotation.referenceIndex)
           : '';
 
-        const customEdge = {
+        return {
           ...edge,
-          custom: {
-            ...edge.custom,
-            hasAnnotation: R.isNotNil(correspondingAnnotation),
-            referenceLetter,
-          },
+          dataLabels: hasAnnotation
+            ? {
+                useHTML: true,
+                distance: 0,
+                verticalAlign: 'middle',
+                format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+              }
+            : null,
         };
-        return customEdge;
       });
       return { data: customizedSeriesData, nodes };
     },
@@ -130,15 +135,9 @@ export const createOptionsForSankeyChart = ({
         animation: disableAnimation ? false : animationConfig,
       },
       sankey: {
-        dataLabels: [
-          {
-            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-          },
-          {
-            format: '{getReferenceSymbolForAnnotation}',
-            useHTML: true,
-          },
-        ],
+        dataLabels: {
+          style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        },
       },
     },
 
