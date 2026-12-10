@@ -281,7 +281,7 @@ export const createOptionsForLineChart = ({
         enabled: false,
         style: {
           ...fontStyleForTextElement(textElementTypes.legend, chartSize),
-          color: 'red', // dataLabelColor
+          color: dataLabelColor,
           textShadow:
             '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
           textOutline: 'none',
