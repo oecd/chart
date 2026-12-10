@@ -6,7 +6,6 @@ import {
   baselineColor,
   chartSpacing,
   chartSpacingFullScreenAndExport,
-  chartTypes,
   nonHighlightedOpacity,
 } from '../../constants/chart';
 import { textElementTypes } from '../../constants/styling';
@@ -212,7 +211,6 @@ export const createOptionsForRadarChart = ({
 
         return {
           ...point,
-          id: `${seriesCodeLowercase}-${categoryCodeLowercase}`,
           marker: {
             radius: isSeriesHighlighted ? HIGHLIGHTED_SYMBOL_RADIUS : null,
             lineWidth: isCategoryHighlighted
@@ -225,7 +223,8 @@ export const createOptionsForRadarChart = ({
                 useHTML: true,
                 align: 'center',
                 verticalAlign: 'middle',
-                x, y,
+                x,
+                y,
                 format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
               }
             : null,
@@ -353,9 +352,6 @@ export const createOptionsForRadarChart = ({
         animation: disableAnimation ? false : animationConfig,
         pointPadding: 0,
         groupPadding: 0,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-        },
         events: {
           mouseOver: (e) => {
             e.target.update({ dataLabels: { enabled: true } }, true);
