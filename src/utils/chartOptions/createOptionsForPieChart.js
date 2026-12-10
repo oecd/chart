@@ -16,8 +16,7 @@ import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { getReferenceLetter } from './getReferenceLetter';
-import { referenceCssStyles } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -79,17 +78,12 @@ export const createOptionsForPieChart = ({
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
-
         const customPointOptions = {
           ...dataPoint.custom,
           categoryCodeLowercase,
           isHighlighted: highlightCodes.includes(categoryCodeLowercase),
           isBaseline: baselineCodes.includes(categoryCodeLowercase),
           hasAnnotation: R.isNotNil(correspondingAnnotation),
-          referenceLetter,
         };
 
         return {
@@ -106,7 +100,9 @@ export const createOptionsForPieChart = ({
                 distance: -20,
                 verticalAlign: 'middle',
                 align: 'left',
-                format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
               }
             : null,
         };
@@ -148,15 +144,14 @@ export const createOptionsForPieChart = ({
         borderRadius: 0,
       },
       pie: {
-        dataLabels: 
-          {
-            enabled: !hideXAxisLabels,
-            ...R.prop('xAxisLabels', formatters),
-            style: R.omit(
-              ['lineHeight'],
-              fontStyleForTextElement(textElementTypes.legend, chartSize),
-            ),
-          },
+        dataLabels: {
+          enabled: !hideXAxisLabels,
+          ...R.prop('xAxisLabels', formatters),
+          style: R.omit(
+            ['lineHeight'],
+            fontStyleForTextElement(textElementTypes.legend, chartSize),
+          ),
+        },
         showInLegend: !hideLegend,
       },
     },

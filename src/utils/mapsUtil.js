@@ -9,7 +9,6 @@ import {
 } from '../constants/chart';
 
 import { textElementTypes } from '../constants/styling';
-import { getReferenceLetter } from './chartOptions/getReferenceLetter';
 import {
   convertColorToHex,
   createLighterColor,
@@ -24,8 +23,8 @@ import {
   fontStyleForTextElement,
 } from './stylingUtil';
 import {
-  referenceCssStyles,
   referenceSymbolDiameter,
+  referenceSymbolFor,
 } from './chartOptions/referenceSymbolStyles';
 import map from './world-highres-custom-topo.json';
 
@@ -602,10 +601,6 @@ export const createOptionsForMapChart = ({
 
             const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-            const referenceLetter = correspondingAnnotation
-              ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-              : '';
-
             const offset = mapType === mapTypes.normal.value ? 0 : POINT_SIZE;
 
             const annotationDataLabelOptions = hasAnnotation
@@ -613,7 +608,9 @@ export const createOptionsForMapChart = ({
                   enabled: true,
                   useHTML: true,
                   allowOverlap: true,
-                  format: `<span style="${referenceCssStyles()}">${referenceLetter}</span>`,
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
                   distance: 0,
                   x: offset,
                   y: offset,
