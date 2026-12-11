@@ -196,30 +196,51 @@ describe('getCreateOptionsFuncForChartType', () => {
   });
 
   describe('point and band annotations', () => {
+    /** @type {import('../annotation').PointAnnotation} */
+    const pointAnnotation1 = {
+      type: 'point',
+      seriesCode: 'series0',
+      categoryCode: 'category0',
+      label: 'Point annotation 1',
+    };
+    /** @type {import('../annotation').PointAnnotation} */
+    const pointAnnotation2 = {
+      type: 'point',
+      seriesCode: 'series1',
+      categoryCode: 'category1',
+      label: 'Point annotation 2',
+    };
+
+    /** @type {import('../annotation').BandAnnotation} */
+    const bandAnnotationReferenced = {
+      type: 'band',
+      fromCategoryCode: 'category1',
+      toCategoryCode: 'category2',
+      label: 'Band annotation',
+      showLabelInline: false,
+    };
+
+    /** @type {import('../annotation').BandAnnotation} */
+    const bandAnnotationInline = {
+      type: 'band',
+      fromCategoryCode: 'category3',
+      toCategoryCode: 'category4',
+      label: 'Band annotation inline',
+      showLabelInline: true,
+    };
+
     test('bar chart', async () => {
       const createOptionsFunc = await getCreateOptionsFuncForChartType(
         chartTypes.bar,
       );
 
-      /** @type {import('../annotation').PointAnnotation} */
-      const pointAnnotation = {
-        type: 'point',
-        seriesCode: 'series0',
-        categoryCode: 'category0',
-        label: 'Point annotation',
-      };
-
-      /** @type {import('../annotation').BandAnnotation} */
-      const bandAnnotation = {
-        type: 'band',
-        fromCategoryCode: 'category1',
-        toCategoryCode: 'category2',
-        label: 'Band annotation',
-        showLabelInline: true,
-      };
-
       /** @type {import('../annotation').Annotation[]} */
-      const annotations = [pointAnnotation, bandAnnotation];
+      const annotations = [
+        pointAnnotation1,
+        pointAnnotation2,
+        bandAnnotationReferenced,
+        bandAnnotationInline,
+      ];
 
       const options = createOptionsFunc({
         ...config,
@@ -227,15 +248,37 @@ describe('getCreateOptionsFuncForChartType', () => {
         annotations,
       });
 
-      const dataPoint = options.series[0].data[0];
-      expect(dataPoint.dataLabels.enabled).toBe(true);
-      expect(dataPoint.dataLabels.format).toMatch(/<span[^>]+>A<\/span>/);
+      expect(options.series[0].data[0]).toMatchObject({
+        dataLabels: {
+          enabled: true,
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      });
 
-      expect(options.xAxis.plotBands).toHaveLength(1);
-      const plotBand = options.xAxis.plotBands[0];
-      expect(plotBand.from).toBe(0.5);
-      expect(plotBand.to).toBe(2.5);
-      expect(plotBand.label.text).toContain(bandAnnotation.label);
+      expect(options.series[0].data[1]).toMatchObject({ dataLabels: null });
+
+      expect(options.series[1].data[0]).toMatchObject({ dataLabels: null });
+
+      expect(options.series[1].data[1]).toMatchObject({
+        dataLabels: {
+          enabled: true,
+          format: expect.stringMatching(/<span[^>]+>B<\/span>/),
+        },
+      });
+
+      expect(options.xAxis.plotBands).toHaveLength(2);
+
+      expect(options.xAxis.plotBands[0]).toMatchObject({
+        from: 0.5,
+        to: 2.5,
+        label: { text: expect.stringMatching(/<span[^>]+>C<\/span>/) },
+      });
+
+      expect(options.xAxis.plotBands[1]).toMatchObject({
+        from: 2.5,
+        to: 4.5,
+        label: { text: expect.stringContaining(bandAnnotationInline.label) },
+      });
     });
   });
 });
