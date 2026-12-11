@@ -219,7 +219,9 @@ export const createOptionsForRadarChart = ({
                 verticalAlign: 'middle',
                 x,
                 y,
-                format: referenceSymbolFor(correspondingAnnotation.referenceIndex),
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
               }
             : null,
         };
