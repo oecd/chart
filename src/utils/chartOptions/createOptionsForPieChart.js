@@ -94,12 +94,19 @@ export const createOptionsForPieChart = ({
           ...dataPoint,
           color,
           custom: customPointOptions,
-          dataLabels:
+          dataLabels: [
+            {
+              enabled: !hideXAxisLabels,
+              ...R.prop('xAxisLabels', formatters),
+              style: R.omit(
+                ['lineHeight'],
+                fontStyleForTextElement(textElementTypes.legend, chartSize),
+              ),
+            },
             hasAnnotation && chartSize !== chartSizes.small
               ? {
                   enabled: true,
                   useHTML: true,
-                  distance: -20,
                   allowOverlap: true,
                   verticalAlign: 'middle',
                   align: 'left',
@@ -108,6 +115,7 @@ export const createOptionsForPieChart = ({
                   ),
                 }
               : null,
+          ],
         };
       }, series.data),
     }),
@@ -147,14 +155,6 @@ export const createOptionsForPieChart = ({
         borderRadius: 0,
       },
       pie: {
-        dataLabels: {
-          enabled: !hideXAxisLabels,
-          ...R.prop('xAxisLabels', formatters),
-          style: R.omit(
-            ['lineHeight'],
-            fontStyleForTextElement(textElementTypes.legend, chartSize),
-          ),
-        },
         showInLegend: !hideLegend,
       },
     },
