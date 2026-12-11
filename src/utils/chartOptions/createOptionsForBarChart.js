@@ -24,8 +24,8 @@ import {
   referenceGap,
   referenceOuterSize,
 } from './createAnnotationPlotBands';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { parseCategories } from './parseCategories';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -143,12 +143,6 @@ export const createOptionsForBarChart = ({
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations,
-    chartType,
-    data,
-  });
-
   const marginTop = (() => {
     /** @type {number | undefined} */
     let marginTop;
@@ -175,8 +169,6 @@ export const createOptionsForBarChart = ({
       : 0;
 
   return {
-    annotations: annotationPoints,
-
     custom: customChartOptions,
 
     chart: {
@@ -380,6 +372,30 @@ export const createOptionsForBarChart = ({
             return null;
           })();
 
+          const correspondingAnnotation = positionedPointAnnotations.find(
+            (annotation) => {
+              return (
+                annotation.categoryCode === categoryCodeLowercase &&
+                annotation.seriesCode === seriesCodeLowercase
+              );
+            },
+          );
+
+          const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
+          const annotationPositioningOptions =
+            chartType === chartTypes.bar
+              ? {
+                  verticalAlign: 'top',
+                  align: 'center',
+                  y: 10,
+                }
+              : {
+                  verticalAlign: 'middle',
+                  align: 'right',
+                  y: 0,
+                };
+
           const customPointOptions = {
             ...dataPoint.custom,
             categoryCodeLowercase,
@@ -398,6 +414,17 @@ export const createOptionsForBarChart = ({
           return {
             ...dataPoint,
             custom: customPointOptions,
+            dataLabels: hasAnnotation
+              ? {
+                  enabled: true,
+                  useHTML: true,
+                  inside: true,
+                  ...annotationPositioningOptions,
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
+                }
+              : null,
             name: category.label,
             color: pointColor,
           };

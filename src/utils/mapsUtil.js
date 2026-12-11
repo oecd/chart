@@ -9,7 +9,6 @@ import {
 } from '../constants/chart';
 
 import { textElementTypes } from '../constants/styling';
-import { getReferenceLetter } from './chartOptions/getReferenceLetter';
 import {
   convertColorToHex,
   createLighterColor,
@@ -23,6 +22,10 @@ import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from './stylingUtil';
+import {
+  referenceSymbolDiameter,
+  referenceSymbolFor,
+} from './chartOptions/referenceSymbolStyles';
 import map from './world-highres-custom-topo.json';
 
 const dottedBorderNames = {
@@ -431,7 +434,7 @@ const createMapDataClasses = (
   );
 };
 
-const POINT_SIZE = 8;
+const POINT_SIZE = referenceSymbolDiameter / 2;
 
 const geometries = R.pathOr(
   [],
@@ -595,15 +598,24 @@ export const createOptionsForMapChart = ({
                 );
               },
             );
-            const referenceLetter = correspondingAnnotation
-              ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-              : '';
 
-            const customAnnotationOptions = {
-              ...d.custom,
-              hasAnnotation: R.isNotNil(correspondingAnnotation),
-              referenceLetter,
-            };
+            const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
+            const offset = mapType === mapTypes.normal.value ? 0 : POINT_SIZE;
+
+            const annotationDataLabelOptions = hasAnnotation
+              ? {
+                  enabled: true,
+                  useHTML: true,
+                  allowOverlap: true,
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
+                  distance: 0,
+                  x: offset,
+                  y: offset,
+                }
+              : null;
 
             // For baseline and highlighting, take label from the TopoJSON into account
             const label = mapCodeToName.get(countryCodeUpcase);
@@ -636,7 +648,7 @@ export const createOptionsForMapChart = ({
               {
                 code: countryCode,
                 ...createMapDatapoint(d, mapType),
-                custom: customAnnotationOptions,
+                dataLabels: annotationDataLabelOptions,
                 ...(baselineOrHighlightColor
                   ? { color: baselineOrHighlightColor }
                   : null),
@@ -739,26 +751,11 @@ export const createOptionsForMapChart = ({
       },
       series: {
         animation: disableAnimation ? false : animationConfig,
-        dataLabels: [
-          {
-            enabled: mapDisplayCountriesName,
-            format: '{point.name}',
-            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-          },
-          {
-            enabled: true,
-            format: '{getReferenceSymbolForAnnotation}',
-            allowOverlap: true,
-            useHTML: true,
-            distance: 0,
-            x: 0,
-            y:
-              mapType === mapTypes.normal.value
-                ? 0
-                : // Bubble / point
-                  POINT_SIZE * 2,
-          },
-        ],
+        dataLabels: {
+          enabled: mapDisplayCountriesName,
+          format: '{point.name}',
+          style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        },
         borderColor: '#bbbbbb',
       },
     },

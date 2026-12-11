@@ -6,7 +6,6 @@ import {
   baselineColor,
   chartSpacing,
   chartSpacingFullScreenAndExport,
-  chartTypes,
   nonHighlightedOpacity,
 } from '../../constants/chart';
 import { textElementTypes } from '../../constants/styling';
@@ -24,9 +23,9 @@ import {
   calcRadarPaneSize,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
@@ -180,15 +179,51 @@ export const createOptionsForRadarChart = ({
           pointData,
           categoriesAreDatesOrNumberForDataParsing,
         );
+
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase
+            );
+          },
+        );
+
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
+        // additional "polar" distance from the center
+        const [x, y] = (() => {
+          const step = 360 / data.categories.length;
+          const halfstep = step / 2;
+          const angle = (pointIndex * step + halfstep + 270) % 360;
+          const radians = (angle * Math.PI) / 180;
+          const distance = 15;
+          let x = distance * Math.cos(radians);
+          let y = distance * Math.sin(radians);
+          return [x, y];
+        })();
+
         return {
           ...point,
-          id: `${seriesCodeLowercase}-${categoryCodeLowercase}`,
           marker: {
             radius: isSeriesHighlighted ? HIGHLIGHTED_SYMBOL_RADIUS : null,
             lineWidth: isCategoryHighlighted
               ? HIGHLIGHTED_SYMBOL_LINE_WIDTH
               : null,
           },
+          dataLabels: hasAnnotation
+            ? {
+                enabled: true,
+                useHTML: true,
+                align: 'center',
+                verticalAlign: 'middle',
+                x,
+                y,
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
+              }
+            : null,
         };
       }, series.data),
       type: 'line',
@@ -241,32 +276,7 @@ export const createOptionsForRadarChart = ({
     areCategoriesDates: data.areCategoriesDates,
   };
 
-  const pointAnnotationsWithId = positionedPointAnnotations.map(
-    (annotation) => {
-      const seriesCodeLowercase = annotation.seriesCode.toLowerCase();
-      const categoryCodeLowercase = annotation.categoryCode.toLowerCase();
-      return {
-        categoryCode: annotation.categoryCode,
-        id: annotation.id,
-        label: annotation.label,
-        referenceIndex: annotation.referenceIndex,
-        seriesCode: annotation.seriesCode,
-        showLabelInline: annotation.showLabelInline,
-        type: annotation.type,
-        point: `${seriesCodeLowercase}-${categoryCodeLowercase}`,
-      };
-    },
-  );
-
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations: pointAnnotationsWithId,
-    chartType: chartTypes.radar,
-    data,
-  });
-
   return {
-    annotations: annotationPoints,
-
     custom: customChartOptions,
     chart: {
       polar: true,
@@ -338,39 +348,12 @@ export const createOptionsForRadarChart = ({
         animation: disableAnimation ? false : animationConfig,
         pointPadding: 0,
         groupPadding: 0,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-        },
         events: {
           mouseOver: (e) => {
-            e.target.data.forEach((p) => {
-              p.update(
-                {
-                  dataLabels: {
-                    enabled: true,
-                  },
-                },
-                false,
-                false,
-                false,
-              );
-            });
-            e.target.chart.redraw();
+            e.target.update({ dataLabels: { enabled: true } }, true);
           },
           mouseOut: (e) => {
-            e.target.data.forEach((p) => {
-              p.update(
-                {
-                  dataLabels: {
-                    enabled: false,
-                  },
-                },
-                false,
-                false,
-                false,
-              );
-            });
-            e.target.chart.redraw();
+            e.target.update({ dataLabels: { enabled: false } }, true);
           },
         },
       },

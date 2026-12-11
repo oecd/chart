@@ -24,8 +24,8 @@ import {
   fontStyleForTextElement,
 } from '../stylingUtil';
 import { createAnnotationPlotBands } from './createAnnotationPlotBands';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { parseCategories } from './parseCategories';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 // Symbol sizes
 const RADIUS = 6;
@@ -174,6 +174,14 @@ export const createOptionsForScatterChart = ({
         const category = R.nth(pointIndex, data.categories);
         const categoryCodeLowercase = category.code.toLowerCase();
 
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) =>
+            annotation.categoryCode === categoryCodeLowercase &&
+            annotation.seriesCode === seriesCodeLowercase,
+        );
+
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
         const dataPoint = createDatapoint(
           pointData,
           categoriesAreDatesOrNumberForDataParsing,
@@ -206,6 +214,21 @@ export const createOptionsForScatterChart = ({
             ? HIGHLIGHTED_LINE_WIDTH
             : null;
 
+        const annotationPositioningOptions =
+          data.series.length === 1
+            ? {
+                verticalAlign: 'bottom',
+                align: 'center',
+                x: 0,
+                y: -10,
+              }
+            : {
+                verticalAlign: 'middle',
+                align: 'left',
+                x: 10,
+                y: 0,
+              };
+
         return {
           name: category.label,
           ...dataPoint,
@@ -215,6 +238,17 @@ export const createOptionsForScatterChart = ({
             lineWidth: pointLineWidth,
             fillColor: baselineOrHighlightColor,
           },
+          dataLabels: hasAnnotation
+            ? {
+                enabled: true,
+                useHTML: true,
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
+                distance: 0,
+                ...annotationPositioningOptions,
+              }
+            : null,
         };
       }, series.data),
       color: seriesColor,
@@ -298,15 +332,7 @@ export const createOptionsForScatterChart = ({
       })
     : null;
 
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations,
-    chartType,
-    data,
-  });
-
   return {
-    annotations: annotationPoints,
-
     custom: {
       baselineCodes,
       highlightCategoryCodes,
@@ -398,10 +424,12 @@ export const createOptionsForScatterChart = ({
     plotOptions: {
       series: {
         animation: disableAnimation ? false : animationConfig,
-        dataLabels: {
-          ...(symbolMinMaxLayout ? { enabled: true } : null),
-          ...R.prop('dataLabels', formatters),
-        },
+        dataLabels: [
+          {
+            ...(symbolMinMaxLayout ? { enabled: true } : null),
+            ...R.prop('dataLabels', formatters),
+          },
+        ],
       },
     },
 

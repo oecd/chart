@@ -24,9 +24,9 @@ import {
   referenceGap,
   referenceOuterSize,
 } from './createAnnotationPlotBands';
-import { createAnnotationPointsForChartType } from './createAnnotationPointsForChartType';
 import { createDatapoint } from './createDataPoint';
 import { parseCategories } from './parseCategories';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {{
@@ -35,6 +35,7 @@ import { parseCategories } from './parseCategories';
  *   label: string;
  *   data: { value: number }[];
  * };
+ * chartType: import('./annotation').ChartType;
  * colorPalette: string[];
  * fixedColorIndexBySeries?: { [series: string]: number };
  * matchingHighlightColors: string[];
@@ -44,10 +45,12 @@ import { parseCategories } from './parseCategories';
  * highlightCodes: string[];
  * highlightSeriesCodes: string[];
  * highlightCategoryCodes: string[];
+ * positionedPointAnnotations: import('./annotation').PositionedAnnotation[];
  * }} options
  */
 const createStackedDatapoints = ({
   data,
+  chartType,
   colorPalette,
   fixedColorIndexBySeries,
   matchingHighlightColors,
@@ -57,6 +60,7 @@ const createStackedDatapoints = ({
   highlightCodes,
   highlightSeriesCodes,
   highlightCategoryCodes,
+  positionedPointAnnotations,
 }) => {
   const anySeriesHighlighted = highlightSeriesCodes.length > 0;
   const anyCategoryHighlighted = highlightCategoryCodes.length > 0;
@@ -194,6 +198,17 @@ const createStackedDatapoints = ({
         };
         const pointColor = getPointColor();
 
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase
+            );
+          },
+        );
+
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
         const customPointOptions = {
           ...dataPoint.custom,
           categoryCodeLowercase,
@@ -209,11 +224,25 @@ const createStackedDatapoints = ({
           categoryHighlightColor,
         };
 
+        const dataLabelForAnnotation = hasAnnotation
+          ? {
+              enabled: true,
+              useHTML: true,
+              align: 'center',
+              verticalAlign:
+                chartType === chartTypes.stackedBar ? 'bottom' : 'middle',
+              format: referenceSymbolFor(
+                correspondingAnnotation.referenceIndex,
+              ),
+            }
+          : null;
+
         return {
           ...dataPoint,
           custom: customPointOptions,
           name: category.label,
           color: pointColor,
+          dataLabels: dataLabelForAnnotation,
         };
       }, series.data),
     };
@@ -296,6 +325,7 @@ export const createOptionsForStackedChart = ({
 
   const allSeries = createStackedDatapoints({
     data,
+    chartType,
     colorPalette,
     fixedColorIndexBySeries,
     matchingHighlightColors,
@@ -305,6 +335,7 @@ export const createOptionsForStackedChart = ({
     highlightCodes,
     highlightSeriesCodes,
     highlightCategoryCodes,
+    positionedPointAnnotations,
   });
 
   const parsedCategories = parseCategories(
@@ -351,12 +382,6 @@ export const createOptionsForStackedChart = ({
     position: horizontal ? 'right' : 'top',
   });
 
-  const annotationPoints = createAnnotationPointsForChartType({
-    positionedPointAnnotations,
-    chartType,
-    data,
-  });
-
   const marginTop = (() => {
     /** @type {number | undefined} */
     let marginTop;
@@ -383,8 +408,6 @@ export const createOptionsForStackedChart = ({
       : 0;
 
   return {
-    annotations: annotationPoints,
-
     custom: customChartOptions,
 
     chart: {

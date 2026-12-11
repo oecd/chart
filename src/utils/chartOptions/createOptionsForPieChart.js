@@ -2,6 +2,7 @@
 import * as R from 'ramda';
 import {
   animationConfig,
+  chartSizes,
   chartSpacing,
   chartSpacingFullScreenAndExport,
 } from '../../constants/chart';
@@ -16,7 +17,7 @@ import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { getReferenceLetter } from './getReferenceLetter';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -76,9 +77,7 @@ export const createOptionsForPieChart = ({
           },
         );
 
-        const referenceLetter = correspondingAnnotation
-          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
-          : '';
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
         const customPointOptions = {
           ...dataPoint.custom,
@@ -86,7 +85,6 @@ export const createOptionsForPieChart = ({
           isHighlighted: highlightCodes.includes(categoryCodeLowercase),
           isBaseline: baselineCodes.includes(categoryCodeLowercase),
           hasAnnotation: R.isNotNil(correspondingAnnotation),
-          referenceLetter,
         };
 
         return {
@@ -96,6 +94,29 @@ export const createOptionsForPieChart = ({
           ...dataPoint,
           color,
           custom: customPointOptions,
+          dataLabels: [
+            {
+              enabled: !hideXAxisLabels,
+              ...R.prop('xAxisLabels', formatters),
+              style: R.omit(
+                ['lineHeight'],
+                fontStyleForTextElement(textElementTypes.legend, chartSize),
+              ),
+            },
+            hasAnnotation && chartSize !== chartSizes.small
+              ? {
+                  enabled: true,
+                  useHTML: true,
+                  distance: '-50%',
+                  allowOverlap: true,
+                  verticalAlign: 'middle',
+                  align: 'left',
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
+                }
+              : null,
+          ],
         };
       }, series.data),
     }),
@@ -135,22 +156,6 @@ export const createOptionsForPieChart = ({
         borderRadius: 0,
       },
       pie: {
-        dataLabels: [
-          {
-            enabled: !hideXAxisLabels,
-            ...R.prop('xAxisLabels', formatters),
-            style: R.omit(
-              ['lineHeight'],
-              fontStyleForTextElement(textElementTypes.legend, chartSize),
-            ),
-          },
-          {
-            format: '{getReferenceSymbolForAnnotation}',
-            distance: -20,
-            useHTML: true,
-            verticalAlign: 'middle',
-          },
-        ],
         showInLegend: !hideLegend,
       },
     },
