@@ -107,6 +107,7 @@ export const createOptionsForPieChart = ({
               ? {
                   enabled: true,
                   useHTML: true,
+                  distance: '-50%',
                   allowOverlap: true,
                   verticalAlign: 'middle',
                   align: 'left',
