@@ -5,18 +5,19 @@ import {
   chartSpacing,
   chartSpacingFullScreenAndExport,
 } from '../../constants/chart';
-import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
+import {
+  fontFamilies,
+  fontWeights,
+  textElementTypes,
+} from '../../constants/styling';
 import { getBaselineOrHighlightColor } from '../chartUtilCommon';
 import {
   addFromAndToColumns,
   createFromToPoints,
   rejectInvalidFromToPoints,
 } from '../sankeyUtil';
-import {
-  fontFamilies,
-  fontWeights,
-  textElementTypes,
-} from '../../constants/styling';
+import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
+import { getReferenceLetter } from './getReferenceLetter';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -34,8 +35,39 @@ export const createOptionsForSankeyChart = ({
   height,
   chartSize,
   disableAnimation = false,
+  positionedPointAnnotations,
 }) => {
   const series = R.compose(
+    ({ data: seriesData, nodes }) => {
+      const customizedSeriesData = seriesData.map((edge) => {
+        const categoryCode = edge.from.toLowerCase();
+        const seriesCode = edge.to.toLowerCase();
+
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCode &&
+              annotation.seriesCode === seriesCode
+            );
+          },
+        );
+
+        const referenceLetter = correspondingAnnotation
+          ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+          : '';
+
+        const customEdge = {
+          ...edge,
+          custom: {
+            ...edge.custom,
+            hasAnnotation: R.isNotNil(correspondingAnnotation),
+            referenceLetter,
+          },
+        };
+        return customEdge;
+      });
+      return { data: customizedSeriesData, nodes };
+    },
     ({ data: seriesData, columnByNode }) => {
       const nodes = R.map(([code, column]) => {
         const label = R.propOr(code, R.toUpper(code), data.codeLabelMapping);
@@ -98,9 +130,15 @@ export const createOptionsForSankeyChart = ({
         animation: disableAnimation ? false : animationConfig,
       },
       sankey: {
-        dataLabels: {
-          style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        },
+        dataLabels: [
+          {
+            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+          },
+          {
+            format: '{getReferenceSymbolForAnnotation}',
+            useHTML: true,
+          },
+        ],
       },
     },
 

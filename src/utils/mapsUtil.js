@@ -8,6 +8,8 @@ import {
   mapTypes,
 } from '../constants/chart';
 
+import { textElementTypes } from '../constants/styling';
+import { getReferenceLetter } from './chartOptions/getReferenceLetter';
 import {
   convertColorToHex,
   createLighterColor,
@@ -17,12 +19,11 @@ import {
 import { isCastableToNumber } from './configUtil';
 import { numberFormatAbbreviatedForm } from './highchartsUtil';
 import { isNilOrEmpty, mapWithIndex, reduceWithIndex } from './ramdaUtil';
-import map from './world-highres-custom-topo.json';
-import { textElementTypes } from '../constants/styling';
 import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from './stylingUtil';
+import map from './world-highres-custom-topo.json';
 
 const dottedBorderNames = {
   ETH_SOM: 'ETH_SOM',
@@ -430,6 +431,29 @@ const createMapDataClasses = (
   );
 };
 
+const POINT_SIZE = 8;
+
+const geometries = R.pathOr(
+  [],
+  ['objects', 'world-highres-custom', 'geometries'],
+  map,
+);
+
+/** @type {[string, string][]} */
+const codesAndNames = geometries.reduce((acc, geometry) => {
+  const iso = geometry.properties['iso-a3'];
+  const name = geometry.properties.name;
+  if (iso && name) {
+    acc.push([iso, name]);
+  }
+  return acc;
+}, []);
+
+const mapCodeToName = new Map(codesAndNames);
+const mapUpcaseNameToCode = new Map(
+  codesAndNames.map(([code, name]) => [name.toUpperCase(), code]),
+);
+
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
  */
@@ -439,7 +463,6 @@ export const createOptionsForMapChart = ({
   baseline,
   colorPalette,
   matchingHighlightColors,
-  formatters = {},
   hideLegend = false,
   fullscreenClose = null,
   isFullScreen = false,
@@ -455,6 +478,7 @@ export const createOptionsForMapChart = ({
   seriesFrequency,
   chartSize,
   disableAnimation = false,
+  positionedPointAnnotations,
 }) => {
   const createMapDatapoint = (d) =>
     mapType === mapTypes.normal.value
@@ -496,18 +520,6 @@ export const createOptionsForMapChart = ({
 
   const finalMap = overrideCountriesLabel(data.codeLabelMapping);
 
-  const geometries = R.pathOr(
-    [],
-    ['objects', 'world-highres-custom', 'geometries'],
-    finalMap,
-  );
-
-  const getLabelFromMap = (code) =>
-    R.path(
-      ['properties', 'name'],
-      R.find(R.pathEq(code, ['properties', 'iso-a3']), geometries),
-    );
-
   const finalColorPalette = R.when(
     (cp) =>
       R.equals(1, R.length(cp)) &&
@@ -529,8 +541,8 @@ export const createOptionsForMapChart = ({
     mapType,
   );
 
-  const highlightLowercase = R.map(R.toLower, highlight);
-  const baselineLowercase = R.map(R.toLower, baseline);
+  const highlightUpcase = R.map(R.toUpper, highlight);
+  const baselineUpcase = R.map(R.toUpper, baseline);
 
   const series = R.when(
     () => optionalDottedMapLines,
@@ -540,10 +552,6 @@ export const createOptionsForMapChart = ({
       type: 'map',
       enableMouseTracking: false,
       showInLegend: false,
-      dataLabels: {
-        enabled: mapDisplayCountriesName,
-        format: '{point.name}',
-      },
       allAreas: true,
       nullColor: '#bbbbbb',
     },
@@ -557,8 +565,8 @@ export const createOptionsForMapChart = ({
         color: getListItemAtTurningIndex(yIdx, finalColorPalette),
         ...(mapType !== mapTypes.normal.value
           ? {
-              minSize: 8,
-              maxSize: mapType === mapTypes.point.value ? 8 : '10%',
+              minSize: POINT_SIZE,
+              maxSize: mapType === mapTypes.point.value ? POINT_SIZE : '10%',
             }
           : null),
 
@@ -570,27 +578,51 @@ export const createOptionsForMapChart = ({
 
             const countryCode = R.nth(xIdx, data.categories)?.code;
             if (!countryCode) return acc;
-            const codeLowercase = R.toLower(countryCode);
+            const countryCodeUpcase = countryCode.toUpperCase();
+
+            // Find an annotation for datapoints
+            const correspondingAnnotation = positionedPointAnnotations.find(
+              ({ categoryCode }) => {
+                // In maps, the categoryCode cannot be not normalized to a code.
+                // It contains the raw user input which might be a code or label with mixed case.
+                const categoryCodeOrLabelUpcase = categoryCode.toUpperCase();
+                const matchingCode = mapUpcaseNameToCode.get(
+                  categoryCodeOrLabelUpcase,
+                );
+                return (
+                  countryCodeUpcase === categoryCodeOrLabelUpcase ||
+                  (matchingCode && countryCodeUpcase === matchingCode)
+                );
+              },
+            );
+            const referenceLetter = correspondingAnnotation
+              ? getReferenceLetter(correspondingAnnotation.referenceIndex)
+              : '';
+
+            const customAnnotationOptions = {
+              ...d.custom,
+              hasAnnotation: R.isNotNil(correspondingAnnotation),
+              referenceLetter,
+            };
 
             // For baseline and highlighting, take label from the TopoJSON into account
-            /** @type {string | undefined} */
-            const label = getLabelFromMap(R.toUpper(countryCode));
-            const labelLowercase = label ? R.toLower(label) : null;
+            const label = mapCodeToName.get(countryCodeUpcase);
+            const labelUpcase = label ? label.toUpperCase() : null;
 
             const baselineOrHighlightColor = (() => {
               if (
                 // Is the code baseline?
-                baselineLowercase.includes(codeLowercase) ||
+                baselineUpcase.includes(countryCodeUpcase) ||
                 // Is the label from our Topology baseline?
-                (labelLowercase && baselineLowercase.includes(labelLowercase))
+                (labelUpcase && baselineUpcase.includes(labelUpcase))
               ) {
                 return baselineColor;
               }
               // Is the code highlighted?
-              let highlightIndex = highlightLowercase.indexOf(codeLowercase);
+              let highlightIndex = highlightUpcase.indexOf(countryCodeUpcase);
               // Is the label from our Topology highlighted?
-              if (highlightIndex === -1 && labelLowercase) {
-                highlightIndex = highlightLowercase.indexOf(labelLowercase);
+              if (highlightIndex === -1 && labelUpcase) {
+                highlightIndex = highlightUpcase.indexOf(labelUpcase);
               }
               return highlightIndex === -1
                 ? null
@@ -604,6 +636,7 @@ export const createOptionsForMapChart = ({
               {
                 code: countryCode,
                 ...createMapDatapoint(d, mapType),
+                custom: customAnnotationOptions,
                 ...(baselineOrHighlightColor
                   ? { color: baselineOrHighlightColor }
                   : null),
@@ -706,10 +739,26 @@ export const createOptionsForMapChart = ({
       },
       series: {
         animation: disableAnimation ? false : animationConfig,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-          style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        },
+        dataLabels: [
+          {
+            enabled: mapDisplayCountriesName,
+            format: '{point.name}',
+            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+          },
+          {
+            enabled: true,
+            format: '{getReferenceSymbolForAnnotation}',
+            allowOverlap: true,
+            useHTML: true,
+            distance: 0,
+            x: 0,
+            y:
+              mapType === mapTypes.normal.value
+                ? 0
+                : // Bubble / point
+                  POINT_SIZE * 2,
+          },
+        ],
         borderColor: '#bbbbbb',
       },
     },

@@ -1,11 +1,13 @@
 // @ts-check
 import * as R from 'ramda';
 import {
+  chartSizes,
   chartTypes,
   chartTypesForWhichXAxisIsAlwaysTreatedAsCategories,
   defaultExportSize,
 } from '../../constants/chart';
 import { noDataErrorMessageString } from '../../constants/chartErrorMessages';
+import { numericSymbols, thousandsSeparator } from '../../constants/highcharts';
 import {
   fontColors,
   fontFamilies,
@@ -34,9 +36,9 @@ import { createOptionsForRadarChart } from './createOptionsForRadarChart';
 import { createOptionsForSankeyChart } from './createOptionsForSankeyChart';
 import { createOptionsForScatterChart } from './createOptionsForScatterChart';
 import { createOptionsForStackedChart } from './createOptionsForStackedChart';
+import { createPositionedAnnotations } from './createPositionedAnnotations';
 import { getBaselineAndHighlightCodes } from './getBaselineAndHighlightCodes';
 import { getSmallerPalette } from './getSmallerPalette';
-import { numericSymbols, thousandsSeparator } from '../../constants/highcharts';
 
 /**
  * @param {Function} createOptionsFuncForChartType
@@ -75,7 +77,9 @@ const createChartOptionsFunc =
     chartSize,
     inlineLabels,
     hideLegend,
+    annotations,
     disableAnimation,
+    stacking,
     ...otherProps
   }) => {
     const parsedFixedColorIndexBySeries = isNilOrEmpty(fixedColorIndexBySeries)
@@ -148,7 +152,7 @@ const createChartOptionsFunc =
       decimalPoint,
       areCategoriesNumbers: data.areCategoriesNumbers,
       areCategoriesDates: data.areCategoriesDates,
-      categoriesDateFomat: data.categoriesDateFomat,
+      categoriesDateFormat: data.categoriesDateFormat,
       areSeriesNumbers: data.areSeriesNumbers,
       areSeriesDates: data.areSeriesDates,
       seriesDateFomat: data.seriesDateFomat,
@@ -166,12 +170,21 @@ const createChartOptionsFunc =
       );
 
     const categoriesFrequency = data.areCategoriesDates
-      ? R.prop(data.categoriesDateFomat, frequencies)
+      ? R.prop(data.categoriesDateFormat, frequencies)
       : null;
 
     const seriesFrequency = data.areSeriesDates
       ? R.prop(data.seriesDateFomat, frequencies)
       : null;
+
+    const { positionedBandAnnotations, positionedPointAnnotations } =
+      createPositionedAnnotations({
+        data,
+        annotations,
+        categoriesFrequency,
+        chartType,
+        stacking,
+      });
 
     const options = createOptionsFuncForChartType({
       ...otherProps,
@@ -196,7 +209,10 @@ const createChartOptionsFunc =
       chartSize,
       inlineLabels,
       hideLegend,
+      positionedBandAnnotations,
+      positionedPointAnnotations,
       disableAnimation,
+      stacking,
     });
 
     const customChartRender = R.propOr(
@@ -318,7 +334,7 @@ const createChartOptionsFunc =
       R.assoc('caption', {
         text: otherProps.footer,
         align: 'left',
-        margin: 25,
+        margin: chartSize === chartSizes.small ? 10 : 25,
         useHTML: true,
         style: fontStyleForTextElement(textElementTypes.source, chartSize),
       }),
