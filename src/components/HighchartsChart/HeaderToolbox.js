@@ -1,30 +1,28 @@
-import { use, useState } from 'react';
 import PropTypes from 'prop-types';
-
 import * as R from 'ramda';
-
-import DotsIcon from '../Icons/DotsIcon';
-import FullScreenIcon from '../Icons/FullScreenIcon';
-import InfoIcon from '../Icons/InfoIcon';
-import ActionIcon from '../Icons/ActionIcon';
-import { MenuContext, Menu, MenuItem, PopoverContent } from '../floating/Menu';
+import { use, useState } from 'react';
+import { chartSizes } from '../../constants/chart';
 import {
   fontColors,
   fontFamilies,
   textElementTypes,
 } from '../../constants/styling';
+import { getTranslation, translationKeys } from '../../constants/translation';
 import {
   fontStyleForTextElement,
   getSizeCssClass,
 } from '../../utils/stylingUtil';
+import ActionIcon from '../Icons/ActionIcon';
+import DotsIcon from '../Icons/DotsIcon';
 import DownloadIcon from '../Icons/DownloadIcon';
-import ShareIcon from '../Icons/ShareIcon';
 import EmbedIcon from '../Icons/EmbedIcon';
-import { getTranslation, translationKeys } from '../../constants/translation';
-import { chartSizes } from '../../constants/chart';
+import FullScreenIcon from '../Icons/FullScreenIcon';
+import InfoIcon from '../Icons/InfoIcon';
+import ShareIcon from '../Icons/ShareIcon';
+import EmbedDialog from '../dialogs/EmbedDialog';
 import ExportDialog from '../dialogs/ExportDialog';
 import ShareDialog from '../dialogs/ShareDialog';
-import EmbedDialog from '../dialogs/EmbedDialog';
+import { Menu, MenuContext, MenuItem, PopoverContent } from '../floating/Menu';
 
 const RootTrigger = () => {
   const { isOpen } = use(MenuContext);
@@ -55,9 +53,11 @@ const HeaderToolbox = ({
   note,
   source,
   lang,
+  annotationsForFooter,
   displayNoteAsTooltip,
   noteShouldBeDisplayedInTooltip,
   sourceShouldBeDisplayedInTooltip,
+  annotationsShouldBeDisplayedInTooltip,
   tooltipContainerId,
   displayActionButton,
   actionButtonLabel,
@@ -224,6 +224,10 @@ const HeaderToolbox = ({
                       __html: R.compose(
                         R.join(''),
                         R.when(
+                          () => annotationsShouldBeDisplayedInTooltip,
+                          R.append(annotationsForFooter),
+                        ),
+                        R.when(
                           () => sourceShouldBeDisplayedInTooltip,
                           R.append(source),
                         ),
@@ -315,9 +319,11 @@ HeaderToolbox.propTypes = {
   note: PropTypes.string,
   source: PropTypes.string,
   lang: PropTypes.string.isRequired,
+  annotationsForFooter: PropTypes.string,
   displayNoteAsTooltip: PropTypes.bool.isRequired,
   noteShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
   sourceShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
+  annotationsShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
   tooltipContainerId: PropTypes.string,
   displayActionButton: PropTypes.bool.isRequired,
   actionButtonLabel: PropTypes.string.isRequired,
