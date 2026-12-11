@@ -2,6 +2,7 @@
 import * as R from 'ramda';
 import {
   animationConfig,
+  chartSizes,
   chartSpacing,
   chartSpacingFullScreenAndExport,
 } from '../../constants/chart';
@@ -93,18 +94,20 @@ export const createOptionsForPieChart = ({
           ...dataPoint,
           color,
           custom: customPointOptions,
-          dataLabels: hasAnnotation
-            ? {
-                enabled: true,
-                useHTML: true,
-                distance: -20,
-                verticalAlign: 'middle',
-                align: 'left',
-                format: referenceSymbolFor(
-                  correspondingAnnotation.referenceIndex,
-                ),
-              }
-            : null,
+          dataLabels:
+            hasAnnotation && chartSize !== chartSizes.small
+              ? {
+                  enabled: true,
+                  useHTML: true,
+                  distance: -20,
+                  allowOverlap: true,
+                  verticalAlign: 'middle',
+                  align: 'left',
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
+                }
+              : null,
         };
       }, series.data),
     }),
