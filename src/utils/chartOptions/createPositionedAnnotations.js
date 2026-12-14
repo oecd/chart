@@ -18,7 +18,6 @@ import { createPositionedBandAnnotations } from './createPositionedBandAnnotatio
  *   getMiddle: (date: Date, step: number) => Date;
  * } | null;
  * chartType: import('./annotation').ChartType;
- * stacking: import('./annotation').stackingOption;
  * }} options
  * @return {{
  * positionedBandAnnotations: import('./annotation').PositionedBandAnnotation[];
