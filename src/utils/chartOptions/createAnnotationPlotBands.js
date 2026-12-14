@@ -123,7 +123,7 @@ export const createAnnotationPlotBands = ({
     const { label, showLabelInline, from, to, color } = annotation;
 
     const labelOptions =
-      showLabelsInline && showLabelInline
+      showLabelsInline && showLabelInline && position !== 'right'
         ? // Inline annotation
           getInlineLabelOptions(label, fontSizePxInline, fontSizeNumberInline)
         : // Reference annotation in footer

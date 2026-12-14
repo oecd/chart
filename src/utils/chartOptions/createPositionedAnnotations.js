@@ -1,6 +1,7 @@
 // @ts-check
 import * as R from 'ramda';
 import { createPositionedBandAnnotations } from './createPositionedBandAnnotations';
+import { chartTypes } from '../../constants/chart';
 
 /**
  * Adds positions for Highcharts to the annotations.
@@ -28,6 +29,7 @@ export const createPositionedAnnotations = ({
   data,
   annotations,
   categoriesFrequency,
+  chartType,
 }) => {
   if (data.series.length === 0) {
     return {
@@ -39,8 +41,11 @@ export const createPositionedAnnotations = ({
   // Add an index so that the numbering of the reference symbols
   // is equal in plot and footer.
   const referencedAnnotations = annotations.filter((annotation) =>
-    annotation.type === 'band' ? !annotation.showLabelInline : true,
+    annotation.type === 'band'
+      ? !(annotation.showLabelInline && chartType !== chartTypes.row)
+      : true,
   );
+  console.log('referencedAnnotations', referencedAnnotations); //DEBUG
   const indexedAnnotations = annotations.map((annotation) => ({
     ...annotation,
     referenceIndex: referencedAnnotations.indexOf(annotation),
