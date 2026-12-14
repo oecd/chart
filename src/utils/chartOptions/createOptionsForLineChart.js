@@ -232,7 +232,7 @@ export const createOptionsForLineChart = ({
               ? {
                   enabled: true,
                   useHTML: true,
-                  allowOverlap: false,
+                  allowOverlap: true,
                   verticalAlign: 'bottom',
                   align: 'middle',
                   y: -10,

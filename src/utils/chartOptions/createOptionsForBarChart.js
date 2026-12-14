@@ -419,6 +419,7 @@ export const createOptionsForBarChart = ({
                   enabled: true,
                   useHTML: true,
                   inside: true,
+                  allowOverlap: true,
                   ...annotationPositioningOptions,
                   format: referenceSymbolFor(
                     correspondingAnnotation.referenceIndex,

@@ -242,6 +242,7 @@ export const createOptionsForScatterChart = ({
             ? {
                 enabled: true,
                 useHTML: true,
+                allowOverlap: true,
                 format: referenceSymbolFor(
                   correspondingAnnotation.referenceIndex,
                 ),
