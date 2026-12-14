@@ -7,7 +7,6 @@
  * seriesCode: string;
  * categoryCode: string;
  * label: string;
- * color?: string;
  * }} PointAnnotation
  */
 
@@ -18,7 +17,6 @@
  * toCategoryCode: string;
  * label: string;
  * showLabelInline: boolean;
- * color?: string;
  * }} BandAnnotation
  */
 
