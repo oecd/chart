@@ -228,9 +228,11 @@ const createStackedDatapoints = ({
           ? {
               enabled: true,
               useHTML: true,
+              inside: true,
               align: 'center',
-              verticalAlign:
-                chartType === chartTypes.stackedBar ? 'bottom' : 'middle',
+              verticalAlign: 'middle',
+              distance: 0,
+              y: 5,
               format: referenceSymbolFor(
                 correspondingAnnotation.referenceIndex,
               ),
