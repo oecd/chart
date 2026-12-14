@@ -42,7 +42,11 @@ export const createPositionedAnnotations = ({
   // is equal in plot and footer.
   const referencedAnnotations = annotations.filter((annotation) =>
     annotation.type === 'band'
-      ? !(annotation.showLabelInline && chartType !== chartTypes.row)
+      ? !(
+          annotation.showLabelInline &&
+          chartType !== chartTypes.row &&
+          chartType !== chartTypes.stackedRow
+        )
       : true,
   );
 
