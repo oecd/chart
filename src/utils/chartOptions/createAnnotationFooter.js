@@ -18,6 +18,10 @@ export const createAnnotationFooter = (annotations, chartType) =>
       return `<p>${footerReferenceSymbolFor(index)} ${annotation.label}</p>`;
     }),
     R.filter((annotation) => {
-      return !annotation.showLabelInline || chartType === chartTypes.row;
+      return (
+        !annotation.showLabelInline ||
+        chartType === chartTypes.row ||
+        chartType === chartTypes.stackedRow
+      );
     }),
   )(annotations);
