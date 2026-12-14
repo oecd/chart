@@ -983,7 +983,7 @@ const HighchartsChart = ({
   }, [chartType, parsedData, annotations]);
 
   const annotationsForFooter = useMemo(() => {
-    return createAnnotationFooter(processedAnnotations);
+    return createAnnotationFooter(processedAnnotations, chartType);
   }, [processedAnnotations]);
 
   const annotationsShouldBeDisplayedInTooltip =
