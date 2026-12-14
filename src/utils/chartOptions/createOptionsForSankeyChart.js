@@ -58,6 +58,7 @@ export const createOptionsForSankeyChart = ({
           ...edge,
           dataLabels: hasAnnotation
             ? {
+                allowOverlap: true,
                 useHTML: true,
                 distance: 0,
                 verticalAlign: 'middle',
