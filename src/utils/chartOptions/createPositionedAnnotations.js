@@ -45,7 +45,7 @@ export const createPositionedAnnotations = ({
       ? !(annotation.showLabelInline && chartType !== chartTypes.row)
       : true,
   );
-  console.log('referencedAnnotations', referencedAnnotations); //DEBUG
+
   const indexedAnnotations = annotations.map((annotation) => ({
     ...annotation,
     referenceIndex: referencedAnnotations.indexOf(annotation),
