@@ -45,7 +45,7 @@ import { referenceSymbolFor } from './referenceSymbolStyles';
  * highlightCodes: string[];
  * highlightSeriesCodes: string[];
  * highlightCategoryCodes: string[];
- * positionedPointAnnotations: import('./annotation').PositionedAnnotation[];
+ * positionedPointAnnotations: import('./annotation').PositionedPointAnnotation[];
  * }} options
  */
 const createStackedDatapoints = ({
