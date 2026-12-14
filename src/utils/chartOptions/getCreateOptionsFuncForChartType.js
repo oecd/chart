@@ -183,7 +183,6 @@ const createChartOptionsFunc =
         annotations,
         categoriesFrequency,
         chartType,
-        stacking,
       });
 
     const options = createOptionsFuncForChartType({
