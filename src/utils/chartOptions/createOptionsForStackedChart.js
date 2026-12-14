@@ -228,6 +228,7 @@ const createStackedDatapoints = ({
           ? {
               enabled: true,
               useHTML: true,
+              allowOverlap: true,
               inside: true,
               align: 'center',
               verticalAlign: 'middle',
