@@ -984,6 +984,7 @@ const HighchartsChart = ({
 
   const annotationsForFooter = useMemo(() => {
     return createAnnotationFooter(processedAnnotations, chartType);
+  }, [processedAnnotations, chartType]);
 
   // height calculations
   useEffect(() => {
