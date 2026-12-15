@@ -343,7 +343,10 @@ export const createOptionsForLineChart = ({
         ? { type: 'datetime' }
         : null),
       labels: {
-        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        style: R.dissoc(
+          'lineHeight',
+          fontStyleForTextElement(textElementTypes.legend, chartSize),
+        ),
         autoRotation: [-90, -45, 0],
         ...R.prop('xAxisLabels', formatters),
         ...(hideXAxisLabels ? { enabled: false } : null),

@@ -124,8 +124,8 @@ export const createOptionsForPieChart = ({
         dataLabels: {
           enabled: !hideXAxisLabels,
           ...R.prop('xAxisLabels', formatters),
-          style: R.omit(
-            ['lineHeight'],
+          style: R.dissoc(
+            'lineHeight',
             fontStyleForTextElement(textElementTypes.legend, chartSize),
           ),
         },
