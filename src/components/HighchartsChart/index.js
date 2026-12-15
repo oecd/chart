@@ -984,10 +984,6 @@ const HighchartsChart = ({
 
   const annotationsForFooter = useMemo(() => {
     return createAnnotationFooter(processedAnnotations, chartType);
-  }, [processedAnnotations]);
-
-  const annotationsShouldBeDisplayedInTooltip =
-    annotationsForFooter && (footerHeight === 0 || displayAnnotationsAsTooltip);
 
   // height calculations
   useEffect(() => {
