@@ -990,21 +990,29 @@ const HighchartsChart = ({
       displayNoteAsTooltip && displaySourceAsTooltip
         ? false
         : innerHeight -
-            footerRef.current.clientHeight -
-            (hideToolbox ? 0 : footerToolboxRef.current.clientHeight) >=
+            footerRef.current.getBoundingClientRect().height -
+            (hideToolbox
+              ? 0
+              : footerToolboxRef.current.getBoundingClientRect().height) >=
           minChartHeightForFooterDisplay;
 
-    setHeaderHeight(headerRef.current.clientHeight);
+    setHeaderHeight(headerRef.current.getBoundingClientRect().height);
 
     setFooterHeight(
-      isThereEnoughSpaceForFooter ? footerRef.current.clientHeight : 0,
+      isThereEnoughSpaceForFooter
+        ? footerRef.current.getBoundingClientRect().height
+        : 0,
     );
 
     setChartHeight(
       innerHeight -
-        headerRef.current.clientHeight -
-        (hideToolbox ? 0 : footerToolboxRef.current.clientHeight) -
-        (isThereEnoughSpaceForFooter ? footerRef.current.clientHeight : 0),
+        headerRef.current.getBoundingClientRect().height -
+        (hideToolbox
+          ? 0
+          : footerToolboxRef.current.getBoundingClientRect().height) -
+        (isThereEnoughSpaceForFooter
+          ? footerRef.current.getBoundingClientRect().height
+          : 0),
     );
 
     // eslint-disable-next-line @eslint-react/set-state-in-effect

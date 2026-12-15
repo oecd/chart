@@ -55,7 +55,8 @@ const ChartWithConfigFixedChartHeight = ({
           style={{
             position: 'relative',
             width: '100%',
-            height,
+            // subtract 2 to account for borders
+            height: height - 2,
           }}
         >
           <div

@@ -134,7 +134,7 @@ const FooterToolbox = ({
         </div>
       )}
       {isThereControlsToDisplay && isFixedChartHeight && (
-        <div
+        <button
           className="cb-tool-item cb-tool-filters"
           style={{
             display: 'flex',
@@ -143,6 +143,7 @@ const FooterToolbox = ({
               chartSize === chartSizes.small ? 'space-between' : 'flex-start',
             flex: chartSize === chartSizes.small ? 1 : 'initial',
             borderBottomRightRadius: isControlPanelOpened ? '0px' : '8px',
+            ...fontStyleForTextElement(textElementTypes.source, chartSize),
             ...(chartSize === chartSizes.small
               ? {
                   borderBottomLeftRadius: isControlPanelOpened ? 0 : 8,
@@ -174,7 +175,7 @@ const FooterToolbox = ({
           >
             <ArrowDownIcon />
           </div>
-        </div>
+        </button>
       )}
     </div>
   );
