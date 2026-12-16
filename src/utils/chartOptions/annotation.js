@@ -44,6 +44,7 @@
  */
 
 /**
+ * Point annotation don't need positioning thanks to dataLabels
  * @typedef {IndexedPointAnnotation} PositionedPointAnnotation
  */
 

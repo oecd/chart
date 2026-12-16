@@ -43,14 +43,12 @@ const getQualitativeBandAnnotations = ({ annotations, categories }) => {
 
   return annotations
     .map((annotation) => {
-      let from = -1;
-      let to = -1;
-      from = R.findIndex(
+      let from = R.findIndex(
         R.equals(annotation.fromCategoryCode),
         normalizedCategoryCodes,
       );
       if (from === -1) return;
-      to = R.findIndex(
+      let to = R.findIndex(
         R.equals(annotation.toCategoryCode),
         normalizedCategoryCodes,
       );
@@ -102,6 +100,7 @@ const getTimeBandAnnotations = ({ annotations, categoriesFrequency }) => {
  * categories: { code: string }[];
  * areCategoriesNumbers: boolean;
  * areCategoriesDates: boolean;
+ * forceXAxisToBeTreatedAsCategories: boolean;
  * categoriesFrequency: {
  *   tryParse: (str: string) => Date | false;
  *   getMiddle: (date: Date, step: number) => Date;
@@ -114,13 +113,18 @@ export const createPositionedBandAnnotations = ({
   categories,
   areCategoriesNumbers,
   areCategoriesDates,
+  forceXAxisToBeTreatedAsCategories,
   categoriesFrequency,
 }) => {
-  if (areCategoriesNumbers) {
+  if (areCategoriesNumbers && !forceXAxisToBeTreatedAsCategories) {
     return getContinuousBandAnnotations({ annotations });
   }
 
-  if (areCategoriesDates && categoriesFrequency) {
+  if (
+    areCategoriesDates &&
+    categoriesFrequency &&
+    !forceXAxisToBeTreatedAsCategories
+  ) {
     return getTimeBandAnnotations({
       annotations,
       categoriesFrequency,
