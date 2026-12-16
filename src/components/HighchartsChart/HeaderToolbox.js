@@ -174,6 +174,10 @@ const HeaderToolbox = ({
                   __html: R.compose(
                     R.join(''),
                     R.when(
+                      () => annotationsShouldBeDisplayedInTooltip,
+                      R.append(annotationsForFooter),
+                    ),
+                    R.when(
                       () => sourceShouldBeDisplayedInTooltip,
                       R.append(source),
                     ),
