@@ -3,6 +3,7 @@ import * as R from 'ramda';
 import {
   chartSpacing,
   chartSpacingFullScreenAndExport,
+  nonHighlightedOpacity,
 } from '../../constants/chart';
 import { textElementTypes } from '../../constants/styling';
 import { createDatapoint } from '../chartOptions/createDataPoint';
@@ -18,6 +19,7 @@ import {
 import { legendLabelFormatter } from './legendLabelFormatter';
 import { parseCategories } from './parseCategories';
 import { xAxisLabelFormatter } from './xAxisLabelFormatter';
+import { TinyColor } from '@ctrl/tinycolor';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -41,6 +43,12 @@ export const createOptionsForPieChart = ({
   disableLegendInteraction = false,
   chartSize,
 }) => {
+  /** @type {string[]} */
+  const categoryCodes = R.pluck('code', data.categories);
+  const categoryCodesLowercase = R.map(R.toLower, categoryCodes);
+  const anyCategoryHighlighted =
+    R.intersection(categoryCodesLowercase, highlightCodes).length > 0;
+
   const allSeries = R.map(
     (series) => ({
       name: data.areSeriesDates
@@ -50,19 +58,30 @@ export const createOptionsForPieChart = ({
         const category = R.nth(pointIndex, data.categories);
         const categoryCodeLowercase = category.code.toLowerCase();
 
-        const color =
-          getBaselineOrHighlightColor(
+        const pointColor = (() => {
+          const baselineOrHighLightColor = getBaselineOrHighlightColor(
             categoryCodeLowercase,
             baselineCodes,
             highlightCodes,
             matchingHighlightColors,
-          ) ||
-          getSeriesColor({
+          );
+
+          const seriesColor = getSeriesColor({
             colorPalette,
             seriesIndex: pointIndex,
             seriesCode: categoryCodeLowercase,
             fixedColorIndexBySeries,
           });
+
+          if (!anyCategoryHighlighted && !baselineOrHighLightColor)
+            return seriesColor;
+
+          const mutedColor = new TinyColor(seriesColor)
+            .setAlpha(nonHighlightedOpacity)
+            .toRgbString();
+
+          return baselineOrHighLightColor || mutedColor;
+        })();
 
         const dataPoint = createDatapoint(
           pointData,
@@ -79,7 +98,7 @@ export const createOptionsForPieChart = ({
             ? categoriesFrequency.tryParse(category.label).getTime()
             : category.label,
           ...dataPoint,
-          color,
+          color: pointColor,
           custom: customPointOptions,
         };
       }, series.data),
