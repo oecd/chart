@@ -296,9 +296,9 @@ export const createOptionsForBarChart = ({
           // Only color the bar in a grouped bar chart since we draw an outline
           // around baseline/highlight bar groups then.
           const pointColor = (() => {
-            if (!isGroupedChart) {
-              return null;
-            }
+            const mutedColor = new TinyColor(seriesColor)
+              .setAlpha(nonHighlightedOpacity)
+              .toRgbString();
 
             if (isSeriesBaseline) {
               return baselineColor;
@@ -316,10 +316,13 @@ export const createOptionsForBarChart = ({
               !isCategoryHighlighted &&
               anyCategoryHighlighted
             ) {
-              return new TinyColor(seriesColor)
-                .setAlpha(nonHighlightedOpacity)
-                .toRgbString();
+              return mutedColor;
             }
+
+            if (!isGroupedChart) {
+              return null;
+            }
+
             return null;
           })();
 
