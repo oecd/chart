@@ -94,7 +94,8 @@ const customizeHighcharts = (Highcharts) => {
 
     Highcharts.Templating.helpers.getReferenceSymbolForAnnotation =
       function () {
-        if (this.formatPrefix !== 'point' || this.custom === undefined) return null;
+        if (this.formatPrefix !== 'point' || this.custom === undefined)
+          return null;
         return this.custom.hasAnnotation
           ? `<span style="${referenceCssStyles()}">${this.custom.referenceLetter}</span>`
           : null;

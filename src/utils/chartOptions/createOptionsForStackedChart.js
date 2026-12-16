@@ -50,7 +50,6 @@ import { referenceSymbolFor } from './referenceSymbolStyles';
  */
 const createStackedDatapoints = ({
   data,
-  chartType,
   colorPalette,
   fixedColorIndexBySeries,
   matchingHighlightColors,

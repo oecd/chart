@@ -43,14 +43,12 @@ const getQualitativeBandAnnotations = ({ annotations, categories }) => {
 
   return annotations
     .map((annotation) => {
-      let from = -1;
-      let to = -1;
-      from = R.findIndex(
+      let from = R.findIndex(
         R.equals(annotation.fromCategoryCode),
         normalizedCategoryCodes,
       );
       if (from === -1) return;
-      to = R.findIndex(
+      let to = R.findIndex(
         R.equals(annotation.toCategoryCode),
         normalizedCategoryCodes,
       );
