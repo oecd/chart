@@ -1,7 +1,7 @@
 // @ts-check
 import * as R from 'ramda';
-import { createPositionedBandAnnotations } from './createPositionedBandAnnotations';
 import { chartTypes } from '../../constants/chart';
+import { createPositionedBandAnnotations } from './createPositionedBandAnnotations';
 
 /**
  * Adds positions for Highcharts to the annotations.
@@ -18,6 +18,7 @@ import { chartTypes } from '../../constants/chart';
  *   tryParse: (str: string) => Date | false;
  *   getMiddle: (date: Date, step: number) => Date;
  * } | null;
+ * forceXAxisToBeTreatedAsCategories: boolean;
  * chartType: import('./annotation').ChartType;
  * }} options
  * @return {{
@@ -29,6 +30,7 @@ export const createPositionedAnnotations = ({
   data,
   annotations,
   categoriesFrequency,
+  forceXAxisToBeTreatedAsCategories,
   chartType,
 }) => {
   if (data.series.length === 0) {
@@ -72,6 +74,7 @@ export const createPositionedAnnotations = ({
         categories: data.categories,
         areCategoriesNumbers: data.areCategoriesNumbers,
         areCategoriesDates: data.areCategoriesDates,
+        forceXAxisToBeTreatedAsCategories,
         categoriesFrequency,
       })
     : [];
