@@ -386,14 +386,12 @@ export const createOptionsForBarChart = ({
           const annotationPositioningOptions =
             chartType === chartTypes.bar
               ? {
-                  verticalAlign: 'top',
+                  verticalAlign: pointData.value >= 0 ? 'bottom' : 'top',
                   align: 'center',
-                  y: 10,
                 }
               : {
                   verticalAlign: 'middle',
-                  align: 'right',
-                  y: 0,
+                  align: pointData.value >= 0 ? 'left' : 'right',
                 };
 
           const customPointOptions = {
@@ -418,7 +416,7 @@ export const createOptionsForBarChart = ({
               ? {
                   enabled: true,
                   useHTML: true,
-                  inside: true,
+                  // inside: false,
                   allowOverlap: true,
                   ...annotationPositioningOptions,
                   format: referenceSymbolFor(
