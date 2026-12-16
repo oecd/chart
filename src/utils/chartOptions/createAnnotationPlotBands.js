@@ -120,7 +120,7 @@ export const createAnnotationPlotBands = ({
   const fontSizeNumberInline = parseFloat(fontSizePxInline);
 
   return positionedBandAnnotations.map((annotation) => {
-    const { label, showLabelInline, from, to, color } = annotation;
+    const { label, showLabelInline, from, to } = annotation;
 
     const labelOptions =
       showLabelsInline && showLabelInline && position !== 'right'
@@ -129,14 +129,13 @@ export const createAnnotationPlotBands = ({
         : // Reference annotation in footer
           getReferenceLabelOptions(annotation.referenceIndex, position);
 
-    const finalColor = color || BAND_COLOR;
-    const borderColor = new TinyColor(finalColor).darken(6).toRgbString();
+    const borderColor = new TinyColor(BAND_COLOR).darken(6).toRgbString();
 
     /** @type {import('highcharts').XAxisPlotBandsOptions} */
     const plotBand = {
       from,
       to,
-      color: finalColor,
+      color: BAND_COLOR,
       borderColor,
       borderWidth: 0.5,
       label: labelOptions,
