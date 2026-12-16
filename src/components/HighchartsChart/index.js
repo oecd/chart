@@ -1067,6 +1067,10 @@ const HighchartsChart = ({
   const sourceShouldBeDisplayedInTooltip =
     !R.isNil(parsedSource) && (footerHeight === 0 || displaySourceAsTooltip);
 
+  const annotationsShouldBeDisplayedInTooltip =
+    processedAnnotations.length > 0 &&
+    (footerHeight === 0 || displayAnnotationsAsTooltip);
+
   const csvExportColumnHeaderFormatter = useMemo(() => {
     if (isNilOrEmpty(parsedTitle) && isNilOrEmpty(parsedSubtitle)) {
       return () => false;
@@ -1394,6 +1398,9 @@ const HighchartsChart = ({
               noteShouldBeDisplayedInTooltip={noteShouldBeDisplayedInTooltip}
               sourceShouldBeDisplayedInTooltip={
                 sourceShouldBeDisplayedInTooltip
+              }
+              annotationsShouldBeDisplayedInTooltip={
+                annotationsShouldBeDisplayedInTooltip
               }
               hideToolbox={hideToolbox}
               exportDisabled={!chartCanBedisplayed}
