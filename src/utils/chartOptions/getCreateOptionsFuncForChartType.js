@@ -182,6 +182,7 @@ const createChartOptionsFunc =
         data,
         annotations,
         categoriesFrequency,
+        forceXAxisToBeTreatedAsCategories,
         chartType,
       });
 
