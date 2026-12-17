@@ -319,10 +319,6 @@ export const createOptionsForBarChart = ({
               return mutedColor;
             }
 
-            if (!isGroupedChart) {
-              return null;
-            }
-
             return null;
           })();
 
