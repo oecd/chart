@@ -67,7 +67,7 @@ const renderSplineMarker = ({
       .attr(attributes)
       .css(style)
       // Append to the top-level <g> that holds all series <g>.
-      // This element does  not have a transform applied.
+      // This element does not have a transform applied.
       .add(chart.seriesGroup);
     fadeIn(marker, disableAnimation);
 

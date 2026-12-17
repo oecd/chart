@@ -52,9 +52,6 @@ export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
     return path;
   }, categoriesMinMax);
 
-  console.log(
-    '####################################################################',
-  );
   elements.push(...renderAxisMarkers(chart, disableAnimation));
 
   if (chart.oecd_highlightElements) {
