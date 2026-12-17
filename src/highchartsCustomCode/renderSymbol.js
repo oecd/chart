@@ -3,6 +3,7 @@ import * as R from 'ramda';
 import { chartTypes, nonHighlightedOpacity } from '../constants/chart';
 import { mapWithIndex } from '../utils/ramdaUtil';
 import { fadeIn } from './utils/highlightAnimation';
+import { renderAxisMarkers } from './utils/renderAxisMarkers';
 
 export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
   const lineColorRaw = R.head(chart.options.colors);
@@ -50,6 +51,11 @@ export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
 
     return path;
   }, categoriesMinMax);
+
+  console.log(
+    '####################################################################',
+  );
+  elements.push(...renderAxisMarkers(chart, disableAnimation));
 
   if (chart.oecd_highlightElements) {
     const obsoleteElements = R.difference(
