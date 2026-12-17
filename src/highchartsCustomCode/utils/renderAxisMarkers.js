@@ -112,23 +112,27 @@ const getAttributesColumnBar = ({
   const outlineGap = getOutlineGap(plotWidth);
   const outlineDistance = outlineGap + outlineWidth;
 
-  if (seriesType === 'column') {
+  if (seriesType === 'bar' || seriesType === 'column') {
     return {
       x: x - outlineDistance,
-      y: plotHeight + outlineDistance + distance,
+      y:
+        (seriesType === 'bar' ? plotWidth : plotHeight) +
+        outlineDistance +
+        distance,
       width: width + 2 * outlineDistance,
       height: AXIS_MARKER_SIZE,
       fill: color,
       transform,
     };
   }
-  if (seriesType === 'bar') {
+  if (seriesType === 'scatter') {
     return {
-      // Bar charts are column charts rotated by 90° and mirrored,
-      // so x and y dimensions are flipped here, and y: 0 is on the right
-      x: x - outlineDistance,
-      y: plotWidth + outlineDistance + distance,
-      width: width + 2 * outlineDistance,
+      // x: x - outlineDistance,
+      // y: plotHeight + outlineDistance + distance,
+      // width: width + 2 * outlineDistance,
+      x,
+      y: plotHeight,
+      width,
       height: AXIS_MARKER_SIZE,
       fill: color,
       transform,
@@ -250,7 +254,9 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
       const seriesTransform = series.group.element.getAttribute('transform');
       group.attr({ transform: seriesTransform });
 
-      const elements = series.points.map((point) => {
+      const categoryCount = series.points.length;
+
+      const elements = series.points.map((point, index) => {
         const customPointOptions = point.options.custom;
         if (!customPointOptions) return;
 
@@ -268,18 +274,33 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
           ? baselineColor
           : customPointOptions.categoryHighlightColor;
 
-        const { shapeArgs } = point;
-        if (!shapeArgs) return;
+        const xAxis = chart.xAxis[0];
+        console.log('xAxis', xAxis);
+
+        // console.log('chart', chart);
+        // console.log('series', series);
+        console.log('point', point);
+
+        const x = xAxis.toPixels(index - 1);
+        const width = Math.abs(
+          xAxis.toPixels(1, true) - xAxis.toPixels(0, true),
+        );
+
+        // const { shapeArgs } = point;
+        // const x = shapeArgs?.x ?? chart.plotWidth * (index / categoryCount);
+        // const width = shapeArgs?.width ?? chart.plotWidth / categoryCount;
+        console.log('x', x, 'width', width);
 
         const attributes = getAttributesColumnBar({
           seriesType: series.type,
           plotWidth: chart.plotWidth,
           plotHeight: chart.plotHeight,
-          x: shapeArgs.x,
-          width: shapeArgs.width,
+          x,
+          width,
           color,
           distance: DISTANCE,
         });
+        // console.log('attributes', attributes);
         if (!attributes) return;
 
         return renderAxisMarkerRect({
@@ -307,7 +328,8 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
  */
 export const renderAxisMarkers = (chart, disableAnimation) => {
   const relevantSeries = chart.series.filter(
-    ({ type, visible }) => visible && (type === 'bar' || type === 'column'),
+    ({ type, visible }) =>
+      visible && (type === 'bar' || type === 'column' || type === 'scatter'),
   );
 
   if (relevantSeries.length === 0) return NO_ELEMENTS;
