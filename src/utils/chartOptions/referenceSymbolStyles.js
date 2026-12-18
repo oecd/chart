@@ -28,14 +28,32 @@ export const referenceCssStyles = (display = 'block') => `
   pointer-events: none;
 `;
 
+/** @type {Record<string, string>} */
+const visualFixes = {
+  A: `line-height: ${referenceSymbolDiameter - 1}px;`,
+  C: 'transform: translateX(-0.5px);',
+  F: 'transform: translate(-0.25px, 0.5px);',
+  G: 'transform: translate(-0.1px, -0.25px);',
+  J: 'transform: translateY(-1px); font-size: 10px;',
+  K: 'transform: translate(-0.5px, 0px);',
+  M: 'font-size: 11px;',
+  O: 'transform: translateX(-0.1px);',
+  Q: 'transform: translateY(-0.5px);',
+  S: 'transform: translate(-0.25px, 0px);',
+  W: 'font-size: 11px;',
+  X: 'transform: translateY(-0.15px);',
+};
+
 /**
  * Return the reference symbol in the form of an HTML span for a given
  * referenceIndex. Formatting is a letter in a circle like Ⓐ
  * @param {number} referenceIndex;
+ * @param {'block' | 'inline-block'} display?;
  */
-export const referenceSymbolFor = (referenceIndex) => {
+export const referenceSymbolFor = (referenceIndex, display = 'block') => {
   const referenceLetter = getReferenceLetter(referenceIndex);
-  return `<span style="${referenceCssStyles()}">${referenceLetter}</span>`;
+  const fix = visualFixes[referenceLetter] ?? '';
+  return `<span style="${referenceCssStyles(display)}"><span style="display: block; ${fix}">${referenceLetter}</span></span>`;
 };
 
 /**
@@ -44,6 +62,5 @@ export const referenceSymbolFor = (referenceIndex) => {
  * @param {number} referenceIndex;
  */
 export const footerReferenceSymbolFor = (referenceIndex) => {
-  const referenceLetter = getReferenceLetter(referenceIndex);
-  return `<span style="${referenceCssStyles('inline-block')}">${referenceLetter}</span>`;
+  return referenceSymbolFor(referenceIndex);
 };
