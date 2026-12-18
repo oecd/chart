@@ -284,8 +284,9 @@ const renderNormalAxisMarkers = ({
         const { shapeArgs } = point;
 
         // Width
-        const bandwidth = plotWidth / categoryCount;
-        const width = shapeArgs?.width ?? bandwidth * MARKER_PERCENT_WIDTH;
+        const width =
+          shapeArgs?.width ??
+          (plotWidth / categoryCount) * MARKER_PERCENT_WIDTH;
 
         // X position
         // use shape x (left edge of the SVG shape, e.g. bar) or plot x (middle point)
