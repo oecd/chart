@@ -2,7 +2,7 @@
 /**
  * @import { Chart, Point, Series, SVGElement as HighchartsSVGElement, SVGAttributes } from "highcharts"
  */
-
+import * as R from 'ramda';
 import { baselineColor } from '../../constants/chart';
 import { AXIS_MARKER_SIZE } from './axisMarkerSize';
 import {
@@ -15,6 +15,7 @@ import { NO_ELEMENTS } from './noElements';
 
 const DISTANCE = 1.5;
 const AXIS_MARKER_CLASS = 'oecd-axisMarker';
+const MARKER_PERCENT_WIDTH = 0.62;
 
 /**
  * Connects a Highcharts Series object with a Highcharts SVG element
@@ -92,7 +93,6 @@ const renderAxisMarkerRect = ({
  * x: number;
  * width: number;
  * color: string;
- * distance: number;
  * transform?: string;
  * }} options
  * @returns {SVGAttributes | undefined}
@@ -104,7 +104,6 @@ const getAttributesColumnBar = ({
   x,
   width,
   color,
-  distance,
   // Needs to be a string for Highcharts; undefined would cause an exception
   transform = '',
 }) => {
@@ -112,23 +111,24 @@ const getAttributesColumnBar = ({
   const outlineGap = getOutlineGap(plotWidth);
   const outlineDistance = outlineGap + outlineWidth;
 
-  if (seriesType === 'column') {
+  if (seriesType === 'bar' || seriesType === 'column') {
     return {
       x: x - outlineDistance,
-      y: plotHeight + outlineDistance + distance,
+      y:
+        (seriesType === 'bar' ? plotWidth : plotHeight) +
+        outlineDistance +
+        DISTANCE,
       width: width + 2 * outlineDistance,
       height: AXIS_MARKER_SIZE,
       fill: color,
       transform,
     };
   }
-  if (seriesType === 'bar') {
+  if (seriesType === 'scatter') {
     return {
-      // Bar charts are column charts rotated by 90° and mirrored,
-      // so x and y dimensions are flipped here, and y: 0 is on the right
-      x: x - outlineDistance,
-      y: plotWidth + outlineDistance + distance,
-      width: width + 2 * outlineDistance,
+      x: x,
+      y: plotHeight + DISTANCE,
+      width,
       height: AXIS_MARKER_SIZE,
       fill: color,
       transform,
@@ -203,7 +203,6 @@ const renderCategoryGroupAxisMarkers = ({
         x: x1,
         width: x2 - x1,
         color,
-        distance: DISTANCE,
         // Apply series transformation to move the marker into the right place.
         transform: seriesTransform,
       });
@@ -230,9 +229,21 @@ const renderCategoryGroupAxisMarkers = ({
  * }} options
  * @returns {HighchartsSVGElement[]}
  */
-const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
-  relevantSeries
-    .map((series) => {
+const renderNormalAxisMarkers = ({
+  chart,
+  relevantSeries,
+  disableAnimation,
+}) => {
+  const { plotWidth, plotHeight } = chart;
+
+  return relevantSeries
+    .map((series, index) => {
+      const seriesType = series.type;
+
+      // In scatter plot, only render the marker once for the first point
+      // (all points have the same x position)
+      if (seriesType === 'scatter' && index > 0) return;
+
       // Create <g> for the axis markers of this series
       let group = AXIS_MARKER_GROUPS.get(series);
       if (!(group && group.element)) {
@@ -249,6 +260,8 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
       // We cannot just append the element to the series <g> since it has a clip mask.
       const seriesTransform = series.group.element.getAttribute('transform');
       group.attr({ transform: seriesTransform });
+
+      const categoryCount = series.points.length;
 
       const elements = series.points.map((point) => {
         const customPointOptions = point.options.custom;
@@ -269,16 +282,24 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
           : customPointOptions.categoryHighlightColor;
 
         const { shapeArgs } = point;
-        if (!shapeArgs) return;
+
+        // Width
+        const width =
+          shapeArgs?.width ??
+          (plotWidth / categoryCount) * MARKER_PERCENT_WIDTH;
+
+        // X position
+        // use shape x (left edge of the SVG shape, e.g. bar) or plot x (middle point)
+        const shapeX = shapeArgs?.x;
+        const x = shapeX ?? (point.plotX ?? 0) - width / 2;
 
         const attributes = getAttributesColumnBar({
-          seriesType: series.type,
-          plotWidth: chart.plotWidth,
-          plotHeight: chart.plotHeight,
-          x: shapeArgs.x,
-          width: shapeArgs.width,
+          seriesType,
+          plotWidth,
+          plotHeight,
+          x,
+          width,
           color,
-          distance: DISTANCE,
         });
         if (!attributes) return;
 
@@ -296,8 +317,8 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
       return elements;
     })
     .flat()
-    .filter((element) => element !== undefined);
-
+    .filter(R.isNotNil);
+};
 /**
  * Renders axis markers for a chart
  *
@@ -307,7 +328,8 @@ const renderNormalAxisMarkers = ({ chart, relevantSeries, disableAnimation }) =>
  */
 export const renderAxisMarkers = (chart, disableAnimation) => {
   const relevantSeries = chart.series.filter(
-    ({ type, visible }) => visible && (type === 'bar' || type === 'column'),
+    ({ type, visible }) =>
+      visible && (type === 'bar' || type === 'column' || type === 'scatter'),
   );
 
   if (relevantSeries.length === 0) return NO_ELEMENTS;

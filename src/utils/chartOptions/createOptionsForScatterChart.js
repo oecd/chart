@@ -12,11 +12,7 @@ import {
 } from '../../constants/chart';
 import { textElementTypes } from '../../constants/styling';
 import { createDatapoint } from '../chartOptions/createDataPoint';
-import {
-  getBaselineOrHighlightColor,
-  getListItemAtTurningIndex,
-  getSeriesColor,
-} from '../chartUtilCommon';
+import { getListItemAtTurningIndex, getSeriesColor } from '../chartUtilCommon';
 import { isNilOrEmpty, mapWithIndex } from '../ramdaUtil';
 import {
   calcLegendMarginDefault,
@@ -170,46 +166,69 @@ export const createOptionsForScatterChart = ({
         const category = R.nth(pointIndex, data.categories);
         const categoryCodeLowercase = category.code.toLowerCase();
 
+        const isCategoryBaseline = baselineCodes.includes(
+          categoryCodeLowercase,
+        );
+        const categoryHighlightIndex = highlightCodes.indexOf(
+          categoryCodeLowercase,
+        );
+        const isCategoryHighlighted = categoryHighlightIndex !== -1;
+
+        const categoryHighlightColor = isCategoryHighlighted
+          ? getListItemAtTurningIndex(
+              categoryHighlightIndex,
+              matchingHighlightColors,
+            )
+          : null;
+
+        const color = (() => {
+          // Series baseline overrides category highlight
+          if (isSeriesBaseline) return null;
+          if (isCategoryBaseline) return baselineColor;
+          if (categoryHighlightColor) return categoryHighlightColor;
+          return null;
+        })();
+
+        const outlineColor = (() => {
+          // Series baseline overrides category highlight
+          if (isSeriesBaseline) return null;
+          if (isCategoryBaseline) return baselineColor;
+          if (isCategoryHighlighted) {
+            return getListItemAtTurningIndex(
+              categoryHighlightIndex,
+              matchingHighlightOutlineColors,
+            );
+          }
+          return null;
+        })();
+
+        const pointLineWidth = isCross
+          ? null
+          : color
+            ? HIGHLIGHTED_LINE_WIDTH
+            : null;
+
         const dataPoint = createDatapoint(
           pointData,
           categoriesAreDatesOrNumberForDataParsing,
         );
 
-        const baselineOrHighlightColor = (() => {
-          // Series baseline overrides category highlight
-          if (isSeriesBaseline) return null;
-          return getBaselineOrHighlightColor(
-            categoryCodeLowercase,
-            baselineCodes,
-            highlightCodes,
-            matchingHighlightColors,
-          );
-        })();
-        const baselineOrHighlightOutlineColor = (() => {
-          // Series baseline overrides category highlight
-          if (isSeriesBaseline) return null;
-          return getBaselineOrHighlightColor(
-            categoryCodeLowercase,
-            baselineCodes,
-            highlightCodes,
-            matchingHighlightOutlineColors,
-          );
-        })();
-
-        const pointLineWidth = isCross
-          ? null
-          : baselineOrHighlightColor
-            ? HIGHLIGHTED_LINE_WIDTH
-            : null;
+        const customPointOptions = {
+          ...dataPoint.custom,
+          isCategoryBaseline,
+          isCategoryHighlighted,
+          categoryHighlightColor,
+        };
 
         return {
-          name: category.label,
           ...dataPoint,
-          color: baselineOrHighlightColor,
+          name: category.label,
+          custom: customPointOptions,
+          color,
           marker: {
-            lineColor: baselineOrHighlightOutlineColor,
+            lineColor: outlineColor,
             lineWidth: pointLineWidth,
-            fillColor: baselineOrHighlightColor,
+            fillColor: color,
           },
         };
       }, series.data),
@@ -281,13 +300,17 @@ export const createOptionsForScatterChart = ({
     ? null
     : R.map(R.prop('parsedLabel'), parsedCategories);
 
+  const customChartOptions = {
+    baselineCodes,
+    highlightCodes,
+    highlightCategoryCodes,
+    parsedCategories,
+    areCategoriesDates: data.areCategoriesDates,
+    matchingHighlightColors,
+  };
+
   return {
-    custom: {
-      baselineCodes,
-      highlightCategoryCodes,
-      parsedCategories,
-      areCategoriesDates: data.areCategoriesDates,
-    },
+    custom: customChartOptions,
 
     chart: {
       type: 'scatter',
