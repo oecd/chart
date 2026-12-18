@@ -13,6 +13,9 @@ import { codeOrLabelEquals } from '../configUtil';
  * }} BaselineAndHighlightCodes
  */
 
+/** @param {{ label: string; code: string }} s */
+const getCodeAndLabelLowercase = (s) => [R.toLower(s.label), R.toLower(s.code)];
+
 /**
  * Returns the baseline and highlight codes in lowercase.
  *
@@ -34,13 +37,7 @@ export const getBaselineAndHighlightCodes = (data, baseline, highlight) => {
   const baselineCodes = R.map(getLowercaseCode, baselineEntities);
 
   // Determine series and category codes while preserving the original order
-
   const seriesCodes = new Set(R.map(getLowercaseCode, data.series));
-  /** @param {{ label: string; code: string }} s */
-  const getCodeAndLabelLowercase = (s) => [
-    R.toLower(s.label),
-    R.toLower(s.code),
-  ];
   const seriesCodesByLabel = new Map(
     R.map(getCodeAndLabelLowercase, data.series),
   );
