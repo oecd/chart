@@ -43,23 +43,26 @@ const Header = ({
   return (
     <div className="cb-header" style={{ display: 'flex' }}>
       <div style={{ flex: '1 1 auto' }}>
-        {!R.isEmpty(title) && canTitleAndSubtitleBeDisplayed && (
+        {!R.isEmpty(title) && (
           <div
             className="cb-title"
-            style={fontStyleForTextElement(textElementTypes.title, chartSize)}
+            style={{
+              ...fontStyleForTextElement(textElementTypes.title, chartSize),
+              visibility: canTitleAndSubtitleBeDisplayed ? 'visible' : 'hidden',
+            }}
             // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
             dangerouslySetInnerHTML={{
               __html: title,
             }}
           />
         )}
-        {!R.isEmpty(subtitle) && canTitleAndSubtitleBeDisplayed && (
+        {!R.isEmpty(subtitle) && (
           <div
             className="cb-subtitle"
-            style={fontStyleForTextElement(
-              textElementTypes.subtitle,
-              chartSize,
-            )}
+            style={{
+              ...fontStyleForTextElement(textElementTypes.subtitle, chartSize),
+              visibility: canTitleAndSubtitleBeDisplayed ? 'visible' : 'hidden',
+            }}
             // eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml
             dangerouslySetInnerHTML={{
               __html: subtitle,
