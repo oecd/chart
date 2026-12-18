@@ -1,9 +1,11 @@
 // @ts-check
+import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
   animationConfig,
   chartSpacing,
   chartSpacingFullScreenAndExport,
+  nonHighlightedOpacity,
 } from '../../constants/chart';
 import { textElementTypes } from '../../constants/styling';
 import { createDatapoint } from '../chartOptions/createDataPoint';
@@ -24,6 +26,7 @@ export const createOptionsForPieChart = ({
   data,
   baselineCodes,
   highlightCodes,
+  highlightCategoryCodes,
   formatters = {},
   colorPalette,
   fixedColorIndexBySeries = null,
@@ -40,6 +43,8 @@ export const createOptionsForPieChart = ({
   chartSize,
   disableAnimation = false,
 }) => {
+  const anyCategoryHighlighted = highlightCategoryCodes.length > 0;
+
   const allSeries = R.map(
     (series) => ({
       name: data.areSeriesDates
@@ -49,19 +54,30 @@ export const createOptionsForPieChart = ({
         const category = R.nth(pointIndex, data.categories);
         const categoryCodeLowercase = category.code.toLowerCase();
 
-        const color =
-          getBaselineOrHighlightColor(
+        const pointColor = (() => {
+          const baselineOrHighLightColor = getBaselineOrHighlightColor(
             categoryCodeLowercase,
             baselineCodes,
             highlightCodes,
             matchingHighlightColors,
-          ) ||
-          getSeriesColor({
+          );
+
+          const seriesColor = getSeriesColor({
             colorPalette,
             seriesIndex: pointIndex,
             seriesCode: categoryCodeLowercase,
             fixedColorIndexBySeries,
           });
+
+          if (!anyCategoryHighlighted && !baselineOrHighLightColor)
+            return seriesColor;
+
+          const mutedColor = new TinyColor(seriesColor)
+            .setAlpha(nonHighlightedOpacity)
+            .toRgbString();
+
+          return baselineOrHighLightColor || mutedColor;
+        })();
 
         const dataPoint = createDatapoint(
           pointData,
@@ -80,7 +96,7 @@ export const createOptionsForPieChart = ({
             ? categoriesFrequency.tryParse(category.label).getTime()
             : category.label,
           ...dataPoint,
-          color,
+          color: pointColor,
           custom: customPointOptions,
         };
       }, series.data),
