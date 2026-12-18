@@ -150,8 +150,8 @@ const ExportDialog = ({
         }}
       >
         <div style={{ margin: '3px 20px 0px 0px' }}>
-          <div>{formatLabel}</div>
-          <div style={{ width: '80px' }}>
+          <div style={{ marginBottom: '2px' }}>{formatLabel}</div>
+          <div className="cb-dialog-select" style={{ width: '80px' }}>
             <Select
               value={selectedFormat}
               options={formatOptions}
@@ -166,8 +166,14 @@ const ExportDialog = ({
         </div>
         {selectedFormat.value !== 'csv' && (
           <div style={{ marginTop: '3px' }}>
-            <div>{sizeLabel}</div>
-            <div style={{ display: 'flex', flexWrap: 'nowrap' }}>
+            <div style={{ marginBottom: '2px' }}>{sizeLabel}</div>
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'nowrap',
+                alignItems: 'center',
+              }}
+            >
               <input
                 type="number"
                 className="cb-input"

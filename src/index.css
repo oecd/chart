@@ -418,11 +418,14 @@
   border-top: 1px solid #dee3e9;
   padding: 8px 24px;
 }
+.cb-dialog-select input {
+  padding: unset !important;
+}
 .cb-input {
   transition: border-color 150ms;
-  border: 1px solid #dee3e9;
+  border: 1px solid #e8edf2;
   border-radius: 4px;
-  padding: 6px 8px;
+  padding: 6.7px 8px !important;
   font-size: 14px;
   background-color: #e8edf2;
   font-family: 'Noto Sans Display', Helvetica, sans-serif;
