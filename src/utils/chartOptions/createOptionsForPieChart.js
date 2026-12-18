@@ -26,6 +26,7 @@ export const createOptionsForPieChart = ({
   data,
   baselineCodes,
   highlightCodes,
+  highlightCategoryCodes,
   formatters = {},
   colorPalette,
   fixedColorIndexBySeries = null,
@@ -42,11 +43,7 @@ export const createOptionsForPieChart = ({
   chartSize,
   disableAnimation = false,
 }) => {
-  /** @type {string[]} */
-  const categoryCodes = R.pluck('code', data.categories);
-  const categoryCodesLowercase = R.map(R.toLower, categoryCodes);
-  const anyCategoryHighlighted =
-    R.intersection(categoryCodesLowercase, highlightCodes).length > 0;
+  const anyCategoryHighlighted = highlightCategoryCodes.length > 0;
 
   const allSeries = R.map(
     (series) => ({
