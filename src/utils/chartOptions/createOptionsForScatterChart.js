@@ -157,9 +157,6 @@ export const createOptionsForScatterChart = ({
       isHighlighted: isSeriesHighlighted,
     };
 
-    // console.log('baselineCodes', baselineCodes);
-    // console.log('highlightCodes', highlightCodes);
-
     return {
       custom: customSeriesOptions,
       name: data.areSeriesDates
@@ -168,7 +165,6 @@ export const createOptionsForScatterChart = ({
       data: mapWithIndex((pointData, pointIndex) => {
         const category = R.nth(pointIndex, data.categories);
         const categoryCodeLowercase = category.code.toLowerCase();
-        // console.log('categoryCodeLowercase', categoryCodeLowercase);
 
         const isCategoryBaseline = baselineCodes.includes(
           categoryCodeLowercase,
@@ -177,7 +173,6 @@ export const createOptionsForScatterChart = ({
           categoryCodeLowercase,
         );
         const isCategoryHighlighted = categoryHighlightIndex !== -1;
-        // console.log({ isCategoryBaseline, isCategoryHighlighted });
 
         const categoryHighlightColor = isCategoryHighlighted
           ? getListItemAtTurningIndex(
@@ -229,7 +224,7 @@ export const createOptionsForScatterChart = ({
           ...dataPoint,
           name: category.label,
           custom: customPointOptions,
-          color: color,
+          color,
           marker: {
             lineColor: outlineColor,
             lineWidth: pointLineWidth,
@@ -305,13 +300,17 @@ export const createOptionsForScatterChart = ({
     ? null
     : R.map(R.prop('parsedLabel'), parsedCategories);
 
+  const customChartOptions = {
+    baselineCodes,
+    highlightCodes,
+    highlightCategoryCodes,
+    parsedCategories,
+    areCategoriesDates: data.areCategoriesDates,
+    matchingHighlightColors,
+  };
+
   return {
-    custom: {
-      baselineCodes,
-      highlightCategoryCodes,
-      parsedCategories,
-      areCategoriesDates: data.areCategoriesDates,
-    },
+    custom: customChartOptions,
 
     chart: {
       type: 'scatter',
