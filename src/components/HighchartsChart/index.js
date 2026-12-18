@@ -5,15 +5,14 @@ import {
   lazy,
   memo,
   Suspense,
+  use,
   useCallback,
   useEffect,
-  use,
   useMemo,
   useRef,
   useState,
 } from 'react';
 import striptags from 'striptags';
-
 import {
   animationConfig,
   apiUrl,
@@ -29,10 +28,14 @@ import {
   stackingOptions,
 } from '../../constants/chart';
 import { errorMessages } from '../../constants/chartErrorMessages';
+import { textElementTypes } from '../../constants/styling';
+import ChartSizeContext from '../../contexts/ChartSizeContext';
 import customizeHighcharts from '../../highchartsCustomCode/customizeHighcharts';
 import useMemoForArrayOrObject from '../../hook/useMemoForArrayOrObject';
+import { createAnnotationFooter } from '../../utils/chartOptions/createAnnotationFooter';
 import { deepMergeUserOptionsWithDefaultOptions } from '../../utils/chartOptions/deepMergeUserOptionsWithDefaultOptions';
 import { getCreateOptionsFuncForChartType } from '../../utils/chartOptions/getCreateOptionsFuncForChartType';
+import { processAnnotations } from '../../utils/chartOptions/processAnnotations';
 import {
   createFooter,
   doesStringContainVar,
@@ -52,19 +55,17 @@ import {
   fetchDotStatData,
   isSdmxJsonEmpty,
 } from '../../utils/sdmxJsonUtil';
-import { trackChartError } from '../../utils/trackingUtil';
-import CenteredContainer from '../CenteredContainer';
-import NullComponent from '../NullComponent';
-import Spinner from '../Spinner';
-import GenericChart from './GenericChart';
-import Header from './Header';
-import ChartSizeContext from '../../contexts/ChartSizeContext';
 import {
   fontStyleForTextElement,
   getSizeCssClass,
 } from '../../utils/stylingUtil';
-import { textElementTypes } from '../../constants/styling';
+import { trackChartError } from '../../utils/trackingUtil';
+import CenteredContainer from '../CenteredContainer';
+import NullComponent from '../NullComponent';
+import Spinner from '../Spinner';
 import FooterToolbox from './FooterToolbox';
+import GenericChart from './GenericChart';
+import Header from './Header';
 
 // dynamic import for code splitting
 const MapChart = lazy(() => import('./MapChart'));
@@ -172,6 +173,7 @@ const HighchartsChart = ({
   mapCountryDimension = '',
   displayNoteAsTooltip = false,
   displaySourceAsTooltip = false,
+  displayAnnotationsAsTooltip = false,
   displayActionButton = false,
   actionButtonLabel = '',
   onExpandChart = null,
@@ -201,6 +203,7 @@ const HighchartsChart = ({
   isControlPanelOpened = null,
   setIsControlPanelOpened = null,
   hideBorder,
+  annotations,
 }) => {
   // eslint-disable-next-line @eslint-react/static-components -- Registry returns module-scope components.
   const ChartForType = getChartForType(chartType);
@@ -974,6 +977,15 @@ const HighchartsChart = ({
     setAllHeightCalculationsHaveBeenDone,
   ] = useState(false);
 
+  const processedAnnotations = useMemo(() => {
+    if (!parsedData || !annotations) return [];
+    return processAnnotations(chartType, parsedData, annotations);
+  }, [chartType, parsedData, annotations]);
+
+  const annotationsForFooter = useMemo(() => {
+    return createAnnotationFooter(processedAnnotations, chartType);
+  }, [processedAnnotations, chartType]);
+
   // height calculations
   useEffect(() => {
     const chartContainerStyle = getComputedStyle(chartContainerRef.current);
@@ -987,7 +999,9 @@ const HighchartsChart = ({
     const innerHeight = height - chartContainerVerticalPadding;
 
     const isThereEnoughSpaceForFooter =
-      displayNoteAsTooltip && displaySourceAsTooltip
+      displayNoteAsTooltip &&
+      displaySourceAsTooltip &&
+      displayAnnotationsAsTooltip
         ? false
         : innerHeight -
             footerRef.current.getBoundingClientRect().height -
@@ -1022,11 +1036,13 @@ const HighchartsChart = ({
     height,
     parsedTitle,
     parsedSubtitle,
+    annotationsForFooter,
     note,
     source,
     displayNoteAsTooltip,
     displaySourceAsTooltip,
     hideToolbox,
+    displayAnnotationsAsTooltip,
   ]);
 
   const chartCanBedisplayed =
@@ -1050,6 +1066,10 @@ const HighchartsChart = ({
 
   const sourceShouldBeDisplayedInTooltip =
     !R.isNil(parsedSource) && (footerHeight === 0 || displaySourceAsTooltip);
+
+  const annotationsShouldBeDisplayedInTooltip =
+    processedAnnotations.length > 0 &&
+    (footerHeight === 0 || displayAnnotationsAsTooltip);
 
   const csvExportColumnHeaderFormatter = useMemo(() => {
     if (isNilOrEmpty(parsedTitle) && isNilOrEmpty(parsedSubtitle)) {
@@ -1165,6 +1185,7 @@ const HighchartsChart = ({
           ? createFooter({
               source: parsedSource,
               note: parsedNote,
+              annotations: annotationsForFooter,
             })
           : '',
         colorPalette: colorPaletteInternal,
@@ -1207,6 +1228,7 @@ const HighchartsChart = ({
         disableLegendInteraction,
         sortOrder,
         disableAnimation: disableAnimation || animationRenderedRef.current,
+        annotations: processedAnnotations,
       });
 
       setMergedOptions(
@@ -1281,6 +1303,8 @@ const HighchartsChart = ({
     disableLegendInteraction,
     id,
     sortOrder,
+    processedAnnotations,
+    annotationsForFooter,
     disableAnimation,
   ]);
 
@@ -1368,11 +1392,15 @@ const HighchartsChart = ({
               lang={lang}
               note={parsedNote}
               source={parsedSource}
+              annotationsForFooter={annotationsForFooter}
               canTitleAndSubtitleBeDisplayed={canTitleAndSubtitleBeDisplayed}
               displayNoteAsTooltip={displayNoteAsTooltip}
               noteShouldBeDisplayedInTooltip={noteShouldBeDisplayedInTooltip}
               sourceShouldBeDisplayedInTooltip={
                 sourceShouldBeDisplayedInTooltip
+              }
+              annotationsShouldBeDisplayedInTooltip={
+                annotationsShouldBeDisplayedInTooltip
               }
               hideToolbox={hideToolbox}
               exportDisabled={!chartCanBedisplayed}
@@ -1431,6 +1459,10 @@ const HighchartsChart = ({
             dangerouslySetInnerHTML={{
               __html: R.compose(
                 R.join(''),
+                R.when(
+                  () => !displayAnnotationsAsTooltip,
+                  R.append(annotationsForFooter),
+                ),
                 R.when(() => !displaySourceAsTooltip, R.append(parsedSource)),
                 R.when(() => !displayNoteAsTooltip, R.append(parsedNote)),
               )([]),
@@ -1534,6 +1566,7 @@ HighchartsChart.propTypes = {
   mapCountryDimension: PropTypes.string,
   displayNoteAsTooltip: PropTypes.bool,
   displaySourceAsTooltip: PropTypes.bool,
+  displayAnnotationsAsTooltip: PropTypes.bool,
   displayActionButton: PropTypes.bool,
   actionButtonLabel: PropTypes.string,
   onExpandChart: PropTypes.func,
@@ -1563,6 +1596,7 @@ HighchartsChart.propTypes = {
   isControlPanelOpened: PropTypes.bool,
   setIsControlPanelOpened: PropTypes.func,
   hideBorder: PropTypes.bool.isRequired,
+  annotations: PropTypes.arrayOf(PropTypes.object),
 };
 
 export default memo(HighchartsChart);

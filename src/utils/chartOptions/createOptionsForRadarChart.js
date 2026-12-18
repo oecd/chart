@@ -25,10 +25,62 @@ import {
 } from '../stylingUtil';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
 const HIGHLIGHTED_SYMBOL_LINE_WIDTH = 1.5;
+
+/**
+ * Create a plot band for each category highlight
+ * @see https://www.highcharts.com/docs/chart-concepts/plot-bands-and-plot-lines
+ * @param {{
+ * categories: { code: string }[];
+ * baselineCodes: string[];
+ * highlightCodes: string[];
+ * matchingHighlightColors: string[];
+ * }} options
+ * @returns {import('highcharts').XAxisPlotBandsOptions[]}
+ */
+const getHighlightPlotBands = ({
+  categories,
+  baselineCodes,
+  highlightCodes,
+  matchingHighlightColors,
+}) =>
+  categories
+    .map(({ code }, index) => {
+      const categoryCodeLowercase = code.toLowerCase();
+      const isBaseline = baselineCodes.includes(categoryCodeLowercase);
+
+      const highlightIndex = highlightCodes.indexOf(categoryCodeLowercase);
+      const isHighlighted = highlightIndex !== -1;
+
+      if (!(isBaseline || isHighlighted)) return;
+      const color = isBaseline
+        ? baselineColor
+        : getListItemAtTurningIndex(highlightIndex, matchingHighlightColors);
+
+      const from = index - 0.5;
+      const to = from + 1;
+      // Two plot bands are needed to highlight the first segment
+      // because `from: 0` is actually in the middle of the first segment,
+      // on the line on which the points sit, and we cannot set `from: -0.5`
+      if (index === 0) {
+        const from2 = categories.length - 0.5;
+        const to2 = categories.length;
+        /** @type {import('highcharts').XAxisPlotBandsOptions} */
+        const firstHalf = { color, from: from2, to: to2, zIndex: 2 };
+        /** @type {import('highcharts').XAxisPlotBandsOptions} */
+        const secondHalf = { color, from, to };
+        return [firstHalf, secondHalf];
+      }
+      /** @type {import('highcharts').XAxisPlotBandsOptions} */
+      const plotBand = { color, from, to };
+      return plotBand;
+    })
+    .flat()
+    .filter((plotBand) => plotBand !== undefined);
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -56,9 +108,8 @@ export const createOptionsForRadarChart = ({
   disableLegendInteraction = false,
   chartSize,
   disableAnimation = false,
+  positionedPointAnnotations,
 }) => {
-  const seenCategories = new Set();
-
   const anySeriesHighlighted = highlightSeriesCodes.length > 0;
 
   const allSeries = mapWithIndex((series, seriesIndex) => {
@@ -120,8 +171,6 @@ export const createOptionsForRadarChart = ({
         const category = R.nth(pointIndex, data.categories);
         const categoryCodeLowercase = category.code.toLowerCase();
 
-        seenCategories.add(categoryCodeLowercase);
-
         const isCategoryHighlighted = highlightCodes.includes(
           categoryCodeLowercase,
         );
@@ -130,6 +179,30 @@ export const createOptionsForRadarChart = ({
           pointData,
           categoriesAreDatesOrNumberForDataParsing,
         );
+
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase
+            );
+          },
+        );
+
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
+        // additional "polar" distance from the center
+        const [x, y] = (() => {
+          const step = 360 / data.categories.length;
+          const halfstep = step / 2;
+          const angle = (pointIndex * step + halfstep + 270) % 360;
+          const radians = (angle * Math.PI) / 180;
+          const distance = 15;
+          let x = distance * Math.cos(radians);
+          let y = distance * Math.sin(radians);
+          return [x, y];
+        })();
+
         return {
           ...point,
           marker: {
@@ -138,6 +211,19 @@ export const createOptionsForRadarChart = ({
               ? HIGHLIGHTED_SYMBOL_LINE_WIDTH
               : null,
           },
+          dataLabels: hasAnnotation
+            ? {
+                enabled: true,
+                useHTML: true,
+                align: 'center',
+                verticalAlign: 'middle',
+                x,
+                y,
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
+              }
+            : null,
         };
       }, series.data),
       type: 'line',
@@ -169,42 +255,12 @@ export const createOptionsForRadarChart = ({
     };
   }, data.series);
 
-  // Create a plot band for each category highlight
-  // https://www.highcharts.com/docs/chart-concepts/plot-bands-and-plot-lines
-  const categories = Array.from(seenCategories);
-  /** @type {import('highcharts').XAxisPlotBandsOptions[]} */
-  const plotBands = categories
-    .map((category, index) => {
-      const isBaseline = baselineCodes.includes(category);
-
-      const highlightIndex = highlightCodes.indexOf(category);
-      const isHighlighted = highlightIndex !== -1;
-
-      if (!(isBaseline || isHighlighted)) return;
-      const color = isBaseline
-        ? baselineColor
-        : getListItemAtTurningIndex(highlightIndex, matchingHighlightColors);
-
-      const from = index - 0.5;
-      const to = from + 1;
-      // Two plot bands are needed to highlight the first segment
-      // because `from: 0` is actually in the middle of the first segment,
-      // on the line on which the points sit, and we cannot set `from: -0.5`
-      if (index === 0) {
-        const from2 = categories.length - 0.5;
-        const to2 = categories.length;
-        /** @type {import('highcharts').XAxisPlotBandsOptions} */
-        const firstHalf = { color, from: from2, to: to2, zIndex: 2 };
-        /** @type {import('highcharts').XAxisPlotBandsOptions} */
-        const secondHalf = { color, from, to };
-        return [firstHalf, secondHalf];
-      }
-      /** @type {import('highcharts').XAxisPlotBandsOptions} */
-      const plotBand = { color, from, to };
-      return plotBand;
-    })
-    .flat()
-    .filter((plotBand) => plotBand !== undefined);
+  const plotBands = getHighlightPlotBands({
+    categories: data.categories,
+    baselineCodes,
+    highlightCodes,
+    matchingHighlightColors,
+  });
 
   const parsedCategories = parseCategories(
     data.categories,
@@ -292,39 +348,12 @@ export const createOptionsForRadarChart = ({
         animation: disableAnimation ? false : animationConfig,
         pointPadding: 0,
         groupPadding: 0,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-        },
         events: {
           mouseOver: (e) => {
-            e.target.data.forEach((p) => {
-              p.update(
-                {
-                  dataLabels: {
-                    enabled: true,
-                  },
-                },
-                false,
-                false,
-                false,
-              );
-            });
-            e.target.chart.redraw();
+            e.target.update({ dataLabels: { enabled: true } }, true);
           },
           mouseOut: (e) => {
-            e.target.data.forEach((p) => {
-              p.update(
-                {
-                  dataLabels: {
-                    enabled: false,
-                  },
-                },
-                false,
-                false,
-                false,
-              );
-            });
-            e.target.chart.redraw();
+            e.target.update({ dataLabels: { enabled: false } }, true);
           },
         },
       },
