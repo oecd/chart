@@ -37,9 +37,7 @@ const getContinuousBandAnnotations = ({ annotations }) => {
  * @returns {import('./annotation').PositionedBandAnnotation[]}
  */
 const getQualitativeBandAnnotations = ({ annotations, categories }) => {
-  const normalizedCategoryCodes = (() => {
-    return R.pluck('code', categories).map(R.toLower);
-  })();
+  const normalizedCategoryCodes = R.pluck('code', categories).map(R.toLower);
 
   return annotations
     .map((annotation) => {
