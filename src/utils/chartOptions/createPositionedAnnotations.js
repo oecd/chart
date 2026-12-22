@@ -1,6 +1,6 @@
 // @ts-check
 import * as R from 'ramda';
-import { chartTypes } from '../../constants/chart';
+import { annotationTypes, chartTypes } from '../../constants/chart';
 import { createPositionedBandAnnotations } from './createPositionedBandAnnotations';
 
 /**
@@ -43,7 +43,7 @@ export const createPositionedAnnotations = ({
   // Add an index so that the numbering of the reference symbols
   // is equal in plot and footer.
   const referencedAnnotations = annotations.filter((annotation) =>
-    annotation.type === 'band'
+    annotation.type === annotationTypes.band
       ? !(
           annotation.showLabelInline &&
           chartType !== chartTypes.row &&

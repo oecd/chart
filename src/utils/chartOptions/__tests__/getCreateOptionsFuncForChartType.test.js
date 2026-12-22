@@ -3,6 +3,7 @@ import { TinyColor } from '@ctrl/tinycolor';
 import { describe, expect, test } from '@jest/globals';
 import * as R from 'ramda';
 import {
+  annotationTypes,
   baselineColor,
   chartTypes,
   nonHighlightedOpacity,
@@ -198,14 +199,14 @@ describe('getCreateOptionsFuncForChartType', () => {
   describe('point and band annotations', () => {
     /** @type {import('../annotation').PointAnnotation} */
     const pointAnnotation1 = {
-      type: 'point',
+      type: annotationTypes.point,
       seriesCode: 'series0',
       categoryCode: 'category0',
       label: 'Point annotation 1',
     };
     /** @type {import('../annotation').PointAnnotation} */
     const pointAnnotation2 = {
-      type: 'point',
+      type: annotationTypes.point,
       seriesCode: 'series1',
       categoryCode: 'category1',
       label: 'Point annotation 2',
@@ -213,7 +214,7 @@ describe('getCreateOptionsFuncForChartType', () => {
 
     /** @type {import('../annotation').BandAnnotation} */
     const bandAnnotationReferenced = {
-      type: 'band',
+      type: annotationTypes.band,
       fromCategoryCode: 'category1',
       toCategoryCode: 'category2',
       label: 'Band annotation',
@@ -222,7 +223,7 @@ describe('getCreateOptionsFuncForChartType', () => {
 
     /** @type {import('../annotation').BandAnnotation} */
     const bandAnnotationInline = {
-      type: 'band',
+      type: annotationTypes.band,
       fromCategoryCode: 'category3',
       toCategoryCode: 'category4',
       label: 'Band annotation inline',

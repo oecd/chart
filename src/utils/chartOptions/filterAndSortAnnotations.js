@@ -1,6 +1,6 @@
 // @ts-check
 import * as R from 'ramda';
-import { chartTypes } from '../../constants/chart';
+import { annotationTypes, chartTypes } from '../../constants/chart';
 import { frequencies } from '../dateUtil';
 
 /** @type {[undefined, undefined]} */
@@ -39,6 +39,21 @@ const getTimeRange = (categories, categoriesFrequency) => {
  */
 export const filterAndSortAnnotations = (chartType, data, annotations) => {
   if (data.categories.length === 0) {
+    return [];
+  }
+
+  const annotationWithoutForbiddenBandOnes = R.when(
+    () =>
+      R.includes(chartType, [
+        chartTypes.map,
+        chartTypes.pie,
+        chartTypes.radar,
+        chartTypes.sankey,
+      ]),
+    R.reject(R.propEq(annotationTypes.band, 'type')),
+  )(annotations);
+
+  if (R.isEmpty(annotationWithoutForbiddenBandOnes)) {
     return [];
   }
 
@@ -129,5 +144,5 @@ export const filterAndSortAnnotations = (chartType, data, annotations) => {
         categoryCodeToIndex.has(toCategoryCode)
       );
     }),
-  )(annotations);
+  )(annotationWithoutForbiddenBandOnes);
 };

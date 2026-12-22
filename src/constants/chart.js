@@ -146,3 +146,8 @@ export const highlightAnimationDuration = 250;
 export const animationConfig = {
   duration: 800,
 };
+
+export const annotationTypes = {
+  band: 'band',
+  point: 'point',
+};

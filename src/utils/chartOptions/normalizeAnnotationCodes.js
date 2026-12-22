@@ -1,6 +1,7 @@
 // @ts-check
 import * as R from 'ramda';
 import { getIdentifyCodeOrLabel } from './getIdentifyCodeOrLabel';
+import { annotationTypes } from '../../constants/chart';
 
 /**
  * Transforms annotations from case-insensitive codes or labels
@@ -21,7 +22,7 @@ export const normalizeAnnotationCodes = (data, annotations) => {
       /** @type import('./annotation').Annotation */
       let annotationWithCodes;
 
-      if (annotation.type === 'point') {
+      if (annotation.type === annotationTypes.point) {
         // Point Annotation
         const { seriesCode, categoryCode } = annotation;
 
