@@ -22,9 +22,11 @@ import {
   calcMarginTopDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
+import { createAnnotationPlotBands } from './createAnnotationPlotBands';
 import { createDatapoint } from './createDataPoint';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
@@ -60,8 +62,15 @@ export const createOptionsForLineChart = ({
   hideLineSymbols = false,
   chartSize,
   disableAnimation = false,
+  positionedBandAnnotations,
+  positionedPointAnnotations,
 }) => {
   const anySeriesHighlighted = highlightSeriesCodes.length > 0;
+
+  const showAnnotationLabelsInline = R.any(
+    R.prop('showLabelInline'),
+    positionedBandAnnotations,
+  );
 
   const allSeries = mapWithIndex((series, seriesIndex) => {
     const seriesCodeLowercase = series.code.toLowerCase();
@@ -168,6 +177,17 @@ export const createOptionsForLineChart = ({
               )
             : null;
 
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase
+            );
+          },
+        );
+
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
         const customPointOptions = {
           ...dataPoint.custom,
           // For time scales, `point.category` contains timestamps,
@@ -187,7 +207,7 @@ export const createOptionsForLineChart = ({
           /** Custom options used by the highlight render callbacks */
           custom: customPointOptions,
           color: highlightColor,
-          dataLabels:
+          dataLabels: [
             inlineLabels &&
             pointIndex === lastDataPointWithDataIndex &&
             lastDataPointWithDataIndex !== -1
@@ -197,7 +217,7 @@ export const createOptionsForLineChart = ({
                   align: 'left',
                   verticalAlign: 'middle',
                   x: 10,
-                  y: 1,
+                  y: 5,
                   crop: false,
                   overflow: 'allow',
                   allowOverlap: true,
@@ -208,6 +228,20 @@ export const createOptionsForLineChart = ({
                   ),
                 }
               : null,
+            hasAnnotation
+              ? {
+                  enabled: true,
+                  useHTML: true,
+                  allowOverlap: true,
+                  verticalAlign: 'bottom',
+                  align: 'middle',
+                  y: -10,
+                  format: referenceSymbolFor(
+                    correspondingAnnotation.referenceIndex,
+                  ),
+                }
+              : { enabled: false },
+          ],
           marker: {
             radius: isCategoryHighlighted ? HIGHLIGHTED_SYMBOL_RADIUS : null,
             lineWidth: isCategoryHighlighted
@@ -237,18 +271,17 @@ export const createOptionsForLineChart = ({
       },
       color: seriesColor,
 
-      dataLabels: inlineLabels
-        ? null
-        : {
-            ...R.prop('dataLabels', formatters),
-            style: {
-              ...fontStyleForTextElement(textElementTypes.legend, chartSize),
-              color: dataLabelColor,
-              textShadow:
-                '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
-              textOutline: 'none',
-            },
-          },
+      dataLabels: {
+        ...R.prop('dataLabels', formatters),
+        enabled: false,
+        style: {
+          ...fontStyleForTextElement(textElementTypes.legend, chartSize),
+          color: dataLabelColor,
+          textShadow:
+            '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
+          textOutline: 'none',
+        },
+      },
       ...(isSeriesHighlighted ? { zIndex: 1 } : null),
     };
   }, data.series);
@@ -278,7 +311,9 @@ export const createOptionsForLineChart = ({
       symbolWidth: 18,
       x: -7,
       verticalAlign: 'top',
-      margin: calcLegendMarginDefault(chartSize),
+      margin:
+        calcLegendMarginDefault(chartSize) +
+        (showAnnotationLabelsInline ? 15 : 0),
     }),
   )();
 
@@ -314,14 +349,35 @@ export const createOptionsForLineChart = ({
     ? null
     : R.map(R.prop('parsedLabel'), parsedCategories);
 
+  const plotBands = createAnnotationPlotBands({
+    positionedBandAnnotations,
+    chartSize,
+    showLabelsInline: showAnnotationLabelsInline,
+    position: 'top',
+  });
+
+  const labelStyle = fontStyleForTextElement(
+    textElementTypes.legend,
+    chartSize,
+  );
+
+  const marginTop = (() => {
+    /** @type {number | undefined} */
+    let marginTop;
+    if (hideLegend || inlineLabels) {
+      marginTop = calcMarginTopDefault(title, subtitle, chartSize);
+    }
+    if (typeof marginTop === 'number' && showAnnotationLabelsInline) {
+      marginTop += parseFloat(labelStyle.fontSize);
+    }
+    return marginTop;
+  })();
+
   return {
     custom: customChartOptions,
 
     chart: {
-      marginTop:
-        hideLegend || inlineLabels
-          ? calcMarginTopDefault(title, subtitle, chartSize)
-          : undefined,
+      marginTop,
       height,
       animation: disableAnimation ? false : animationConfig,
       spacing: isFullScreen ? chartSpacingFullScreenAndExport : chartSpacing,
@@ -343,10 +399,7 @@ export const createOptionsForLineChart = ({
         ? { type: 'datetime' }
         : null),
       labels: {
-        style: R.dissoc(
-          'lineHeight',
-          fontStyleForTextElement(textElementTypes.legend, chartSize),
-        ),
+        style: R.dissoc('lineHeight', labelStyle),
         autoRotation: [-90, -45, 0],
         ...R.prop('xAxisLabels', formatters),
         ...(hideXAxisLabels ? { enabled: false } : null),
@@ -355,6 +408,7 @@ export const createOptionsForLineChart = ({
       lineColor: 'transparent',
       ...calcXAxisLayout(),
       tickWidth: 0,
+      plotBands,
     },
 
     yAxis: {
@@ -381,40 +435,12 @@ export const createOptionsForLineChart = ({
         animation: disableAnimation ? false : animationConfig,
 
         events: {
-          mouseOver: inlineLabels
-            ? null
-            : (e) => {
-                e.target.data.forEach((p) => {
-                  p.update(
-                    {
-                      dataLabels: {
-                        enabled: true,
-                      },
-                    },
-                    false,
-                    false,
-                    false,
-                  );
-                });
-                e.target.chart.redraw();
-              },
-          mouseOut: inlineLabels
-            ? null
-            : (e) => {
-                e.target.data.forEach((p) => {
-                  p.update(
-                    {
-                      dataLabels: {
-                        enabled: false,
-                      },
-                    },
-                    false,
-                    false,
-                    false,
-                  );
-                });
-                e.target.chart.redraw();
-              },
+          mouseOver: (e) => {
+            e.target.update({ dataLabels: { enabled: true } }, true);
+          },
+          mouseOut: (e) => {
+            e.target.update({ dataLabels: { enabled: false } }, true);
+          },
         },
       },
     },

@@ -5,18 +5,19 @@ import {
   chartSpacing,
   chartSpacingFullScreenAndExport,
 } from '../../constants/chart';
-import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
+import {
+  fontFamilies,
+  fontWeights,
+  textElementTypes,
+} from '../../constants/styling';
 import { getBaselineOrHighlightColor } from '../chartUtilCommon';
 import {
   addFromAndToColumns,
   createFromToPoints,
   rejectInvalidFromToPoints,
 } from '../sankeyUtil';
-import {
-  fontFamilies,
-  fontWeights,
-  textElementTypes,
-} from '../../constants/styling';
+import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
+import { referenceSymbolFor } from './referenceSymbolStyles';
 
 /**
  * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
@@ -34,8 +35,42 @@ export const createOptionsForSankeyChart = ({
   height,
   chartSize,
   disableAnimation = false,
+  positionedPointAnnotations,
 }) => {
   const series = R.compose(
+    ({ data: seriesData, nodes }) => {
+      const customizedSeriesData = seriesData.map((edge) => {
+        const categoryCode = edge.from.toLowerCase();
+        const seriesCode = edge.to.toLowerCase();
+
+        const correspondingAnnotation = positionedPointAnnotations.find(
+          (annotation) => {
+            return (
+              annotation.categoryCode === categoryCode &&
+              annotation.seriesCode === seriesCode
+            );
+          },
+        );
+
+        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+
+        return {
+          ...edge,
+          dataLabels: hasAnnotation
+            ? {
+                allowOverlap: true,
+                useHTML: true,
+                distance: 0,
+                verticalAlign: 'middle',
+                format: referenceSymbolFor(
+                  correspondingAnnotation.referenceIndex,
+                ),
+              }
+            : null,
+        };
+      });
+      return { data: customizedSeriesData, nodes };
+    },
     ({ data: seriesData, columnByNode }) => {
       const nodes = R.map(([code, column]) => {
         const label = R.propOr(code, R.toUpper(code), data.codeLabelMapping);
