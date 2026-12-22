@@ -453,7 +453,7 @@ export const createOptionsForScatterChart = ({
         animation: disableAnimation ? false : animationConfig,
         dataLabels: [
           {
-            ...(symbolMinMaxLayout ? { enabled: true } : null),
+            ...(symbolMinMaxLayout ? { enabled: true, y: -5 } : null),
             ...R.prop('dataLabels', formatters),
           },
         ],
