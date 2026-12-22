@@ -22,6 +22,7 @@ export const referenceCssStyles = (display = 'block') => `
   border-radius: 50%;
   text-align: center;
   font-size: ${referenceFontSize};
+  font-weight: normal;
   line-height: ${referenceSymbolDiameter - 0.5}px;
   color: ${fontColors.normal};
   background-color: white;
