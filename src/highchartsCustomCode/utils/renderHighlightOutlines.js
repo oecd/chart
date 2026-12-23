@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * @import { Chart, Point, Series, SVGElement as HighchartsSVGElement } from "highcharts"
  */
@@ -8,25 +7,8 @@ import { fadeIn } from './highlightAnimation';
 import { getOutlineGap, getOutlineWidth } from './highlightOutline';
 import { NO_ELEMENTS } from './noElements';
 
-/**
- * Connects a Highcharts Point with a Highcharts SVG element
- * without creating a strong reference to the point.
- * Cache for reusing elements across chart renderings.
- *
- * @type {WeakMap<Point, HighchartsSVGElement>}
- */
 const OUTLINE_RECTS = new WeakMap();
 
-/**
- * Renders an outline rect around the bars/columns of highlighted points.
- * @param {{
- * chart: Chart;
- * series: Series;
- * point: Point;
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement | undefined}
- */
 const renderHighlightOutlineForPoint = ({
   chart,
   series,
@@ -36,9 +18,8 @@ const renderHighlightOutlineForPoint = ({
   const customPointOptions = point.options.custom;
   if (!customPointOptions) return;
 
-  /** @type {boolean} */
   const isCategoryHighlighted = customPointOptions.isCategoryHighlighted;
-  /** @type {boolean} */
+
   const isCategoryBaseline = customPointOptions.isCategoryBaseline;
   const isCategoryBaselineOrHighlighted =
     isCategoryBaseline || isCategoryHighlighted;
@@ -97,18 +78,9 @@ const renderHighlightOutlineForPoint = ({
   return outline;
 };
 
-/**
- * Renders outlines around highlighted bars/columns.
- * Returns the active elements.
- *
- * @param {Chart} chart
- * @param {boolean} disableAnimation
- * @returns {HighchartsSVGElement[]} Active elements
- */
 export const renderHighlightOutlines = (chart, disableAnimation) => {
   const customChartOptions = chart.options.custom;
 
-  /** @type {boolean} */
   const isCategoryGroupHighlighted =
     customChartOptions.isCategoryGroupHighlighted;
   // The whole category group is outline, not individual rectangles.

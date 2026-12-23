@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * @import { Chart, SVGElement as HighchartsSVGElement } from "highcharts"
  */
@@ -16,44 +15,24 @@ import {
 } from './highlightOutline';
 import { NO_ELEMENTS } from './noElements';
 
-/**
- * Connects a Chart with a Map with categories and Highcharts elements
- * without creating a strong reference.
- * Cache for reusing elements across chart renderings.
- *
- * @type {WeakMap<Chart, Map<string, HighchartsSVGElement>>}
- */
 const RECTS_BY_CATEGORY_BY_CHART = new WeakMap();
 
-/**
- * Draws a rect around the shapes of highlighted or baseline categories.
- * Returns an array of created SVG elements.
- *
- * Expects several custom options to be set on the chart, like
- * `isCategoryGroupHighlighted`.`
- *
- * @param {Chart} chart
- * @param {boolean} disableAnimation
- * @returns {HighchartsSVGElement[]}
- */
 export const renderCategoryGroupOutline = (chart, disableAnimation) => {
   const customChartOptions = chart.options.custom;
 
   const chartUsesPercentStacking =
     chart.options.plotOptions?.series?.stacking === 'percent';
 
-  /** @type {boolean} */
   const isCategoryGroupHighlighted =
     customChartOptions.isCategoryGroupHighlighted;
   if (!isCategoryGroupHighlighted) return NO_ELEMENTS;
 
-  /** @type {string[]} */
   const baselineCodes = customChartOptions.baselineCodes;
-  /** @type {string[]} */
+
   const highlightCodes = customChartOptions.highlightCodes;
-  /** @type {string[]} */
+
   const highlightCategoryCodes = customChartOptions.highlightCategoryCodes;
-  /** @type {string[]} */
+
   const highlightColors = customChartOptions.highlightColors;
 
   const relevantSeries = chart.series.filter(

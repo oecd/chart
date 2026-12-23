@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import { describe, expect, test } from '@jest/globals';
 import * as R from 'ramda';
@@ -198,14 +197,13 @@ describe('getCreateOptionsFuncForChartType', () => {
   });
 
   describe('point and band annotations', () => {
-    /** @type {import('../annotation').PointAnnotation} */
     const pointAnnotation1 = {
       type: annotationTypes.point,
       seriesCode: 'series0',
       categoryCode: 'category0',
       label: 'Point annotation 1',
     };
-    /** @type {import('../annotation').PointAnnotation} */
+
     const pointAnnotation2 = {
       type: annotationTypes.point,
       seriesCode: 'series1',
@@ -213,7 +211,6 @@ describe('getCreateOptionsFuncForChartType', () => {
       label: 'Point annotation 2',
     };
 
-    /** @type {import('../annotation').BandAnnotation} */
     const bandAnnotationReferenced = {
       type: annotationTypes.band,
       fromCategoryCode: 'category1',
@@ -222,7 +219,6 @@ describe('getCreateOptionsFuncForChartType', () => {
       showLabelInline: false,
     };
 
-    /** @type {import('../annotation').BandAnnotation} */
     const bandAnnotationInline = {
       type: annotationTypes.band,
       fromCategoryCode: 'category3',
@@ -236,7 +232,6 @@ describe('getCreateOptionsFuncForChartType', () => {
         chartTypes.bar,
       );
 
-      /** @type {import('../annotation').Annotation[]} */
       const annotations = [
         pointAnnotation1,
         pointAnnotation2,

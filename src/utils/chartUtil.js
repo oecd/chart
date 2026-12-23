@@ -1,4 +1,3 @@
-// @ts-check
 import * as R from 'ramda';
 import truncatise from 'truncatise';
 import { frequencyTypes } from '../constants/chart';
@@ -163,14 +162,6 @@ const anyVarRegExp = R.join(
 
 export const doesStringContainVar = R.test(new RegExp(anyVarRegExp, 'i'));
 
-/**
- * @param {{
- * source?: string;
- * note?: string;
- * annotations?: string;
- * stripLinks?: boolean;
- }} options
- */
 export const createFooter = ({
   source,
   note,

@@ -1,22 +1,11 @@
-// @ts-check
 /**
  * @import { Chart, Series, Point, SVGElement as HighchartsSVGElement, SVGAttributes } from "highcharts"
  */
 
 import { fadeIn } from './highlightAnimation';
 
-/**
- * Connects a Highcharts Point with a Highcharts SVG element
- * without creating a strong reference to the point.
- * Cache for reusing elements across chart renderings.
- *
- * @type {WeakMap<Point, HighchartsSVGElement>}
- */
 const POINT_INSET_RECTS = new WeakMap();
 
-/**
- * @type {WeakMap<Series, HighchartsSVGElement>}
- */
 const LEGEND_INSET_RECTS = new WeakMap();
 
 const STROKE_WIDTH_SMALL = 1;
@@ -24,17 +13,13 @@ const STROKE_WIDTH_LARGE = 2;
 const STROKE_WIDTH_BREAKPOINT_LARGE = 20;
 const STROKE_COLOR = 'rgb(0 0 0 / 0.3)';
 
-/**
- * @param {Series[]} series
- * @returns {number}
- */
 const getStrokeWidth = (series) => {
   // Determine the smallest highlighted point rect
   const smallestSize = series.reduce((previousSeriesSize, series) => {
     const customSeriesOptions = series.options.custom;
-    /** @type {boolean} */
+
     const isSeriesBaseline = customSeriesOptions.isBaseline;
-    /** @type {boolean} */
+
     const isSeriesHighlighted = customSeriesOptions.isHighlighted;
     const finalIsHighlighted = isSeriesBaseline || isSeriesHighlighted;
 
@@ -63,18 +48,6 @@ const getStrokeWidth = (series) => {
   return STROKE_WIDTH_SMALL;
 };
 
-/**
- * Adds an inset border to the series' legend symbol,
- * just like the bar/column itself.
- *
- * @param {{
- * chart: Chart;
- * series: Series;
- * isHighlighted: boolean;
- * strokeWidth: number;
- * }} options
- * @returns {HighchartsSVGElement | undefined}
- */
 const renderLegendInset = ({ chart, series, isHighlighted, strokeWidth }) => {
   let rect = LEGEND_INSET_RECTS.get(series);
 
@@ -92,7 +65,6 @@ const renderLegendInset = ({ chart, series, isHighlighted, strokeWidth }) => {
   const getSymbolAttr = (attrName) =>
     parseFloat(symbol.element.getAttribute(attrName));
 
-  /** @type {SVGAttributes} */
   const attributes = {
     class: 'oecd-legendHighlightInset',
     x: getSymbolAttr('x') + strokeWidth / 2,
@@ -116,17 +88,6 @@ const renderLegendInset = ({ chart, series, isHighlighted, strokeWidth }) => {
   return rect;
 };
 
-/**
- * @param {{
- * chart: Chart;
- * point: Point;
- * isHighlighted: boolean;
- * transform: string | null;
- * strokeWidth: number;
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement | undefined}
- */
 const renderHighlightInset = ({
   chart,
   point,
@@ -177,16 +138,6 @@ const renderHighlightInset = ({
   return rect;
 };
 
-/**
- * In stacked bar/column charts, renders inset rectangles into the bars/columns
- * of highlighted series.
- *
- * Returns the active elements rendered for highlighting.
- *
- * @param {Chart} chart
- * @param {boolean} disableAnimation
- * @returns {HighchartsSVGElement[]}
- */
 export const renderHighlightInsets = (chart, disableAnimation) => {
   const relevantSeries = chart.series.filter(
     ({ type, visible }) => visible && (type === 'bar' || type === 'column'),
@@ -196,7 +147,6 @@ export const renderHighlightInsets = (chart, disableAnimation) => {
 
   return relevantSeries
     .map((series) => {
-      /** @type {HighchartsSVGElement[]} */
       const seriesElements = [];
 
       const customSeriesOptions = series.options.custom;

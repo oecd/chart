@@ -1,21 +1,8 @@
-// @ts-check
 import * as R from 'ramda';
 
-/**
- * @param {{ label: string; code: string }} s
- * @return {[ label: string, code: string ]}
- */
 const getCodeAndLabelLowercase = (s) => [R.toLower(s.label), R.toLower(s.code)];
 const getLowercaseCode = R.compose(R.toLower, R.prop('code'));
 
-/**
- * Returns a function to identify a series or category code or label.
- * The function returns the identified type and the lowercase code –
- * or `undefined` if the string could not be identified.
- *
- * @param {{ code: string; label: string; }[]} series
- * @param {{ code: string; label: string; }[]} categories
- */
 export const getIdentifyCodeOrLabel = (series, categories) => {
   const seriesCodes = new Set(R.map(getLowercaseCode, series));
   const seriesCodesByLabel = new Map(R.map(getCodeAndLabelLowercase, series));
@@ -26,11 +13,7 @@ export const getIdentifyCodeOrLabel = (series, categories) => {
 
   return R.memoizeWith(
     (codeOrLabel, knownType) => `${codeOrLabel}/${knownType}`,
-    /**
-     * @param {string} codeOrLabel
-     * @param {"unknown" | 'series' | 'category'} [knownType]
-     * @returns {{ type: 'series' | 'category', code: string } | undefined}
-     */
+
     (codeOrLabel, knownType = 'unknown') => {
       const codeOrLabelLowercase = codeOrLabel.trim().toLowerCase();
 

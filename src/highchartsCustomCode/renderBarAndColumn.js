@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * @import { Chart, SVGElement as HighchartsSVGElement } from "highcharts"
  */
@@ -8,23 +7,10 @@ import { renderCategoryGroupOutline } from './utils/renderCategoryGroupOutline';
 import { renderHighlightInsets } from './utils/renderHighlightInsets';
 import { renderHighlightOutlines } from './utils/renderHighlightOutlines';
 
-/**
- * Event handler called after load (initial render) and redraw (subsequent render).
- * Renders the highlight shapes and cleans up stale ones.
- *
- * @param {{
- * chart: Chart & { oecd_highlightElements: HighchartsSVGElement[] };
- * disableAnimation: boolean;
- * }} options
- */
 export const renderBarAndColumn = ({ chart, disableAnimation }) => {
   const customChartOptions = chart.options.custom;
   if (!customChartOptions) return;
 
-  /**
-   * SVG elements created for highlighting
-   * @type {HighchartsSVGElement[]}
-   */
   const elements = [];
 
   // Render highlight shapes for all active series. Aggregate the shapes in a Set.

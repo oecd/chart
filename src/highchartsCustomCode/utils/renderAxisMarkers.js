@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * @import { Chart, Point, Series, SVGElement as HighchartsSVGElement, SVGAttributes } from "highcharts"
  */
@@ -17,36 +16,10 @@ const DISTANCE = 1.5;
 const AXIS_MARKER_CLASS = 'oecd-axisMarker';
 const MARKER_PERCENT_WIDTH = 0.62;
 
-/**
- * Connects a Highcharts Series object with a Highcharts SVG element
- * without creating a strong reference to the Series.
- * Cache for reusing elements across chart renderings.
- *
- * @type {WeakMap<Series, HighchartsSVGElement>}
- */
 const AXIS_MARKER_GROUPS = new WeakMap();
 
-/**
- * Connects a Highcharts Point object with a Highcharts SVG element
- * without creating a strong reference to the Point.
- * Cache for reusing elements across chart renderings.
- *
- * @type {WeakMap<Point, HighchartsSVGElement>}
- */
 const AXIS_MARKERS = new WeakMap();
 
-/**
- * Creates and appends an SVG rect and reuses an existing element
- *
- * @param {{
- * chart: Chart;
- * referencePoint: Point;
- * parent: HighchartsSVGElement;
- * attributes: SVGAttributes;
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement}
- */
 const renderAxisMarkerRect = ({
   chart,
   referencePoint,
@@ -85,18 +58,6 @@ const renderAxisMarkerRect = ({
   return axisMarker;
 };
 
-/**
- * @param {{
- * seriesType: string;
- * plotWidth: number;
- * plotHeight: number;
- * x: number;
- * width: number;
- * color: string;
- * transform?: string;
- * }} options
- * @returns {SVGAttributes | undefined}
- */
 const getAttributesColumnBar = ({
   seriesType,
   plotWidth,
@@ -136,18 +97,6 @@ const getAttributesColumnBar = ({
   }
 };
 
-/**
- * Bar/column chart:
- * When all points of a category are highlighted, render one marker rect
- * spanning all points instead of many small rects.
- *
- * @param {{
- * chart: Chart;
- * relevantSeries: Series[];
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement[]}
- */
 const renderCategoryGroupAxisMarkers = ({
   chart,
   relevantSeries,
@@ -155,9 +104,8 @@ const renderCategoryGroupAxisMarkers = ({
 }) => {
   const customChartOptions = chart.options.custom;
 
-  /** @type {string[]} */
   const baselineCodes = customChartOptions.baselineCodes;
-  /** @type {string[]} */
+
   const highlightCategoryCodes = customChartOptions.highlightCategoryCodes;
 
   const firstSeries = relevantSeries[0];
@@ -221,14 +169,6 @@ const renderCategoryGroupAxisMarkers = ({
     .filter((element) => element !== undefined);
 };
 
-/**
- * @param {{
- * chart: Chart;
- * relevantSeries: Series[];
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement[]}
- */
 const renderNormalAxisMarkers = ({
   chart,
   relevantSeries,
@@ -267,9 +207,8 @@ const renderNormalAxisMarkers = ({
         const customPointOptions = point.options.custom;
         if (!customPointOptions) return;
 
-        /** @type {boolean} */
         const isCategoryBaseline = customPointOptions.isCategoryBaseline;
-        /** @type {boolean} */
+
         const isCategoryHighlighted = customPointOptions.isCategoryHighlighted;
         const isCategoryBaselineOrHighlighted =
           isCategoryBaseline || isCategoryHighlighted;
@@ -319,13 +258,7 @@ const renderNormalAxisMarkers = ({
     .flat()
     .filter(R.isNotNil);
 };
-/**
- * Renders axis markers for a chart
- *
- * @param {Chart} chart
- * @param {boolean} disableAnimation
- * @returns {HighchartsSVGElement[]}
- */
+
 export const renderAxisMarkers = (chart, disableAnimation) => {
   const relevantSeries = chart.series.filter(
     ({ type, visible }) =>
@@ -334,7 +267,6 @@ export const renderAxisMarkers = (chart, disableAnimation) => {
 
   if (relevantSeries.length === 0) return NO_ELEMENTS;
 
-  /** @type {boolean} */
   const isCategoryGroupHighlighted =
     chart.options.custom.isCategoryGroupHighlighted;
   if (isCategoryGroupHighlighted) {

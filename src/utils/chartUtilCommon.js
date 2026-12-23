@@ -89,14 +89,6 @@ export const getSeriesColor = ({
   );
 };
 
-/**
- * Returns the baseline color, the matching highlight color or null.
- *
- * @param {string} code
- * @param {string[]} baselineCodes Lowercase baseline codes
- * @param {string[]} highlightCodes Lowercase highlight codes
- * @param {string[]} highlightColors
- */
 export const getBaselineOrHighlightColor = (
   code,
   baselineCodes,

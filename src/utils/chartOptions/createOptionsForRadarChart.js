@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
@@ -31,17 +30,6 @@ const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
 const HIGHLIGHTED_SYMBOL_LINE_WIDTH = 1.5;
 
-/**
- * Create a plot band for each category highlight
- * @see https://www.highcharts.com/docs/chart-concepts/plot-bands-and-plot-lines
- * @param {{
- * categories: { code: string }[];
- * baselineCodes: string[];
- * highlightCodes: string[];
- * matchingHighlightColors: string[];
- * }} options
- * @returns {import('highcharts').XAxisPlotBandsOptions[]}
- */
 const getHighlightPlotBands = ({
   categories,
   baselineCodes,
@@ -69,22 +57,19 @@ const getHighlightPlotBands = ({
       if (index === 0) {
         const from2 = categories.length - 0.5;
         const to2 = categories.length;
-        /** @type {import('highcharts').XAxisPlotBandsOptions} */
+
         const firstHalf = { color, from: from2, to: to2, zIndex: 2 };
-        /** @type {import('highcharts').XAxisPlotBandsOptions} */
+
         const secondHalf = { color, from, to };
         return [firstHalf, secondHalf];
       }
-      /** @type {import('highcharts').XAxisPlotBandsOptions} */
+
       const plotBand = { color, from, to };
       return plotBand;
     })
     .flat()
     .filter((plotBand) => plotBand !== undefined);
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForRadarChart = ({
   data,
   baselineCodes,

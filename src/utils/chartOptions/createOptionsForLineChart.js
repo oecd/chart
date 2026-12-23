@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
@@ -32,9 +31,6 @@ const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;
 const HIGHLIGHTED_SYMBOL_LINE_WIDTH = 1.5;
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForLineChart = ({
   data,
   baselineCodes,
@@ -362,7 +358,6 @@ export const createOptionsForLineChart = ({
   );
 
   const marginTop = (() => {
-    /** @type {number | undefined} */
     let marginTop;
     if (hideLegend || inlineLabels) {
       marginTop = calcMarginTopDefault(title, subtitle, chartSize);

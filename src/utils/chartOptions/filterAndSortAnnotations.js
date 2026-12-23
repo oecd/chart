@@ -1,16 +1,9 @@
-// @ts-check
 import * as R from 'ramda';
 import { annotationTypes, chartTypes } from '../../constants/chart';
 import { frequencies } from '../dateUtil';
 
-/** @type {[undefined, undefined]} */
 const noMinMax = [undefined, undefined];
 
-/**
- * @param {{ code: string }[]} categories
- * @param {{ tryParse: (str: string) => Date | false } | null} categoriesFrequency
- * @returns {[number, number] | [undefined, undefined]}
- */
 const getTimeRange = (categories, categoriesFrequency) => {
   if (!categoriesFrequency) return noMinMax;
   const firstCategory = R.head(categories);
@@ -26,17 +19,6 @@ const getTimeRange = (categories, categoriesFrequency) => {
   return [minDateRaw.getTime(), maxDateRaw.getTime()];
 };
 
-/**
- * @param {import("./annotation").ChartType} chartType
- * @param {{
- * series: { code: string }[];
- * categories: { code: string }[];
- * areCategoriesDates: boolean;
- * categoriesDateFormat: keyof typeof import('../../constants/chart').frequencyTypes
- * }} data
- * @param {import('./annotation').Annotation[]} annotations
- * @returns {import('./annotation').Annotation[]}
- */
 export const filterAndSortAnnotations = (chartType, data, annotations) => {
   if (data.categories.length === 0) {
     return [];
@@ -77,10 +59,6 @@ export const filterAndSortAnnotations = (chartType, data, annotations) => {
     data.series.map(({ code }, index) => [code.toLowerCase(), index]),
   );
 
-  /**
-   * @param {import('./annotation').PointAnnotation} annotation
-   * @returns {number | null}
-   */
   const getCorrespondingDataPointFor = (annotation) => {
     const { categoryCode, seriesCode } = annotation;
     const categoryIndex = categoryCodeToIndex.get(categoryCode);

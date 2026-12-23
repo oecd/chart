@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
@@ -21,9 +20,6 @@ import {
 } from '../stylingUtil';
 import { referenceSymbolFor } from './referenceSymbolStyles';
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForPieChart = ({
   data,
   baselineCodes,

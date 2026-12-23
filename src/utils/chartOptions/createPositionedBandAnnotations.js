@@ -1,16 +1,5 @@
-// @ts-check
 import * as R from 'ramda';
 
-/**
- * Adds from/to to annotations for numerical categories
- * (when areCategoriesNumbers is true).
- * Plot bands are defined with the numerical category code.
- *
- * @param {{
- * annotations: (import('./annotation').IndexedBandAnnotation)[];
- * }} options
- * @returns {import('./annotation').PositionedBandAnnotation[]}
- */
 const getContinuousBandAnnotations = ({ annotations }) => {
   return annotations
     .map((annotation) => {
@@ -26,16 +15,6 @@ const getContinuousBandAnnotations = ({ annotations }) => {
     .filter(R.isNotNil);
 };
 
-/**
- * Adds from/to to annotations for qualitative categories.
- * Plot bands are defined with indices.
- *
- * @param {{
- * annotations: (import('./annotation').IndexedBandAnnotation)[];
- * categories: { code: string }[];
- * }} options
- * @returns {import('./annotation').PositionedBandAnnotation[]}
- */
 const getQualitativeBandAnnotations = ({ annotations, categories }) => {
   const normalizedCategoryCodes = R.pluck('code', categories).map(R.toLower);
 
@@ -59,19 +38,6 @@ const getQualitativeBandAnnotations = ({ annotations, categories }) => {
     .filter(R.isNotNil);
 };
 
-/**
- * Adds from/to to annotations for time categories.
- * Plot bands are defined with time stamps.
- *
- * @param {{
- * annotations: (import('./annotation').IndexedBandAnnotation)[];
- * categoriesFrequency: {
- *   tryParse: (str: string) => Date | false;
- *   getMiddle: (date: Date, step: number) => Date;
- * };
- * }} options
- * @returns {import('./annotation').PositionedBandAnnotation[]}
- */
 const getTimeBandAnnotations = ({ annotations, categoriesFrequency }) => {
   return annotations
     .map((annotation) => {
@@ -92,20 +58,6 @@ const getTimeBandAnnotations = ({ annotations, categoriesFrequency }) => {
     .filter(R.isNotNil);
 };
 
-/**
- * @param {{
- * annotations: (import('./annotation').IndexedBandAnnotation)[];
- * categories: { code: string }[];
- * areCategoriesNumbers: boolean;
- * areCategoriesDates: boolean;
- * forceXAxisToBeTreatedAsCategories: boolean;
- * categoriesFrequency: {
- *   tryParse: (str: string) => Date | false;
- *   getMiddle: (date: Date, step: number) => Date;
- * } | null;
- * }} options
- * @returns {import('./annotation').PositionedBandAnnotation[]}
- */
 export const createPositionedBandAnnotations = ({
   annotations,
   categories,

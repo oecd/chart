@@ -1,5 +1,3 @@
-// @ts-check
-
 import { TinyColor } from '@ctrl/tinycolor';
 import {
   fontColors,
@@ -19,25 +17,12 @@ const referenceBorder = 1;
 export const referenceOuterSize = referenceDiameter + referenceBorder * 2;
 export const referenceGap = 3;
 
-/**
- * Ignore HTML in annotation labels.
- * Note: Highcharts performs its own sanitization on the passed HTML.
- * @param {string} string
- */
 const escapeHTML = (string) =>
   string.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 const lineHeightFactor = 1.25;
 const numberOfLines = 2;
 
-/**
- * Renders the label on top of the plot band
- *
- * @param {string} label
- * @param {string} fontSizePx
- * @param {number} fontSizeNumber
- * @returns {import('highcharts').XAxisPlotBandsLabelOptions}
- */
 const getInlineLabelOptions = (label, fontSizePx, fontSizeNumber) => {
   const height = fontSizeNumber * lineHeightFactor * numberOfLines;
   const style = `
@@ -71,14 +56,6 @@ pointer-events: none;
   };
 };
 
-/**
- * Renders a numerical reference to the annotation text footer.
- * Number in a circle that looks like Ⓐ, Ⓑ, Ⓒ etc.
- *
- * @param {number} index
- * @param {'top' | 'right'} position
- * @returns {import('highcharts').XAxisPlotBandsLabelOptions}
- */
 const getReferenceLabelOptions = (index, position) => {
   const isRight = position === 'right';
   return {
@@ -96,17 +73,6 @@ const getReferenceLabelOptions = (index, position) => {
   };
 };
 
-/**
- * Returns Highcharts plot bands for the given annotations.
- *
- * @param {{
- * positionedBandAnnotations: import('./annotation').PositionedBandAnnotation[];
- * chartSize: keyof typeof import('../../constants/chart').chartSizes;
- * showLabelsInline: boolean;
- * position: 'top' | 'right'
- * }} options
- * @returns {import('highcharts').XAxisPlotBandsOptions[]}
- */
 export const createAnnotationPlotBands = ({
   positionedBandAnnotations,
   chartSize,
@@ -131,7 +97,6 @@ export const createAnnotationPlotBands = ({
 
     const borderColor = new TinyColor(BAND_COLOR).darken(6).toRgbString();
 
-    /** @type {import('highcharts').XAxisPlotBandsOptions} */
     const plotBand = {
       from,
       to,

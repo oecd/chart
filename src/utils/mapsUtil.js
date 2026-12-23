@@ -442,7 +442,6 @@ const geometries = R.pathOr(
   map,
 );
 
-/** @type {[string, string][]} */
 const codesAndNames = geometries.reduce((acc, geometry) => {
   const iso = geometry.properties['iso-a3'];
   const name = geometry.properties.name;
@@ -457,9 +456,6 @@ const mapUpcaseNameToCode = new Map(
   codesAndNames.map(([code, name]) => [name.toUpperCase(), code]),
 );
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForMapChart = ({
   data,
   highlight,

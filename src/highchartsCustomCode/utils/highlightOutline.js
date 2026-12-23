@@ -14,10 +14,6 @@ const BREAKPOINT_M = 400;
 const BREAKPOINT_L = 600;
 const BREAKPOINT_XL = 800;
 
-/**
- * Returns the stroke width of the outline.
- * @param {number} chartWidth
- */
 export const getOutlineWidth = (chartWidth) =>
   chartWidth >= BREAKPOINT_XL
     ? OUTLINE_WIDTH_XL
@@ -27,11 +23,6 @@ export const getOutlineWidth = (chartWidth) =>
         ? OUTLINE_WIDTH_M
         : OUTLINE_WIDTH_S;
 
-/**
- * Returns the gap between the marker (e.g. bar/column rectangle)
- * and the outline.
- * @param {number} chartWidth
- */
 export const getOutlineGap = (chartWidth) =>
   chartWidth >= BREAKPOINT_XL
     ? OUTLINE_GAP_XL

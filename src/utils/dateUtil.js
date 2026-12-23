@@ -55,14 +55,6 @@ const freqenciesLabels = {
   },
 };
 
-/**
- * Adds/subtracts periods to a date using given `addFunc`
- * and returns the half point between the two dates.
- *
- * @param {(date: Date, step: number) => Date} addFunc
- * @param {Date} date
- * @param {number} step positive or negative integer
- */
 const getMiddle = (addFunc, date, step) => {
   const otherDate = addFunc(date, step);
   const difference = (otherDate.getTime() - date.getTime()) / 2;

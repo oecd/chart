@@ -1,4 +1,3 @@
-// @ts-check
 import * as R from 'ramda';
 import {
   chartSizes,
@@ -40,9 +39,6 @@ import { createPositionedAnnotations } from './createPositionedAnnotations';
 import { getBaselineAndHighlightCodes } from './getBaselineAndHighlightCodes';
 import { getSmallerPalette } from './getSmallerPalette';
 
-/**
- * @param {Function} createOptionsFuncForChartType
- */
 const createChartOptionsFunc =
   (createOptionsFuncForChartType) =>
   ({
@@ -221,18 +217,10 @@ const createChartOptionsFunc =
       customChartRenderByChartType,
     );
 
-    /**
-     * Reference to the chart so it is available in the animation complete callback
-     * @type {import('highcharts').Chart}
-     */
     let chart;
 
-    /** @type {boolean} */
     let renderedAfterAnimation = false;
 
-    /**
-     * @param {{ target: import('highcharts').Chart }} event
-     */
     const renderCallback = ({ target }) => {
       if (disableAnimation) {
         customChartRender({
@@ -356,11 +344,6 @@ const createChartOptionsFunc =
     )(options);
   };
 
-/**
- * Returns the function that creates the Highcharts options for the given chart type
- *
- * @param {string} chartType
- */
 export const getCreateOptionsFuncForChartType = async (chartType) => {
   switch (chartType) {
     case chartTypes.line:

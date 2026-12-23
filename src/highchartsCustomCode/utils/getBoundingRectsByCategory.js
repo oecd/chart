@@ -1,19 +1,10 @@
-// @ts-check
 /**
  * @import { Point, Series } from "highcharts"
  */
 
-/**
- * Groups all points of a series by the given categories
- *
- * @param {Series[]} series Relevant series
- * @param {string[]} categories Categories to filter for
- * @returns {Map<string, Point[]>}
- */
 export const groupPointsByCategory = (series, categories) => {
   const categoryCodes = new Set(categories);
 
-  /** @type {Map<string, Point[]>} */
   const pointsByCategory = new Map();
 
   // Gather the bounding boxes of points for highlighted categories
@@ -34,22 +25,7 @@ export const groupPointsByCategory = (series, categories) => {
   return pointsByCategory;
 };
 
-/**
- * @typedef {{
- * x1: number;
- * x2: number;
- * y1: number;
- * y2: number;
- * }} BoundingRect
- */
-
-/**
- * Gets the bounding rects for all points of the given highlight categories
- * @param {Map<string, Point[]>} pointsByCategory
- * @returns {Map<string, BoundingRect>}
- */
 export const getBoundingRectsByCategory = (pointsByCategory) => {
-  /** @type {Map<string, BoundingRect>} */
   const boundingRectsByCategory = new Map();
 
   // Determine bounding box

@@ -1,4 +1,3 @@
-// @ts-check
 /**
  * @import { Chart, Point, SVGElement as HighchartsSVGElement, SVGAttributes, CSSObject } from "highcharts"
  */
@@ -20,33 +19,10 @@ const MARKER_MAX_WIDTH = 100;
 const PLOT_AREA_MARKER_CLASS = 'oecd-plotAreaMarker';
 const AXIS_MARKER_CLASS = 'oecd-axisMarker';
 
-/**
- * Connects a Highcharts Point object with a Highcharts SVG element
- * without creating a strong reference to the Series.
- * Cache for reusing elements across chart renderings.
- *
- * @type {WeakMap<Point, HighchartsSVGElement>}
- */
 const PLOT_AREA_MARKERS = new WeakMap();
 
-/**
- * @type {WeakMap<Point, HighchartsSVGElement>}
- */
 const AXIS_MARKERS = new WeakMap();
 
-/**
- * Creates or updates a marker rect for the given reference point.
- *
- * @param {{
- * chart: Chart;
- * cache: WeakMap<Point, HighchartsSVGElement>;
- * referencePoint: Point;
- * attributes: SVGAttributes;
- * style?: CSSObject;
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement}
- */
 const renderSplineMarker = ({
   chart,
   cache,
@@ -79,15 +55,6 @@ const renderSplineMarker = ({
   return marker;
 };
 
-/**
- * Line chart (spline series): Render x axis markers (category markers)
- *
- * @param {{
- * chart: Chart;
- * disableAnimation: boolean;
- * }} options
- * @returns {HighchartsSVGElement[]}
- */
 export const renderSplineMarkers = ({ chart, disableAnimation }) => {
   const relevantSeries = chart.series.filter(
     ({ type, visible }) => visible && type === 'spline',
@@ -97,9 +64,8 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
 
   const customChartOptions = chart.options.custom;
 
-  /** @type {string[]} */
   const baselineCodes = customChartOptions.baselineCodes;
-  /** @type {string[]} */
+
   const highlightCategoryCodes = customChartOptions.highlightCategoryCodes;
 
   const baselineAndHighlightCodes = baselineCodes.concat(
@@ -119,9 +85,8 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
   let categories = xAxis.categories || customChartOptions.categories;
   if (!(categories && categories.length > 0)) return NO_ELEMENTS;
 
-  /** @type {number} */
   const axisLeft = xAxis.left;
-  /** @type {number} */
+
   const axisRight = xAxis.right;
 
   const outlineWidth = getOutlineWidth(chart.plotWidth);
@@ -149,7 +114,7 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
 
   // Find a point for each category so we can
   // associate the marker with a point for caching
-  /** @type {Map<string | number, Point>} */
+
   const referencePointByHighlightedCategory = new Map();
   relevantSeries.forEach((series) => {
     series.points.forEach((point) => {
@@ -158,7 +123,7 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
       if (point.y === null) return;
       const customPointOptions = point.options.custom;
       if (!customPointOptions) return;
-      /** @type {string} */
+
       const categoryCode = customPointOptions.categoryCodeLowercase;
       if (!categoryCode) return;
       if (

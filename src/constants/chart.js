@@ -1,7 +1,6 @@
-// @ts-check
 /*global process*/
 
-export const chartTypes = /** @type {const} */ ({
+export const chartTypes = {
   line: 'Line',
   bar: 'Bar',
   row: 'Row',
@@ -15,7 +14,7 @@ export const chartTypes = /** @type {const} */ ({
   radar: 'Radar',
   pie: 'Pie',
   sankey: 'Sankey',
-});
+};
 
 export const chartTypesForWhichXAxisIsAlwaysTreatedAsCategories = [
   chartTypes.map,
@@ -26,10 +25,10 @@ export const chartTypesForWhichXAxisIsAlwaysTreatedAsCategories = [
   chartTypes.sankey,
 ];
 
-export const stackingOptions = /** @type {const} */ ({
+export const stackingOptions = {
   percent: { value: 'percent', label: 'Percent' },
   normal: { value: 'normal', label: 'Normal' },
-});
+};
 
 export const dataSourceTypes = {
   csv: { value: 'csv', label: 'CSV' },

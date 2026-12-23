@@ -1,4 +1,3 @@
-// @ts-check
 import * as R from 'ramda';
 import {
   animationConfig,
@@ -19,9 +18,6 @@ import {
 import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
 import { referenceSymbolFor } from './referenceSymbolStyles';
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForSankeyChart = ({
   data,
   baselineCodes,

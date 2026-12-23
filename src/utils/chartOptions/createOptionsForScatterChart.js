@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
@@ -39,9 +38,6 @@ const symbols = [
   'triangle-down',
 ];
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForScatterChart = ({
   chartType,
   data,

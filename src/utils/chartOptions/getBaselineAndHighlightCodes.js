@@ -1,30 +1,7 @@
-// @ts-check
 import * as R from 'ramda';
 import { codeOrLabelEquals } from '../configUtil';
 import { getIdentifyCodeOrLabel } from './getIdentifyCodeOrLabel';
 
-/**
- * @typedef {{
- * seriesCodes: Set<string>;
- * categoryCodes: Set<string>;
- * baselineCodes: string[];
- * highlightCodes: string[];
- * highlightSeriesCodes: string[];
- * highlightCategoryCodes: string[];
- * }} BaselineAndHighlightCodes
- */
-
-/**
- * Returns the baseline and highlight codes in lowercase.
- *
- * @param {{
- * series: { label: string, code: string }[];
- * categories: { label: string, code: string }[];
- * }} data
- * @param {string[]} baseline
- * @param {string[]} highlight
- * @returns {BaselineAndHighlightCodes}
- */
 export const getBaselineAndHighlightCodes = (data, baseline, highlight) => {
   const seriesAndCategories = R.concat(data.series, data.categories);
   const baselineEntities = R.filter(
@@ -43,11 +20,11 @@ export const getBaselineAndHighlightCodes = (data, baseline, highlight) => {
   // List of highlight codes.
   // This is different from `highlight` which might contain codes *or* labels
   // whether or not they are in the data.
-  /** @type {string[]} */
+
   const highlightCodes = [];
-  /** @type {string[]} */
+
   const highlightSeriesCodes = [];
-  /** @type {string[]} */
+
   const highlightCategoryCodes = [];
 
   highlight.forEach((codeOrLabel) => {

@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
@@ -28,26 +27,6 @@ import { createDatapoint } from './createDataPoint';
 import { parseCategories } from './parseCategories';
 import { referenceSymbolFor } from './referenceSymbolStyles';
 
-/**
- * @param {{
- * data: {
- *   code: string;
- *   label: string;
- *   data: { value: number }[];
- * };
- * chartType: import('./annotation').ChartType;
- * colorPalette: string[];
- * fixedColorIndexBySeries?: { [series: string]: number };
- * matchingHighlightColors: string[];
- * categoriesAreDatesOrNumberForDataParsing: boolean;
- * seriesFrequency: unknown;
- * baselineCodes: string[];
- * highlightCodes: string[];
- * highlightSeriesCodes: string[];
- * highlightCategoryCodes: string[];
- * positionedPointAnnotations: import('./annotation').PositionedPointAnnotation[];
- * }} options
- */
 const createStackedDatapoints = ({
   data,
   colorPalette,
@@ -251,9 +230,6 @@ const createStackedDatapoints = ({
   }, data.series);
 };
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForStackedChart = ({
   chartType,
   data,
@@ -385,7 +361,6 @@ export const createOptionsForStackedChart = ({
   });
 
   const marginTop = (() => {
-    /** @type {number | undefined} */
     let marginTop;
     if (hideLegend) {
       marginTop = calcMarginTopForBarAndStacked(

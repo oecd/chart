@@ -1,4 +1,3 @@
-// @ts-check
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
 import {
@@ -27,9 +26,6 @@ import {
 import { parseCategories } from './parseCategories';
 import { referenceSymbolFor } from './referenceSymbolStyles';
 
-/**
- * @param {import("./getBaselineAndHighlightCodes").BaselineAndHighlightCodes} options
- */
 export const createOptionsForBarChart = ({
   chartType,
   data,
@@ -144,7 +140,6 @@ export const createOptionsForBarChart = ({
   });
 
   const marginTop = (() => {
-    /** @type {number | undefined} */
     let marginTop;
     if (hideLegend) {
       marginTop = calcMarginTopForBarAndStacked(
