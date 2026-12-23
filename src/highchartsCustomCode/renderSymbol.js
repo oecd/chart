@@ -90,7 +90,9 @@ export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
     return path;
   }, categoriesMinMax);
 
-  elements.push(...renderAxisMarkers(chart, disableAnimation));
+  if (cbType !== chartTypes.symbolMinMax) {
+    elements.push(...renderAxisMarkers(chart, disableAnimation));
+  }
 
   if (chart.oecd_highlightElements) {
     const obsoleteElements = R.difference(
