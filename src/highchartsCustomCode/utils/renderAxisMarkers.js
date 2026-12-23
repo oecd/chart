@@ -12,6 +12,7 @@ import { getOutlineGap, getOutlineWidth } from './highlightOutline';
 const DISTANCE = 1.5;
 const AXIS_MARKER_CLASS = 'oecd-axisMarker';
 const MARKER_PERCENT_WIDTH = 0.62;
+const MARKER_PERCENT_WIDTH_FOR_SCATTER = 0.4;
 
 const AXIS_MARKER_GROUPS = new WeakMap();
 
@@ -219,10 +220,14 @@ const renderNormalAxisMarkers = ({
 
         const { shapeArgs } = point;
 
+        const finalMarkerPercentWidth =
+          seriesType === 'scatter'
+            ? MARKER_PERCENT_WIDTH_FOR_SCATTER
+            : MARKER_PERCENT_WIDTH;
         // Width
         const width =
           shapeArgs?.width ??
-          (plotWidth / categoryCount) * MARKER_PERCENT_WIDTH;
+          (plotWidth / categoryCount) * finalMarkerPercentWidth;
 
         // X position
         // use shape x (left edge of the SVG shape, e.g. bar) or plot x (middle point)
