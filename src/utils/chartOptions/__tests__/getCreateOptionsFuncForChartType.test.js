@@ -101,11 +101,12 @@ describe('getCreateOptionsFuncForChartType', () => {
         chartTypes.line,
       );
 
-      const options = createOptionsFunc({
-        ...config,
-        baseline: 'series0|SERIES1',
-        highlight: 'series2|SERIES3',
-      });
+      const options = createOptionsFunc(
+        R.mergeRight(config, {
+          baseline: 'series0|SERIES1',
+          highlight: 'series2|SERIES3',
+        }),
+      );
       const seriesColors = R.map(R.prop('color'), options.series);
 
       expect(seriesColors).toEqual([
@@ -124,10 +125,11 @@ describe('getCreateOptionsFuncForChartType', () => {
         chartTypes.line,
       );
 
-      const options = createOptionsFunc({
-        ...config,
-        smallerColorPalettes: [smallerColorPalettes],
-      });
+      const options = createOptionsFunc(
+        R.mergeRight(config, {
+          smallerColorPalettes: [smallerColorPalettes],
+        }),
+      );
       const seriesColors = R.map(R.prop('color'), options.series);
 
       expect(seriesColors).toEqual(smallerColorPalettes);
@@ -138,10 +140,11 @@ describe('getCreateOptionsFuncForChartType', () => {
         chartTypes.line,
       );
 
-      const options = createOptionsFunc({
-        ...config,
-        fixedColorIndexBySeries: 'series0,0\nseries2,8\nseries3,aaa',
-      });
+      const options = createOptionsFunc(
+        R.mergeRight(config, {
+          fixedColorIndexBySeries: 'series0,0\nseries2,8\nseries3,aaa',
+        }),
+      );
       const seriesColors = R.map(R.prop('color'), options.series);
 
       expect(seriesColors).toEqual([
@@ -158,11 +161,12 @@ describe('getCreateOptionsFuncForChartType', () => {
         chartTypes.line,
       );
 
-      const options = createOptionsFunc({
-        ...config,
-        smallerColorPalettes: [smallerColorPalettes],
-        fixedColorIndexBySeries: 'series0,3\nseries2,5',
-      });
+      const options = createOptionsFunc(
+        R.mergeRight(config, {
+          smallerColorPalettes: [smallerColorPalettes],
+          fixedColorIndexBySeries: 'series0,3\nseries2,5',
+        }),
+      );
       const seriesColors = R.map(R.prop('color'), options.series);
 
       expect(seriesColors).toEqual([
@@ -179,11 +183,12 @@ describe('getCreateOptionsFuncForChartType', () => {
         chartTypes.pie,
       );
 
-      const options = createOptionsFunc({
-        ...config,
-        chartType: chartTypes.pie,
-        fixedColorIndexBySeries: 'category0,3\ncategory2,5',
-      });
+      const options = createOptionsFunc(
+        R.mergeRight(config, {
+          chartType: chartTypes.pie,
+          fixedColorIndexBySeries: 'category0,3\ncategory2,5',
+        }),
+      );
       const seriesColors = R.map(R.prop('color'), options.series[0].data);
 
       expect(seriesColors).toEqual([
@@ -239,11 +244,12 @@ describe('getCreateOptionsFuncForChartType', () => {
         bandAnnotationInline,
       ];
 
-      const options = createOptionsFunc({
-        ...config,
-        chartType: chartTypes.bar,
-        annotations,
-      });
+      const options = createOptionsFunc(
+        R.mergeRight(config, {
+          chartType: chartTypes.bar,
+          annotations,
+        }),
+      );
 
       expect(options.series[0].data[0]).toMatchObject({
         dataLabels: {
@@ -287,7 +293,7 @@ describe('getCreateOptionsFuncForChartType', () => {
     const processChartAnnotations = (chartType) =>
       processAnnotations(chartType, data, annotations);
 
-    const pointAnnotationExpectations = [
+    const pointAnnotationExpectations = R.flatten([
       {
         chartType: chartTypes.line,
         expected: {
@@ -322,7 +328,7 @@ describe('getCreateOptionsFuncForChartType', () => {
           format: expect.stringMatching(/<span[^>]+>A<\/span>/),
         },
       },
-      ...R.map(
+      R.map(
         (chartType) => ({
           chartType,
           expected: {
@@ -339,7 +345,7 @@ describe('getCreateOptionsFuncForChartType', () => {
         }),
         [chartTypes.stackedBar, chartTypes.stackedRow, chartTypes.stackedArea],
       ),
-      ...R.map(
+      R.map(
         (chartType) => ({
           chartType,
           expected: {
@@ -400,7 +406,7 @@ describe('getCreateOptionsFuncForChartType', () => {
           format: expect.stringMatching(/<span[^>]+>A<\/span>/),
         },
       },
-    ];
+    ]);
 
     const getPointAnnotationOptions = (options, chartType) => {
       if (chartType === chartTypes.line || chartType === chartTypes.pie) {
@@ -429,11 +435,12 @@ describe('getCreateOptionsFuncForChartType', () => {
       async ({ chartType, expected }) => {
         const createOptionsFunc =
           await getCreateOptionsFuncForChartType(chartType);
-        const options = createOptionsFunc({
-          ...config,
-          chartType,
-          annotations: processChartAnnotations(chartType),
-        });
+        const options = createOptionsFunc(
+          R.mergeRight(config, {
+            chartType,
+            annotations: processChartAnnotations(chartType),
+          }),
+        );
 
         expect(getPointAnnotationOptions(options, chartType)).toMatchObject(
           expected,
@@ -444,8 +451,8 @@ describe('getCreateOptionsFuncForChartType', () => {
     const referencedBandLabel = expect.stringMatching(/<span[^>]+>C<\/span>/);
     const inlineBandLabel = expect.stringContaining(bandAnnotationInline.label);
 
-    const bandAnnotationExpectations = [
-      ...R.map(
+    const bandAnnotationExpectations = R.flatten([
+      R.map(
         (chartType) => ({
           chartType,
           expectedBandCount: 2,
@@ -461,7 +468,7 @@ describe('getCreateOptionsFuncForChartType', () => {
           chartTypes.scatter,
         ],
       ),
-      ...R.map(
+      R.map(
         (chartType) => ({
           chartType,
           expectedBandCount: 2,
@@ -472,7 +479,7 @@ describe('getCreateOptionsFuncForChartType', () => {
         }),
         [chartTypes.row, chartTypes.stackedRow],
       ),
-      ...R.map(
+      R.map(
         (chartType) => ({
           chartType,
           expectedBandCount: 0,
@@ -480,7 +487,7 @@ describe('getCreateOptionsFuncForChartType', () => {
         }),
         [chartTypes.radar, chartTypes.pie, chartTypes.sankey, chartTypes.map],
       ),
-    ];
+    ]);
 
     test.each(bandAnnotationExpectations)(
       '$chartType band annotation configuration',
@@ -488,11 +495,12 @@ describe('getCreateOptionsFuncForChartType', () => {
         const createOptionsFunc =
           await getCreateOptionsFuncForChartType(chartType);
         const processedAnnotations = processChartAnnotations(chartType);
-        const options = createOptionsFunc({
-          ...config,
-          chartType,
-          annotations: processedAnnotations,
-        });
+        const options = createOptionsFunc(
+          R.mergeRight(config, {
+            chartType,
+            annotations: processedAnnotations,
+          }),
+        );
         const plotBands = R.pathOr([], ['xAxis', 'plotBands'], options);
 
         expect(

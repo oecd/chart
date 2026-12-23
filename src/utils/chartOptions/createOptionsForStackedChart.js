@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   animationConfig,
   baselineColor,
@@ -44,11 +45,11 @@ const createStackedDatapoints = ({
   const anyCategoryHighlighted = highlightCategoryCodes.length > 0;
 
   return mapWithIndex((series, seriesIndex) => {
-    const seriesCodeLowercase = series.code.toLowerCase();
+    const seriesCodeLowercase = R.toLower(series.code);
 
-    const isSeriesBaseline = baselineCodes.includes(seriesCodeLowercase);
+    const isSeriesBaseline = R.includes(seriesCodeLowercase, baselineCodes);
 
-    const seriesHighlightIndex = highlightCodes.indexOf(seriesCodeLowercase);
+    const seriesHighlightIndex = R.indexOf(seriesCodeLowercase, highlightCodes);
     const isSeriesHighlighted = seriesHighlightIndex !== -1;
 
     const seriesColor = (() => {
@@ -101,7 +102,7 @@ const createStackedDatapoints = ({
       showInLegend: true,
       data: mapWithIndex((pointData, pointIndex) => {
         const category = R.nth(pointIndex, data.categories);
-        const categoryCodeLowercase = category.code.toLowerCase();
+        const categoryCodeLowercase = R.toLower(category.code);
 
         const dataPoint = createDatapoint(
           pointData,
@@ -112,15 +113,17 @@ const createStackedDatapoints = ({
 
         // Baseline
 
-        const isCategoryBaseline = baselineCodes.includes(
+        const isCategoryBaseline = R.includes(
           categoryCodeLowercase,
+          baselineCodes,
         );
         const isBaseline = isSeriesBaseline || isCategoryBaseline;
 
         // Highlight
 
-        const categoryHighlightIndex = highlightCodes.indexOf(
+        const categoryHighlightIndex = R.indexOf(
           categoryCodeLowercase,
+          highlightCodes,
         );
         const isCategoryHighlighted = categoryHighlightIndex !== -1;
 
@@ -178,19 +181,15 @@ const createStackedDatapoints = ({
         };
         const pointColor = getPointColor();
 
-        const correspondingAnnotation = positionedPointAnnotations.find(
-          (annotation) => {
-            return (
-              annotation.categoryCode === categoryCodeLowercase &&
-              annotation.seriesCode === seriesCodeLowercase
-            );
-          },
-        );
-
+        const correspondingAnnotation = R.find((annotation) => {
+          return (
+            annotation.categoryCode === categoryCodeLowercase &&
+            annotation.seriesCode === seriesCodeLowercase
+          );
+        }, positionedPointAnnotations);
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const customPointOptions = {
-          ...dataPoint.custom,
+        const customPointOptions = R.mergeRight(dataPoint.custom, {
           categoryCodeLowercase,
           // Baseline
           isBaseline,
@@ -202,7 +201,7 @@ const createStackedDatapoints = ({
           isCategoryHighlighted,
           highlightColor,
           categoryHighlightColor,
-        };
+        });
 
         const dataLabelForAnnotation = hasAnnotation
           ? {
@@ -220,13 +219,12 @@ const createStackedDatapoints = ({
             }
           : null;
 
-        return {
-          ...dataPoint,
+        return R.mergeRight(dataPoint, {
           custom: customPointOptions,
           name: category.label,
           color: pointColor,
           dataLabels: dataLabelForAnnotation,
-        };
+        });
       }, series.data),
     };
   }, data.series);
@@ -410,27 +408,35 @@ export const createOptionsForStackedChart = ({
 
     colors: colorPalette,
 
-    xAxis: {
-      custom: { isXAxis: true },
-      categories: xAxisCategories,
-      ...(data.areCategoriesDates ? { type: 'datetime' } : null),
-      labels: {
-        style: R.dissoc(
-          'lineHeight',
-          fontStyleForTextElement(textElementTypes.legend, chartSize),
+    xAxis: R.mergeRight(
+      {
+        custom: { isXAxis: true },
+        categories: xAxisCategories,
+        labels: R.mergeRight(
+          R.mergeRight(
+            {
+              style: R.dissoc(
+                'lineHeight',
+                fontStyleForTextElement(textElementTypes.legend, chartSize),
+              ),
+              autoRotation: [-90, -45, 0],
+            },
+            R.prop('xAxisLabels', formatters) || {},
+          ),
+          (hideXAxisLabels && !horizontal) || (hideYAxisLabels && horizontal)
+            ? { enabled: false }
+            : {},
         ),
-        autoRotation: [-90, -45, 0],
-        ...R.prop('xAxisLabels', formatters),
-        ...((hideXAxisLabels && !horizontal) || (hideYAxisLabels && horizontal)
-          ? { enabled: false }
-          : null),
+        gridLineColor: '#c2cbd6',
+        lineColor: 'transparent',
+        tickWidth: 0,
+        plotBands,
       },
-      gridLineColor: '#c2cbd6',
-      lineColor: 'transparent',
-      ...calcXAxisLayout(),
-      tickWidth: 0,
-      plotBands,
-    },
+      R.mergeRight(
+        data.areCategoriesDates ? { type: 'datetime' } : {},
+        calcXAxisLayout(),
+      ),
+    ),
 
     yAxis: {
       title: {
@@ -439,32 +445,48 @@ export const createOptionsForStackedChart = ({
       startOnTick: false,
       gridLineColor: '#c2cbd6',
       lineColor: '#c2cbd6',
-      labels: {
-        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        ...R.prop('yAxisLabels', formatters),
-        enabled:
-          (!horizontal && !hideYAxisLabels) || (horizontal && !hideXAxisLabels),
-        align: 'left',
-        ...calcYAxisCoordinatesForBarAndStacked(horizontal, chartSize),
-      },
+      labels: R.mergeRight(
+        R.mergeRight(
+          R.mergeRight(
+            {
+              style: fontStyleForTextElement(
+                textElementTypes.legend,
+                chartSize,
+              ),
+            },
+            R.prop('yAxisLabels', formatters) || {},
+          ),
+          {
+            enabled:
+              (!horizontal && !hideYAxisLabels) ||
+              (horizontal && !hideXAxisLabels),
+            align: 'left',
+          },
+        ),
+        calcYAxisCoordinatesForBarAndStacked(horizontal, chartSize),
+      ),
       opposite: horizontal,
       reversedStacks: false,
     },
 
-    legend: {
-      enabled: !hideLegend,
-      ...R.prop('seriesLabels', formatters),
-      reversed: false,
-      itemDistance: 10,
-      itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
-      align: 'left',
-      squareSymbol: false,
-      symbolRadius: 0,
-      symbolWidth: 18,
-      x: -7,
-      verticalAlign: 'top',
-      margin: legendMargin,
-    },
+    legend: R.mergeRight(
+      R.mergeRight(
+        { enabled: !hideLegend },
+        R.prop('seriesLabels', formatters) || {},
+      ),
+      {
+        reversed: false,
+        itemDistance: 10,
+        itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        align: 'left',
+        squareSymbol: false,
+        symbolRadius: 0,
+        symbolWidth: 18,
+        x: -7,
+        verticalAlign: 'top',
+        margin: legendMargin,
+      },
+    ),
 
     plotOptions: {
       series: {
@@ -475,9 +497,7 @@ export const createOptionsForStackedChart = ({
         borderWidth: 0.3,
         borderColor: '#ffffff',
         borderRadius: 0,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-        },
+        dataLabels: R.propOr({}, 'dataLabels', formatters),
       },
     },
 

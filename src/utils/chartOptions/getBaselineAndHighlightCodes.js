@@ -1,4 +1,5 @@
 import * as R from 'ramda';
+
 import { codeOrLabelEquals } from '../configUtil';
 import { getIdentifyCodeOrLabel } from './getIdentifyCodeOrLabel';
 
@@ -21,32 +22,44 @@ export const getBaselineAndHighlightCodes = (data, baseline, highlight) => {
   // This is different from `highlight` which might contain codes *or* labels
   // whether or not they are in the data.
 
-  const highlightCodes = [];
+  const { highlightCodes, highlightSeriesCodes, highlightCategoryCodes } =
+    R.reduce(
+      (acc, codeOrLabel) => {
+        const result = identify(codeOrLabel);
 
-  const highlightSeriesCodes = [];
+        if (!result) {
+          return acc;
+        }
+        const { type, code } = result;
 
-  const highlightCategoryCodes = [];
+        if (type === 'series') {
+          return R.evolve(
+            {
+              highlightCodes: R.append(code),
+              highlightSeriesCodes: R.append(code),
+            },
+            acc,
+          );
+        }
 
-  highlight.forEach((codeOrLabel) => {
-    const result = identify(codeOrLabel);
-
-    if (!result) {
-      return;
-    }
-    const { type, code } = result;
-
-    if (type === 'series') {
-      highlightCodes.push(code);
-      highlightSeriesCodes.push(code);
-      return;
-    }
-
-    if (type === 'category') {
-      highlightCodes.push(code);
-      highlightCategoryCodes.push(code);
-      return;
-    }
-  });
+        if (type === 'category') {
+          return R.evolve(
+            {
+              highlightCodes: R.append(code),
+              highlightCategoryCodes: R.append(code),
+            },
+            acc,
+          );
+        }
+        return acc;
+      },
+      {
+        highlightCodes: [],
+        highlightSeriesCodes: [],
+        highlightCategoryCodes: [],
+      },
+      highlight,
+    );
 
   return {
     seriesCodes,

@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import { baselineColor } from '../constants/chart';
 import { isNilOrEmpty, reduceWithIndex } from './ramdaUtil';
 
@@ -97,11 +98,11 @@ export const getBaselineOrHighlightColor = (
 ) => {
   const codeLowercase = R.toLower(code);
 
-  if (baselineCodes.includes(codeLowercase)) {
+  if (R.includes(codeLowercase, baselineCodes)) {
     return baselineColor;
   }
 
-  const highlightIndex = highlightCodes.indexOf(codeLowercase);
+  const highlightIndex = R.indexOf(codeLowercase, highlightCodes);
   return highlightIndex === -1
     ? null
     : getListItemAtTurningIndex(highlightIndex, highlightColors);

@@ -37,11 +37,12 @@ const renderAxisMarkerRect = ({
       // .rect() allows passing attributes but only supports some
       // while .attr() supports all
       .rect()
-      .attr({
-        ...attributes,
-        class: AXIS_MARKER_CLASS,
-        'pointer-events': 'none',
-      })
+      .attr(
+        R.mergeRight(attributes, {
+          class: AXIS_MARKER_CLASS,
+          'pointer-events': 'none',
+        }),
+      )
       // The marker is positioned outside of the plot area.
       // We cannot simply add the rect to the point's parent <g> since it has
       // a clip mask that would cut it off.
@@ -117,12 +118,13 @@ const renderCategoryGroupAxisMarkers = ({
 
   const pointsByCategory = groupPointsByCategory(
     relevantSeries,
-    baselineCodes.concat(highlightCategoryCodes),
+    R.concat(baselineCodes, highlightCategoryCodes),
   );
   const boundingRectsByCategory = getBoundingRectsByCategory(pointsByCategory);
 
-  return Array.from(pointsByCategory)
-    .map(([category, points]) => {
+  return R.filter(
+    (element) => element !== undefined,
+    R.map(([category, points]) => {
       const boundingRect = boundingRectsByCategory.get(category);
       if (!boundingRect) {
         return;
@@ -171,8 +173,8 @@ const renderCategoryGroupAxisMarkers = ({
         attributes,
         disableAnimation,
       });
-    })
-    .filter((element) => element !== undefined);
+    }, Array.from(pointsByCategory)),
+  );
 };
 
 const renderNormalAxisMarkers = ({
@@ -182,105 +184,109 @@ const renderNormalAxisMarkers = ({
 }) => {
   const { plotWidth, plotHeight } = chart;
 
-  return relevantSeries
-    .map((series, index) => {
-      const seriesType = series.type;
+  return R.filter(
+    R.isNotNil,
+    R.flatten(
+      R.map((series, index) => {
+        const seriesType = series.type;
 
-      // In scatter plot, only render the marker once for the first point
-      // (all points have the same x position)
-      if (seriesType === 'scatter' && index > 0) {
-        return;
-      }
-
-      // Create <g> for the axis markers of this series
-      let group = AXIS_MARKER_GROUPS.get(series);
-      if (!(group && group.element)) {
-        group = chart.renderer
-          .g()
-          .attr({ class: 'oecd-axisMarkerGroup' })
-          // Append to the top-level <g> that holds all series <g>.
-          // This element does not have a transform applied.
-          .add(chart.seriesGroup);
-        AXIS_MARKER_GROUPS.set(series, group);
-      }
-
-      // Get the transformations from the series <g>.
-      // We cannot just append the element to the series <g> since it has a clip mask.
-      const seriesTransform = series.group.element.getAttribute('transform');
-      group.attr({ transform: seriesTransform });
-
-      const categoryCount = series.points.length;
-
-      const elements = series.points.map((point) => {
-        const customPointOptions = point.options.custom;
-        if (!customPointOptions) {
+        // In scatter plot, only render the marker once for the first point
+        // (all points have the same x position)
+        if (seriesType === 'scatter' && index > 0) {
           return;
         }
 
-        const isCategoryBaseline = customPointOptions.isCategoryBaseline;
-
-        const isCategoryHighlighted = customPointOptions.isCategoryHighlighted;
-        const isCategoryBaselineOrHighlighted =
-          isCategoryBaseline || isCategoryHighlighted;
-
-        // Any existing axis marker will be destroyed automatically
-        if (!isCategoryBaselineOrHighlighted) {
-          return;
+        // Create <g> for the axis markers of this series
+        let group = AXIS_MARKER_GROUPS.get(series);
+        if (!(group && group.element)) {
+          group = chart.renderer
+            .g()
+            .attr({ class: 'oecd-axisMarkerGroup' })
+            // Append to the top-level <g> that holds all series <g>.
+            // This element does not have a transform applied.
+            .add(chart.seriesGroup);
+          AXIS_MARKER_GROUPS.set(series, group);
         }
 
-        const color = isCategoryBaseline
-          ? baselineColor
-          : customPointOptions.categoryHighlightColor;
+        // Get the transformations from the series <g>.
+        // We cannot just append the element to the series <g> since it has a clip mask.
+        const seriesTransform = series.group.element.getAttribute('transform');
+        group.attr({ transform: seriesTransform });
 
-        const { shapeArgs } = point;
+        const categoryCount = series.points.length;
 
-        const finalMarkerPercentWidth =
-          seriesType === 'scatter'
-            ? MARKER_PERCENT_WIDTH_FOR_SCATTER
-            : MARKER_PERCENT_WIDTH;
-        // Width
-        const width =
-          shapeArgs?.width ??
-          (plotWidth / categoryCount) * finalMarkerPercentWidth;
+        let elements = R.map((point) => {
+          const customPointOptions = point.options.custom;
+          if (!customPointOptions) {
+            return;
+          }
 
-        // X position
-        // use shape x (left edge of the SVG shape, e.g. bar) or plot x (middle point)
-        const shapeX = shapeArgs?.x;
-        const x = shapeX ?? (point.plotX ?? 0) - width / 2;
+          const isCategoryBaseline = customPointOptions.isCategoryBaseline;
 
-        const attributes = getAttributesColumnBar({
-          seriesType,
-          plotWidth,
-          plotHeight,
-          x,
-          width,
-          color,
-        });
-        if (!attributes) {
-          return;
-        }
+          const isCategoryHighlighted =
+            customPointOptions.isCategoryHighlighted;
+          const isCategoryBaselineOrHighlighted =
+            isCategoryBaseline || isCategoryHighlighted;
 
-        return renderAxisMarkerRect({
-          chart,
-          referencePoint: point,
-          parent: group,
-          attributes,
-          disableAnimation,
-        });
-      });
+          // Any existing axis marker will be destroyed automatically
+          if (!isCategoryBaselineOrHighlighted) {
+            return;
+          }
 
-      elements.push(group);
+          const color = isCategoryBaseline
+            ? baselineColor
+            : customPointOptions.categoryHighlightColor;
 
-      return elements;
-    })
-    .flat()
-    .filter(R.isNotNil);
+          const { shapeArgs } = point;
+
+          const finalMarkerPercentWidth =
+            seriesType === 'scatter'
+              ? MARKER_PERCENT_WIDTH_FOR_SCATTER
+              : MARKER_PERCENT_WIDTH;
+          // Width
+          const width =
+            shapeArgs?.width ??
+            (plotWidth / categoryCount) * finalMarkerPercentWidth;
+
+          // X position
+          // use shape x (left edge of the SVG shape, e.g. bar) or plot x (middle point)
+          const shapeX = shapeArgs?.x;
+          const x = shapeX ?? (point.plotX ?? 0) - width / 2;
+
+          const attributes = getAttributesColumnBar({
+            seriesType,
+            plotWidth,
+            plotHeight,
+            x,
+            width,
+            color,
+          });
+          if (!attributes) {
+            return;
+          }
+
+          return renderAxisMarkerRect({
+            chart,
+            referencePoint: point,
+            parent: group,
+            attributes,
+            disableAnimation,
+          });
+        }, series.points);
+
+        elements = R.append(group, elements);
+
+        return elements;
+      }, relevantSeries),
+    ),
+  );
 };
 
 export const renderAxisMarkers = (chart, disableAnimation) => {
-  const relevantSeries = chart.series.filter(
+  const relevantSeries = R.filter(
     ({ type, visible }) =>
       visible && (type === 'bar' || type === 'column' || type === 'scatter'),
+    chart.series,
   );
 
   if (relevantSeries.length === 0) {

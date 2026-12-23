@@ -1,4 +1,5 @@
 import * as R from 'ramda';
+
 import {
   animationConfig,
   chartSpacing,
@@ -35,23 +36,20 @@ export const createOptionsForSankeyChart = ({
 }) => {
   const series = R.compose(
     ({ data: seriesData, nodes }) => {
-      const customizedSeriesData = seriesData.map((edge) => {
-        const categoryCode = edge.from.toLowerCase();
-        const seriesCode = edge.to.toLowerCase();
+      const customizedSeriesData = R.map((edge) => {
+        const categoryCode = R.toLower(edge.from);
+        const seriesCode = R.toLower(edge.to);
 
-        const correspondingAnnotation = positionedPointAnnotations.find(
-          (annotation) => {
-            return (
-              annotation.categoryCode === categoryCode &&
-              annotation.seriesCode === seriesCode
-            );
-          },
-        );
+        const correspondingAnnotation = R.find((annotation) => {
+          return (
+            annotation.categoryCode === categoryCode &&
+            annotation.seriesCode === seriesCode
+          );
+        }, positionedPointAnnotations);
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        return {
-          ...edge,
+        return R.mergeRight(edge, {
           dataLabels: hasAnnotation
             ? {
                 allowOverlap: true,
@@ -63,8 +61,8 @@ export const createOptionsForSankeyChart = ({
                 ),
               }
             : null,
-        };
-      });
+        });
+      }, seriesData);
       return { data: customizedSeriesData, nodes };
     },
     ({ data: seriesData, columnByNode }) => {
@@ -79,12 +77,14 @@ export const createOptionsForSankeyChart = ({
 
         const color = baselineOrHighlightColor || R.head(colorPalette);
 
-        return {
-          id: code,
-          column,
-          name: label,
-          color,
-          ...(R.isNil(baselineOrHighlightColor)
+        return R.mergeRight(
+          {
+            id: code,
+            column,
+            name: label,
+            color,
+          },
+          R.isNil(baselineOrHighlightColor)
             ? {}
             : {
                 dataLabels: {
@@ -93,8 +93,8 @@ export const createOptionsForSankeyChart = ({
                     fontWeight: fontWeights.extraBold,
                   },
                 },
-              }),
-        };
+              },
+        );
       }, R.toPairs(columnByNode));
       return { data: seriesData, nodes };
     },

@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   animationConfig,
   baselineColor,
@@ -86,16 +87,16 @@ export const createOptionsForScatterChart = ({
   const anyHighlighted = highlightCodes.length > 0;
 
   const allSeries = mapWithIndex((series, seriesIndex) => {
-    const seriesCodeLowercase = series.code.toLowerCase();
+    const seriesCodeLowercase = R.toLower(series.code);
 
     const isMinAvgOrMax = getIsMinAvgOrMax(series);
     const symbol = isMinAvgOrMax
       ? R.head(symbols)
       : getListItemAtTurningIndex(seriesIndex, symbols);
 
-    const isSeriesBaseline = baselineCodes.includes(seriesCodeLowercase);
+    const isSeriesBaseline = R.includes(seriesCodeLowercase, baselineCodes);
 
-    const seriesHighlightIndex = highlightCodes.indexOf(seriesCodeLowercase);
+    const seriesHighlightIndex = R.indexOf(seriesCodeLowercase, highlightCodes);
     const isSeriesHighlighted = seriesHighlightIndex !== -1;
 
     const seriesColor = (() => {
@@ -161,153 +162,151 @@ export const createOptionsForScatterChart = ({
       isHighlighted: isSeriesHighlighted,
     };
 
-    return {
-      custom: customSeriesOptions,
-      name: data.areSeriesDates
-        ? seriesFrequency.tryParse(series.label).getTime()
-        : series.label,
-      data: mapWithIndex((pointData, pointIndex) => {
-        const category = R.nth(pointIndex, data.categories);
-        const categoryCodeLowercase = category.code.toLowerCase();
+    return R.when(
+      R.always(symbolMinMaxLayout),
+      R.assoc('dataLabels', {
+        y: isMinAvgOrMax ? 45 : -20,
+        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+      }),
+      {
+        custom: customSeriesOptions,
+        name: data.areSeriesDates
+          ? seriesFrequency.tryParse(series.label).getTime()
+          : series.label,
+        data: mapWithIndex((pointData, pointIndex) => {
+          const category = R.nth(pointIndex, data.categories);
+          const categoryCodeLowercase = R.toLower(category.code);
 
-        const isCategoryBaseline = baselineCodes.includes(
-          categoryCodeLowercase,
-        );
-        const categoryHighlightIndex = highlightCodes.indexOf(
-          categoryCodeLowercase,
-        );
-        const isCategoryHighlighted = categoryHighlightIndex !== -1;
+          const isCategoryBaseline = R.includes(
+            categoryCodeLowercase,
+            baselineCodes,
+          );
+          const categoryHighlightIndex = R.indexOf(
+            categoryCodeLowercase,
+            highlightCodes,
+          );
+          const isCategoryHighlighted = categoryHighlightIndex !== -1;
 
-        const categoryHighlightColor = isCategoryHighlighted
-          ? getListItemAtTurningIndex(
-              categoryHighlightIndex,
-              matchingHighlightColors,
-            )
-          : null;
-
-        const color = (() => {
-          // Series baseline overrides category highlight
-          if (isSeriesBaseline) {
-            return null;
-          }
-          if (isCategoryBaseline) {
-            return baselineColor;
-          }
-          if (categoryHighlightColor) {
-            return categoryHighlightColor;
-          }
-          return null;
-        })();
-
-        const outlineColor = (() => {
-          // Series baseline overrides category highlight
-          if (isSeriesBaseline) {
-            return null;
-          }
-          if (isCategoryBaseline) {
-            return baselineColor;
-          }
-          if (isCategoryHighlighted) {
-            return getListItemAtTurningIndex(
-              categoryHighlightIndex,
-              matchingHighlightOutlineColors,
-            );
-          }
-          return null;
-        })();
-
-        const pointLineWidth = isCross
-          ? null
-          : color
-            ? HIGHLIGHTED_LINE_WIDTH
+          const categoryHighlightColor = isCategoryHighlighted
+            ? getListItemAtTurningIndex(
+                categoryHighlightIndex,
+                matchingHighlightColors,
+              )
             : null;
-        const correspondingAnnotation = R.find(
-          (annotation) =>
-            annotation.categoryCode === categoryCodeLowercase &&
-            annotation.seriesCode === seriesCodeLowercase,
-          positionedPointAnnotations,
-        );
 
-        const hasAnnotation = R.isNotNil(correspondingAnnotation);
+          const color = (() => {
+            // Series baseline overrides category highlight
+            if (isSeriesBaseline) {
+              return null;
+            }
+            if (isCategoryBaseline) {
+              return baselineColor;
+            }
+            if (categoryHighlightColor) {
+              return categoryHighlightColor;
+            }
+            return null;
+          })();
 
-        const dataPoint = createDatapoint(
-          pointData,
-          categoriesAreDatesOrNumberForDataParsing,
-        );
+          const outlineColor = (() => {
+            // Series baseline overrides category highlight
+            if (isSeriesBaseline) {
+              return null;
+            }
+            if (isCategoryBaseline) {
+              return baselineColor;
+            }
+            if (isCategoryHighlighted) {
+              return getListItemAtTurningIndex(
+                categoryHighlightIndex,
+                matchingHighlightOutlineColors,
+              );
+            }
+            return null;
+          })();
 
-        const customPointOptions = {
-          ...dataPoint.custom,
-          isCategoryBaseline,
-          isCategoryHighlighted,
-          categoryHighlightColor,
-        };
+          const pointLineWidth = isCross
+            ? null
+            : color
+              ? HIGHLIGHTED_LINE_WIDTH
+              : null;
+          const correspondingAnnotation = R.find(
+            (annotation) =>
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase,
+            positionedPointAnnotations,
+          );
 
-        const annotationPositioningOptions =
-          data.series.length === 1
-            ? {
-                verticalAlign: 'bottom',
-                align: 'center',
-                x: 0,
-                y: -10,
-              }
-            : {
-                verticalAlign: 'middle',
-                align: 'left',
-                x: 10,
-                y: 0,
-              };
+          const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        return {
-          ...dataPoint,
-          name: category.label,
-          custom: customPointOptions,
-          color,
-          marker: {
-            lineColor: outlineColor,
-            lineWidth: pointLineWidth,
-            fillColor: color,
-          },
-          dataLabels: hasAnnotation
-            ? {
-                enabled: true,
-                useHTML: true,
-                allowOverlap: true,
-                format: referenceSymbolFor(
-                  correspondingAnnotation.referenceIndex,
-                ),
-                distance: 0,
-                ...annotationPositioningOptions,
-              }
-            : null,
-        };
-      }, series.data),
-      color: seriesColor,
-      showInLegend: true,
-      marker: {
-        symbol,
-        radius: finalRadius,
-        lineColor,
-        lineWidth: seriesLineWidth,
-        fillColor: seriesColor,
-        states: {
-          hover: {
-            lineWidth: seriesHoverLineWidth,
-            radius: finalRadius,
+          const dataPoint = createDatapoint(
+            pointData,
+            categoriesAreDatesOrNumberForDataParsing,
+          );
+
+          const customPointOptions = R.mergeRight(dataPoint.custom, {
+            isCategoryBaseline,
+            isCategoryHighlighted,
+            categoryHighlightColor,
+          });
+
+          const annotationPositioningOptions =
+            data.series.length === 1
+              ? {
+                  verticalAlign: 'bottom',
+                  align: 'center',
+                  x: 0,
+                  y: -10,
+                }
+              : {
+                  verticalAlign: 'middle',
+                  align: 'left',
+                  x: 10,
+                  y: 0,
+                };
+
+          return R.mergeRight(dataPoint, {
+            name: category.label,
+            custom: customPointOptions,
+            color,
+            marker: {
+              lineColor: outlineColor,
+              lineWidth: pointLineWidth,
+              fillColor: color,
+            },
+            dataLabels: hasAnnotation
+              ? R.mergeRight(
+                  {
+                    enabled: true,
+                    useHTML: true,
+                    allowOverlap: true,
+                    format: referenceSymbolFor(
+                      correspondingAnnotation.referenceIndex,
+                    ),
+                    distance: 0,
+                  },
+                  annotationPositioningOptions,
+                )
+              : null,
+          });
+        }, series.data),
+        color: seriesColor,
+        showInLegend: true,
+        marker: {
+          symbol,
+          radius: finalRadius,
+          lineColor,
+          lineWidth: seriesLineWidth,
+          fillColor: seriesColor,
+          states: {
+            hover: {
+              lineWidth: seriesHoverLineWidth,
+              radius: finalRadius,
+            },
           },
         },
       },
-      ...(symbolMinMaxLayout
-        ? {
-            dataLabels: {
-              y: isMinAvgOrMax ? 45 : -20,
-              style: fontStyleForTextElement(
-                textElementTypes.legend,
-                chartSize,
-              ),
-            },
-          }
-        : undefined),
-    };
+    );
   }, data.series);
 
   const symbolMinMaxData = symbolMinMaxLayout
@@ -374,64 +373,86 @@ export const createOptionsForScatterChart = ({
   return {
     custom: customChartOptions,
 
-    chart: {
-      type: 'scatter',
-      marginTop:
-        hideLegend && chartType !== chartTypes.symbolMinMax
-          ? calcMarginTopDefault(title, subtitle, chartSize)
+    chart: R.mergeRight(
+      {
+        type: 'scatter',
+        marginTop:
+          hideLegend && chartType !== chartTypes.symbolMinMax
+            ? calcMarginTopDefault(title, subtitle, chartSize)
+            : undefined,
+        height,
+        animation: disableAnimation ? false : animationConfig,
+        spacing: isFullScreen ? chartSpacingFullScreenAndExport : chartSpacing,
+        events: {
+          fullscreenClose,
+        },
+        inverted: symbolMinMaxLayout,
+        className: disableLegendInteraction
+          ? 'cb-disable-legend-pointer-events'
           : undefined,
-      ...(symbolMinMaxLayout ? { marginLeft: 12, marginRight: 12 } : null),
-      height,
-      animation: disableAnimation ? false : animationConfig,
-      spacing: isFullScreen ? chartSpacingFullScreenAndExport : chartSpacing,
-      events: {
-        fullscreenClose,
       },
-      inverted: symbolMinMaxLayout,
-      className: disableLegendInteraction
-        ? 'cb-disable-legend-pointer-events'
-        : undefined,
-    },
+      symbolMinMaxLayout ? { marginLeft: 12, marginRight: 12 } : {},
+    ),
 
     colors: colorPalette,
 
-    xAxis: {
-      custom: { isXAxis: true },
-      categories: xAxisCategories,
-      ...(data.areCategoriesDates ? { type: 'datetime' } : null),
-      labels: {
-        style: R.dissoc(
-          'lineHeight',
-          fontStyleForTextElement(textElementTypes.legend, chartSize),
+    xAxis: R.mergeRight(
+      {
+        custom: { isXAxis: true },
+        categories: xAxisCategories,
+        labels: R.mergeRight(
+          R.mergeRight(
+            {
+              style: R.dissoc(
+                'lineHeight',
+                fontStyleForTextElement(textElementTypes.legend, chartSize),
+              ),
+              autoRotation: [-90, -45, 0],
+            },
+            R.prop('xAxisLabels', formatters) || {},
+          ),
+          hideXAxisLabels || symbolMinMaxLayout ? { enabled: false } : {},
         ),
-        autoRotation: [-90, -45, 0],
-        ...R.prop('xAxisLabels', formatters),
-        ...(hideXAxisLabels || symbolMinMaxLayout ? { enabled: false } : null),
+        gridLineColor: '#c2cbd6',
+        lineColor: 'transparent',
+        tickWidth: 0,
+        plotBands,
       },
-      gridLineColor: '#c2cbd6',
-      lineColor: 'transparent',
-      ...calcXAxisLayout(),
-      tickWidth: 0,
-      plotBands,
-    },
+      R.mergeRight(
+        data.areCategoriesDates ? { type: 'datetime' } : {},
+        calcXAxisLayout(),
+      ),
+    ),
 
-    yAxis: {
-      title: {
-        enabled: false,
+    yAxis: R.mergeRight(
+      {
+        title: {
+          enabled: false,
+        },
+        gridLineWidth: symbolMinMaxLayout ? 0 : 1,
+        gridLineColor: '#c2cbd6',
+        lineColor: '#c2cbd6',
+        labels: R.mergeRight(
+          R.mergeRight(
+            {
+              style: fontStyleForTextElement(
+                textElementTypes.legend,
+                chartSize,
+              ),
+            },
+            R.prop('yAxisLabels', formatters) || {},
+          ),
+          {
+            enabled: !hideYAxisLabels && !symbolMinMaxLayout,
+            align: 'left',
+            x: 0,
+            y: -4,
+          },
+        ),
+        reversed:
+          symbolMinMaxLayout && sortOrder === sortOrderOptions.desc.value,
       },
-      gridLineWidth: symbolMinMaxLayout ? 0 : 1,
-      gridLineColor: '#c2cbd6',
-      lineColor: '#c2cbd6',
-      labels: {
-        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        ...R.prop('yAxisLabels', formatters),
-        enabled: !hideYAxisLabels && !symbolMinMaxLayout,
-        align: 'left',
-        x: 0,
-        y: -4,
-      },
-      reversed: symbolMinMaxLayout && sortOrder === sortOrderOptions.desc.value,
-      ...(!R.isNil(symbolMinMaxData?.min) && !R.isNil(symbolMinMaxData?.max)
+      !R.isNil(symbolMinMaxData?.min) && !R.isNil(symbolMinMaxData?.max)
         ? {
             tickPositions: [
               symbolMinMaxData.min,
@@ -439,33 +460,37 @@ export const createOptionsForScatterChart = ({
               symbolMinMaxData.max + Math.abs(symbolMinMaxData.max * 0.001),
             ],
           }
-        : null),
-    },
+        : {},
+    ),
 
-    legend: {
-      enabled: !hideLegend && !symbolMinMaxLayout,
-      ...R.prop('seriesLabels', formatters),
-      itemDistance: 10,
-      itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
-      align: 'left',
-      squareSymbol: false,
-      symbolRadius: 0,
-      symbolWidth: 18,
-      x: -7,
-      verticalAlign: 'top',
-      margin:
-        calcLegendMarginDefault(chartSize) +
-        (showAnnotationLabelsInline ? 15 : 0),
-    },
+    legend: R.mergeRight(
+      R.mergeRight(
+        { enabled: !hideLegend && !symbolMinMaxLayout },
+        R.prop('seriesLabels', formatters) || {},
+      ),
+      {
+        itemDistance: 10,
+        itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        align: 'left',
+        squareSymbol: false,
+        symbolRadius: 0,
+        symbolWidth: 18,
+        x: -7,
+        verticalAlign: 'top',
+        margin:
+          calcLegendMarginDefault(chartSize) +
+          (showAnnotationLabelsInline ? 15 : 0),
+      },
+    ),
 
     plotOptions: {
       series: {
         animation: disableAnimation ? false : animationConfig,
         dataLabels: [
-          {
-            ...(symbolMinMaxLayout ? { enabled: true, y: -5 } : null),
-            ...R.prop('dataLabels', formatters),
-          },
+          R.mergeRight(
+            symbolMinMaxLayout ? { enabled: true, y: -5 } : {},
+            R.prop('dataLabels', formatters) || {},
+          ),
         ],
       },
     },

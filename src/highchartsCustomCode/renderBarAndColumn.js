@@ -11,13 +11,17 @@ export const renderBarAndColumn = ({ chart, disableAnimation }) => {
     return;
   }
 
-  const elements = [];
-
   // Render highlight shapes for all active series. Aggregate the shapes in a Set.
-  elements.push(...renderAxisMarkers(chart, disableAnimation));
-  elements.push(...renderHighlightOutlines(chart, disableAnimation));
-  elements.push(...renderCategoryGroupOutline(chart, disableAnimation));
-  elements.push(...renderHighlightInsets(chart, disableAnimation));
+  const elements = R.reduce(
+    R.concat,
+    [],
+    [
+      renderAxisMarkers(chart, disableAnimation),
+      renderHighlightOutlines(chart, disableAnimation),
+      renderCategoryGroupOutline(chart, disableAnimation),
+      renderHighlightInsets(chart, disableAnimation),
+    ],
+  );
 
   if (chart.oecd_highlightElements) {
     // Clean up old shapes

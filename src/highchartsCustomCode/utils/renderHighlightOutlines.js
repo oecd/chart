@@ -1,3 +1,5 @@
+import * as R from 'ramda';
+
 import { baselineColor, NO_ELEMENTS } from '../../constants/chart';
 import { fadeIn } from './highlightAnimation';
 import { getOutlineGap, getOutlineWidth } from './highlightOutline';
@@ -85,25 +87,29 @@ export const renderHighlightOutlines = (chart, disableAnimation) => {
     return NO_ELEMENTS;
   }
 
-  const relevantSeries = chart.series.filter(
+  const relevantSeries = R.filter(
     ({ visible, type }) => visible && (type === 'bar' || type === 'column'),
+    chart.series,
   );
 
   if (relevantSeries.length === 0) {
     return NO_ELEMENTS;
   }
 
-  return relevantSeries
-    .map((series) =>
-      series.points.map((point) =>
-        renderHighlightOutlineForPoint({
-          chart,
-          series,
-          point,
-          disableAnimation,
-        }),
+  return R.compose(
+    R.filter((element) => element !== undefined),
+    R.flatten,
+    R.map((series) =>
+      R.map(
+        (point) =>
+          renderHighlightOutlineForPoint({
+            chart,
+            series,
+            point,
+            disableAnimation,
+          }),
+        series.points,
       ),
-    )
-    .flat()
-    .filter((element) => element !== undefined);
+    ),
+  )(relevantSeries);
 };

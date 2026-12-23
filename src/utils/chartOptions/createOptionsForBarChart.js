@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   animationConfig,
   baselineColor,
@@ -185,24 +186,32 @@ export const createOptionsForBarChart = ({
 
     colors: colorPalette,
 
-    xAxis: {
-      custom: { isXAxis: true },
-      categories: xAxisCategories,
-      ...(data.areCategoriesDates ? { type: 'datetime' } : null),
-      labels: {
-        style: R.dissoc('lineHeight', legendStyle),
-        autoRotation: [-90, -45, 0],
-        ...R.prop('xAxisLabels', formatters),
-        ...((hideXAxisLabels && !horizontal) || (hideYAxisLabels && horizontal)
-          ? { enabled: false }
-          : null),
+    xAxis: R.mergeRight(
+      {
+        custom: { isXAxis: true },
+        categories: xAxisCategories,
+        labels: R.mergeRight(
+          R.mergeRight(
+            {
+              style: R.dissoc('lineHeight', legendStyle),
+              autoRotation: [-90, -45, 0],
+            },
+            R.prop('xAxisLabels', formatters) || {},
+          ),
+          (hideXAxisLabels && !horizontal) || (hideYAxisLabels && horizontal)
+            ? { enabled: false }
+            : {},
+        ),
+        gridLineColor: '#c2cbd6',
+        lineColor: 'transparent',
+        tickWidth: 0,
+        plotBands,
       },
-      gridLineColor: '#c2cbd6',
-      lineColor: 'transparent',
-      ...calcXAxisLayout(),
-      tickWidth: 0,
-      plotBands,
-    },
+      R.mergeRight(
+        data.areCategoriesDates ? { type: 'datetime' } : {},
+        calcXAxisLayout(),
+      ),
+    ),
 
     yAxis: {
       title: {
@@ -210,30 +219,41 @@ export const createOptionsForBarChart = ({
       },
       gridLineColor: '#c2cbd6',
       lineColor: '#c2cbd6',
-      labels: {
-        style: legendStyle,
-        ...R.prop('yAxisLabels', formatters),
-        enabled:
-          (!horizontal && !hideYAxisLabels) || (horizontal && !hideXAxisLabels),
-        align: 'left',
-        ...calcYAxisCoordinatesForBarAndStacked(horizontal, chartSize),
-      },
+      labels: R.mergeRight(
+        R.mergeRight(
+          R.mergeRight(
+            { style: legendStyle },
+            R.prop('yAxisLabels', formatters) || {},
+          ),
+          {
+            enabled:
+              (!horizontal && !hideYAxisLabels) ||
+              (horizontal && !hideXAxisLabels),
+            align: 'left',
+          },
+        ),
+        calcYAxisCoordinatesForBarAndStacked(horizontal, chartSize),
+      ),
       opposite: horizontal,
     },
 
-    legend: {
-      enabled: !hideLegend,
-      ...R.prop('seriesLabels', formatters),
-      itemDistance: 10,
-      itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
-      align: 'left',
-      squareSymbol: false,
-      symbolRadius: 0,
-      symbolWidth: 18,
-      x: -7,
-      verticalAlign: 'top',
-      margin: legendMargin,
-    },
+    legend: R.mergeRight(
+      R.mergeRight(
+        { enabled: !hideLegend },
+        R.prop('seriesLabels', formatters) || {},
+      ),
+      {
+        itemDistance: 10,
+        itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        align: 'left',
+        squareSymbol: false,
+        symbolRadius: 0,
+        symbolWidth: 18,
+        x: -7,
+        verticalAlign: 'top',
+        margin: legendMargin,
+      },
+    ),
 
     plotOptions: {
       series: {
@@ -244,18 +264,19 @@ export const createOptionsForBarChart = ({
         borderColor: '#ffffff',
         borderRadius: 0,
         threshold: parseFloat(pivotValue) || 0,
-        dataLabels: {
-          ...R.prop('dataLabels', formatters),
-        },
+        dataLabels: R.propOr({}, 'dataLabels', formatters),
       },
     },
 
     series: mapWithIndex((series, seriesIndex) => {
-      const seriesCodeLowercase = series.code.toLowerCase();
+      const seriesCodeLowercase = R.toLower(series.code);
 
-      const isSeriesBaseline = baselineCodes.includes(seriesCodeLowercase);
+      const isSeriesBaseline = R.includes(seriesCodeLowercase, baselineCodes);
 
-      const seriesHighlightIndex = highlightCodes.indexOf(seriesCodeLowercase);
+      const seriesHighlightIndex = R.indexOf(
+        seriesCodeLowercase,
+        highlightCodes,
+      );
       const isSeriesHighlighted = seriesHighlightIndex !== -1;
 
       const seriesColor = (() => {
@@ -298,7 +319,7 @@ export const createOptionsForBarChart = ({
         showInLegend: true,
         data: mapWithIndex((pointData, pointIndex) => {
           const category = R.nth(pointIndex, data.categories);
-          const categoryCodeLowercase = category.code.toLowerCase();
+          const categoryCodeLowercase = R.toLower(category.code);
 
           const dataPoint = createDatapoint(
             pointData,
@@ -306,14 +327,16 @@ export const createOptionsForBarChart = ({
           );
 
           // Baseline
-          const isCategoryBaseline = baselineCodes.includes(
+          const isCategoryBaseline = R.includes(
             categoryCodeLowercase,
+            baselineCodes,
           );
           const finalIsBaseline = isSeriesBaseline || isCategoryBaseline;
 
           // Highlight
-          const categoryHighlightIndex = highlightCodes.indexOf(
+          const categoryHighlightIndex = R.indexOf(
             categoryCodeLowercase,
+            highlightCodes,
           );
           const isCategoryHighlighted = categoryHighlightIndex !== -1;
 
@@ -370,14 +393,12 @@ export const createOptionsForBarChart = ({
             return null;
           })();
 
-          const correspondingAnnotation = positionedPointAnnotations.find(
-            (annotation) => {
-              return (
-                annotation.categoryCode === categoryCodeLowercase &&
-                annotation.seriesCode === seriesCodeLowercase
-              );
-            },
-          );
+          const correspondingAnnotation = R.find((annotation) => {
+            return (
+              annotation.categoryCode === categoryCodeLowercase &&
+              annotation.seriesCode === seriesCodeLowercase
+            );
+          }, positionedPointAnnotations);
 
           const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
@@ -392,8 +413,7 @@ export const createOptionsForBarChart = ({
                   align: pointData.value >= 0 ? 'left' : 'right',
                 };
 
-          const customPointOptions = {
-            ...dataPoint.custom,
+          const customPointOptions = R.mergeRight(dataPoint.custom, {
             categoryCodeLowercase,
             // Baseline
             isBaseline: finalIsBaseline,
@@ -405,25 +425,27 @@ export const createOptionsForBarChart = ({
             isCategoryHighlighted,
             highlightColor,
             categoryHighlightColor,
-          };
+          });
 
-          return {
-            ...dataPoint,
+          return R.mergeRight(dataPoint, {
             custom: customPointOptions,
             dataLabels: hasAnnotation
-              ? {
-                  enabled: true,
-                  useHTML: true,
-                  allowOverlap: true,
-                  ...annotationPositioningOptions,
-                  format: referenceSymbolFor(
-                    correspondingAnnotation.referenceIndex,
-                  ),
-                }
+              ? R.mergeRight(
+                  {
+                    enabled: true,
+                    useHTML: true,
+                    allowOverlap: true,
+                  },
+                  R.mergeRight(annotationPositioningOptions, {
+                    format: referenceSymbolFor(
+                      correspondingAnnotation.referenceIndex,
+                    ),
+                  }),
+                )
               : null,
             name: category.label,
             color: pointColor,
-          };
+          });
         }, series.data),
       };
     }, data.series),

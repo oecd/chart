@@ -1,3 +1,5 @@
+import * as R from 'ramda';
+
 import { fadeIn } from './highlightAnimation';
 
 const POINT_INSET_RECTS = new WeakMap();
@@ -11,31 +13,39 @@ const STROKE_COLOR = 'rgb(0 0 0 / 0.3)';
 
 const getStrokeWidth = (series) => {
   // Determine the smallest highlighted point rect
-  const smallestSize = series.reduce((previousSeriesSize, series) => {
-    const customSeriesOptions = series.options.custom;
+  const smallestSize = R.reduce(
+    (previousSeriesSize, series) => {
+      const customSeriesOptions = series.options.custom;
 
-    const isSeriesBaseline = customSeriesOptions.isBaseline;
+      const isSeriesBaseline = customSeriesOptions.isBaseline;
 
-    const isSeriesHighlighted = customSeriesOptions.isHighlighted;
-    const finalIsHighlighted = isSeriesBaseline || isSeriesHighlighted;
+      const isSeriesHighlighted = customSeriesOptions.isHighlighted;
+      const finalIsHighlighted = isSeriesBaseline || isSeriesHighlighted;
 
-    if (!finalIsHighlighted) {
-      return previousSeriesSize;
-    }
-
-    const seriesSize = series.points.reduce((previousPointSize, point) => {
-      const { width, height } = point.shapeArgs;
-      const size = Math.min(width, height);
-      if (size !== 0 && size < previousPointSize) {
-        return size;
+      if (!finalIsHighlighted) {
+        return previousSeriesSize;
       }
-      return previousPointSize;
-    }, Infinity);
-    if (seriesSize < previousSeriesSize) {
-      return seriesSize;
-    }
-    return previousSeriesSize;
-  }, Infinity);
+
+      const seriesSize = R.reduce(
+        (previousPointSize, point) => {
+          const { width, height } = point.shapeArgs;
+          const size = Math.min(width, height);
+          if (size !== 0 && size < previousPointSize) {
+            return size;
+          }
+          return previousPointSize;
+        },
+        Infinity,
+        series.points,
+      );
+      if (seriesSize < previousSeriesSize) {
+        return seriesSize;
+      }
+      return previousSeriesSize;
+    },
+    Infinity,
+    series,
+  );
 
   // Derive the inset stroke width
   if (smallestSize > STROKE_WIDTH_BREAKPOINT_LARGE) {
@@ -139,15 +149,16 @@ const renderHighlightInset = ({
 };
 
 export const renderHighlightInsets = (chart, disableAnimation) => {
-  const relevantSeries = chart.series.filter(
+  const relevantSeries = R.filter(
     ({ type, visible }) => visible && (type === 'bar' || type === 'column'),
+    chart.series,
   );
 
   const strokeWidth = getStrokeWidth(relevantSeries);
 
-  return relevantSeries
-    .map((series) => {
-      const seriesElements = [];
+  return R.flatten(
+    R.map((series) => {
+      let seriesElements = [];
 
       const customSeriesOptions = series.options.custom;
       const isSeriesBaseline = customSeriesOptions.isBaseline;
@@ -161,29 +172,32 @@ export const renderHighlightInsets = (chart, disableAnimation) => {
         strokeWidth,
       });
       if (legendInset) {
-        seriesElements.push(legendInset);
+        seriesElements = R.append(legendInset, seriesElements);
       }
 
       // Get the transformations from the series <g>.
       // We cannot just append the element to the series <g> since it has a clip mask.
       const seriesTransform = series.group.element.getAttribute('transform');
 
-      const pointInsets = series.points
-        .map((point) =>
-          renderHighlightInset({
-            chart,
-            point,
-            isHighlighted: finalIsHighlighted,
-            transform: seriesTransform,
-            strokeWidth,
-            disableAnimation,
-          }),
-        )
-        .filter((element) => element !== undefined);
+      const pointInsets = R.filter(
+        (element) => element !== undefined,
+        R.map(
+          (point) =>
+            renderHighlightInset({
+              chart,
+              point,
+              isHighlighted: finalIsHighlighted,
+              transform: seriesTransform,
+              strokeWidth,
+              disableAnimation,
+            }),
+          series.points,
+        ),
+      );
 
-      seriesElements.push(...pointInsets);
+      seriesElements = R.concat(seriesElements, pointInsets);
 
       return seriesElements;
-    })
-    .flat();
+    }, relevantSeries),
+  );
 };

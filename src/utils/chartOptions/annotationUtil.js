@@ -15,8 +15,9 @@ import {
 const normalizeAnnotationCodes = (data, annotations) => {
   const identify = getIdentifyCodeOrLabel(data.series, data.categories);
 
-  return annotations
-    .map((annotation) => {
+  return R.filter(
+    R.isNotNil,
+    R.map((annotation) => {
       let annotationWithCodes;
 
       if (annotation.type === annotationTypes.point) {
@@ -26,11 +27,10 @@ const normalizeAnnotationCodes = (data, annotations) => {
         const resultSeries = identify(seriesCode, 'series');
         const resultCategory = identify(categoryCode, 'category');
 
-        annotationWithCodes = {
-          ...annotation,
+        annotationWithCodes = R.mergeRight(annotation, {
           seriesCode: resultSeries?.code ?? seriesCode,
           categoryCode: resultCategory?.code ?? categoryCode,
-        };
+        });
       } else {
         // Band Annotation
         const { fromCategoryCode, toCategoryCode } = annotation;
@@ -38,16 +38,15 @@ const normalizeAnnotationCodes = (data, annotations) => {
         const resultFromCategory = identify(fromCategoryCode, 'category');
         const resultToCategory = identify(toCategoryCode, 'category');
 
-        annotationWithCodes = {
-          ...annotation,
+        annotationWithCodes = R.mergeRight(annotation, {
           fromCategoryCode: resultFromCategory?.code ?? fromCategoryCode,
           toCategoryCode: resultToCategory?.code ?? toCategoryCode,
-        };
+        });
       }
 
       return annotationWithCodes;
-    })
-    .filter(R.isNotNil);
+    }, annotations),
+  );
 };
 
 const noMinMax = [undefined, undefined];
@@ -108,11 +107,14 @@ export const filterAndSortAnnotations = (chartType, data, annotations) => {
   );
 
   const categoryCodeToIndex = new Map(
-    data.categories.map(({ code }, index) => [code.toLowerCase(), index]),
+    mapWithIndex(
+      ({ code }, index) => [R.toLower(code), index],
+      data.categories,
+    ),
   );
 
   const seriesCodeToIndex = new Map(
-    data.series.map(({ code }, index) => [code.toLowerCase(), index]),
+    mapWithIndex(({ code }, index) => [R.toLower(code), index], data.series),
   );
 
   const getCorrespondingDataPointFor = (annotation) => {
@@ -184,14 +186,19 @@ export const filterAndSortAnnotations = (chartType, data, annotations) => {
 };
 
 const translateAnnotations = (annotations, codeLabelMapping) =>
-  annotations.map((annotation) => ({
-    ...annotation,
-    label: R.propOr(
-      annotation.label,
-      R.toUpper(annotation.label),
-      codeLabelMapping,
-    ),
-  }));
+  R.map(
+    (annotation) =>
+      R.assoc(
+        'label',
+        R.propOr(
+          annotation.label,
+          R.toUpper(annotation.label),
+          codeLabelMapping,
+        ),
+        annotation,
+      ),
+    annotations,
+  );
 
 export const processAnnotations = (chartType, data, annotations) => {
   if (!data || !annotations) {
@@ -265,8 +272,9 @@ export const createAnnotationsText = (annotations, chartType) =>
   )(annotations);
 
 const getContinuousBandAnnotations = ({ annotations }) => {
-  return annotations
-    .map((annotation) => {
+  return R.filter(
+    R.isNotNil,
+    R.map((annotation) => {
       const { fromCategoryCode, toCategoryCode } = annotation;
       let from = parseFloat(fromCategoryCode);
       let to = parseFloat(toCategoryCode);
@@ -276,16 +284,17 @@ const getContinuousBandAnnotations = ({ annotations }) => {
       // Start/end one half before/after the categories so they are enclosed with padding
       from -= 0.5;
       to += 0.5;
-      return { ...annotation, from, to };
-    })
-    .filter(R.isNotNil);
+      return R.mergeRight(annotation, { from, to });
+    }, annotations),
+  );
 };
 
 const getQualitativeBandAnnotations = ({ annotations, categories }) => {
-  const normalizedCategoryCodes = R.pluck('code', categories).map(R.toLower);
+  const normalizedCategoryCodes = R.map(R.toLower, R.pluck('code', categories));
 
-  return annotations
-    .map((annotation) => {
+  return R.filter(
+    R.isNotNil,
+    R.map((annotation) => {
       let from = R.findIndex(
         R.equals(annotation.fromCategoryCode),
         normalizedCategoryCodes,
@@ -303,14 +312,15 @@ const getQualitativeBandAnnotations = ({ annotations, categories }) => {
       // Start/end one half before/after the categories so they are enclosed with padding
       from -= 0.5;
       to += 0.5;
-      return { ...annotation, from, to };
-    })
-    .filter(R.isNotNil);
+      return R.mergeRight(annotation, { from, to });
+    }, annotations),
+  );
 };
 
 const getTimeBandAnnotations = ({ annotations, categoriesFrequency }) => {
-  return annotations
-    .map((annotation) => {
+  return R.filter(
+    R.isNotNil,
+    R.map((annotation) => {
       const { fromCategoryCode, toCategoryCode } = annotation;
 
       const fromDate = categoriesFrequency.tryParse(fromCategoryCode);
@@ -327,9 +337,9 @@ const getTimeBandAnnotations = ({ annotations, categoriesFrequency }) => {
       // End one half after the to date
       const to = categoriesFrequency.getMiddle(toDate, 1).getTime();
 
-      return { ...annotation, from, to };
-    })
-    .filter(R.isNotNil);
+      return R.mergeRight(annotation, { from, to });
+    }, annotations),
+  );
 };
 
 const createPositionedBandAnnotations = ({
@@ -377,20 +387,27 @@ export const createPositionedAnnotations = ({
 
   // Add an index so that the numbering of the reference symbols
   // is equal in plot and footer.
-  const referencedAnnotations = annotations.filter((annotation) =>
-    annotation.type === annotationTypes.band
-      ? !(
-          annotation.showLabelInline &&
-          chartType !== chartTypes.row &&
-          chartType !== chartTypes.stackedRow
-        )
-      : true,
+  const referencedAnnotations = R.filter(
+    (annotation) =>
+      annotation.type === annotationTypes.band
+        ? !(
+            annotation.showLabelInline &&
+            chartType !== chartTypes.row &&
+            chartType !== chartTypes.stackedRow
+          )
+        : true,
+    annotations,
   );
 
-  const indexedAnnotations = annotations.map((annotation) => ({
-    ...annotation,
-    referenceIndex: referencedAnnotations.indexOf(annotation),
-  }));
+  const indexedAnnotations = R.map(
+    (annotation) =>
+      R.assoc(
+        'referenceIndex',
+        R.findIndex(R.identical(annotation), referencedAnnotations),
+        annotation,
+      ),
+    annotations,
+  );
 
   const groupedAnnotations = R.groupBy(R.prop('type'), indexedAnnotations);
   const bandAnnotations = groupedAnnotations.band;
@@ -486,7 +503,7 @@ export const createAnnotationPlotBands = ({
     fontStyleByTextElementTypes[textElementTypes.source].fontSize[chartSize];
   const fontSizeNumberInline = parseFloat(fontSizePxInline);
 
-  return positionedBandAnnotations.map((annotation) => {
+  return R.map((annotation) => {
     const { label, showLabelInline, from, to } = annotation;
 
     const labelOptions =
@@ -507,5 +524,5 @@ export const createAnnotationPlotBands = ({
       label: labelOptions,
     };
     return plotBand;
-  });
+  }, positionedBandAnnotations);
 };

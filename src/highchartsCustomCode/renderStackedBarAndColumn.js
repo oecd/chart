@@ -10,11 +10,15 @@ export const renderStackedBarAndColumn = ({ chart, disableAnimation }) => {
     return;
   }
 
-  const elements = [];
-
-  elements.push(...renderCategoryGroupOutline(chart, disableAnimation));
-  elements.push(...renderAxisMarkers(chart, disableAnimation));
-  elements.push(...renderHighlightInsets(chart, disableAnimation));
+  const elements = R.reduce(
+    R.concat,
+    [],
+    [
+      renderCategoryGroupOutline(chart, disableAnimation),
+      renderAxisMarkers(chart, disableAnimation),
+      renderHighlightInsets(chart, disableAnimation),
+    ],
+  );
 
   if (chart.oecd_highlightElements) {
     // Clean up old shapes

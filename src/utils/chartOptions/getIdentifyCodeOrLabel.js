@@ -15,7 +15,7 @@ export const getIdentifyCodeOrLabel = (series, categories) => {
     (codeOrLabel, knownType) => `${codeOrLabel}/${knownType}`,
 
     (codeOrLabel, knownType = 'unknown') => {
-      const codeOrLabelLowercase = codeOrLabel.trim().toLowerCase();
+      const codeOrLabelLowercase = R.compose(R.toLower, R.trim)(codeOrLabel);
 
       if (knownType === 'unknown' || knownType === 'series') {
         // Is it a series code?

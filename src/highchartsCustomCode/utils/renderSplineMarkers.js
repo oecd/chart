@@ -1,4 +1,5 @@
 import { TinyColor } from '@ctrl/tinycolor';
+import * as R from 'ramda';
 
 import { AXIS_MARKER_SIZE } from './axisMarkerSize';
 import { fadeIn } from './highlightAnimation';
@@ -54,8 +55,9 @@ const renderSplineMarker = ({
 };
 
 export const renderSplineMarkers = ({ chart, disableAnimation }) => {
-  const relevantSeries = chart.series.filter(
+  const relevantSeries = R.filter(
     ({ type, visible }) => visible && type === 'spline',
+    chart.series,
   );
 
   if (relevantSeries.length === 0) {
@@ -68,7 +70,8 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
 
   const highlightCategoryCodes = customChartOptions.highlightCategoryCodes;
 
-  const baselineAndHighlightCodes = baselineCodes.concat(
+  const baselineAndHighlightCodes = R.concat(
+    baselineCodes,
     highlightCategoryCodes,
   );
 
@@ -122,8 +125,8 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
   // associate the marker with a point for caching
 
   const referencePointByHighlightedCategory = new Map();
-  relevantSeries.forEach((series) => {
-    series.points.forEach((point) => {
+  R.forEach((series) => {
+    R.forEach((point) => {
       // Ignore points without value. They are rendered with an accessibility
       // placeholder.
       if (point.y === null) {
@@ -145,72 +148,74 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
       ) {
         referencePointByHighlightedCategory.set(categoryCode, point);
       }
-    });
-  });
+    }, series.points);
+  }, relevantSeries);
 
   // Enable mix-blend-mode, ignore white background
   chart.seriesGroup.css({ isolation: 'isolate' });
 
-  return baselineAndHighlightCodes
-    .map((code) => {
-      const referencePoint = referencePointByHighlightedCategory.get(code);
-      if (!(referencePoint && typeof referencePoint.plotX === 'number')) {
-        return;
-      }
-      const customPointOptions = referencePoint.options.custom;
-      if (!customPointOptions) {
-        return;
-      }
+  return R.filter(
+    (element) => element !== undefined,
+    R.flatten(
+      R.map((code) => {
+        const referencePoint = referencePointByHighlightedCategory.get(code);
+        if (!(referencePoint && typeof referencePoint.plotX === 'number')) {
+          return;
+        }
+        const customPointOptions = referencePoint.options.custom;
+        if (!customPointOptions) {
+          return;
+        }
 
-      const x = axisLeft + referencePoint.plotX - markerWidth / 2;
+        const x = axisLeft + referencePoint.plotX - markerWidth / 2;
 
-      const { highlightColor } = customPointOptions;
+        const { highlightColor } = customPointOptions;
 
-      return [
-        // Top semi-transparent rect behind the lines and points
-        // spanning the whole plot height
-        renderSplineMarker({
-          chart,
-          cache: PLOT_AREA_MARKERS,
-          referencePoint,
-          attributes: {
-            class: PLOT_AREA_MARKER_CLASS,
-            x,
-            y: chart.plotTop,
-            width: markerWidth,
-            height: chart.plotHeight,
-            stroke: highlightColor,
-            'stroke-width': outlineWidth,
-            fill: new TinyColor(highlightColor)
-              .setAlpha(OUTLINE_FILL_OPACITY)
-              .toRgbString(),
-            'pointer-events': 'none',
-            // Move on top of lines and point dots
-            zIndex: 1,
-          },
-          style: { 'mix-blend-mode': 'color' },
-          disableAnimation,
-        }),
-        // Bottom rect below the x axis line (axis marker)
-        renderSplineMarker({
-          chart,
-          cache: AXIS_MARKERS,
-          referencePoint,
-          attributes: {
-            class: AXIS_MARKER_CLASS,
-            x: x - outlineWidth / 2,
-            y: chart.plotTop + chart.plotHeight + outlineDistance,
-            width: markerWidth + outlineWidth,
-            height: AXIS_MARKER_SIZE,
-            fill: highlightColor,
-            'pointer-events': 'none',
-            // Move below lines and point dots
-            zIndex: -1,
-          },
-          disableAnimation,
-        }),
-      ];
-    })
-    .flat()
-    .filter((element) => element !== undefined);
+        return [
+          // Top semi-transparent rect behind the lines and points
+          // spanning the whole plot height
+          renderSplineMarker({
+            chart,
+            cache: PLOT_AREA_MARKERS,
+            referencePoint,
+            attributes: {
+              class: PLOT_AREA_MARKER_CLASS,
+              x,
+              y: chart.plotTop,
+              width: markerWidth,
+              height: chart.plotHeight,
+              stroke: highlightColor,
+              'stroke-width': outlineWidth,
+              fill: new TinyColor(highlightColor)
+                .setAlpha(OUTLINE_FILL_OPACITY)
+                .toRgbString(),
+              'pointer-events': 'none',
+              // Move on top of lines and point dots
+              zIndex: 1,
+            },
+            style: { 'mix-blend-mode': 'color' },
+            disableAnimation,
+          }),
+          // Bottom rect below the x axis line (axis marker)
+          renderSplineMarker({
+            chart,
+            cache: AXIS_MARKERS,
+            referencePoint,
+            attributes: {
+              class: AXIS_MARKER_CLASS,
+              x: x - outlineWidth / 2,
+              y: chart.plotTop + chart.plotHeight + outlineDistance,
+              width: markerWidth + outlineWidth,
+              height: AXIS_MARKER_SIZE,
+              fill: highlightColor,
+              'pointer-events': 'none',
+              // Move below lines and point dots
+              zIndex: -1,
+            },
+            disableAnimation,
+          }),
+        ];
+      }, baselineAndHighlightCodes),
+    ),
+  );
 };

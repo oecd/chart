@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   animationConfig,
   baselineColor,
@@ -36,41 +37,43 @@ const getHighlightPlotBands = ({
   highlightCodes,
   matchingHighlightColors,
 }) =>
-  categories
-    .map(({ code }, index) => {
-      const categoryCodeLowercase = code.toLowerCase();
-      const isBaseline = baselineCodes.includes(categoryCodeLowercase);
+  R.filter(
+    (plotBand) => plotBand !== undefined,
+    R.flatten(
+      R.map(({ code }, index) => {
+        const categoryCodeLowercase = R.toLower(code);
+        const isBaseline = R.includes(categoryCodeLowercase, baselineCodes);
 
-      const highlightIndex = highlightCodes.indexOf(categoryCodeLowercase);
-      const isHighlighted = highlightIndex !== -1;
+        const highlightIndex = R.indexOf(categoryCodeLowercase, highlightCodes);
+        const isHighlighted = highlightIndex !== -1;
 
-      if (!(isBaseline || isHighlighted)) {
-        return;
-      }
-      const color = isBaseline
-        ? baselineColor
-        : getListItemAtTurningIndex(highlightIndex, matchingHighlightColors);
+        if (!(isBaseline || isHighlighted)) {
+          return;
+        }
+        const color = isBaseline
+          ? baselineColor
+          : getListItemAtTurningIndex(highlightIndex, matchingHighlightColors);
 
-      const from = index - 0.5;
-      const to = from + 1;
-      // Two plot bands are needed to highlight the first segment
-      // because `from: 0` is actually in the middle of the first segment,
-      // on the line on which the points sit, and we cannot set `from: -0.5`
-      if (index === 0) {
-        const from2 = categories.length - 0.5;
-        const to2 = categories.length;
+        const from = index - 0.5;
+        const to = from + 1;
+        // Two plot bands are needed to highlight the first segment
+        // because `from: 0` is actually in the middle of the first segment,
+        // on the line on which the points sit, and we cannot set `from: -0.5`
+        if (index === 0) {
+          const from2 = categories.length - 0.5;
+          const to2 = categories.length;
 
-        const firstHalf = { color, from: from2, to: to2, zIndex: 2 };
+          const firstHalf = { color, from: from2, to: to2, zIndex: 2 };
 
-        const secondHalf = { color, from, to };
-        return [firstHalf, secondHalf];
-      }
+          const secondHalf = { color, from, to };
+          return [firstHalf, secondHalf];
+        }
 
-      const plotBand = { color, from, to };
-      return plotBand;
-    })
-    .flat()
-    .filter((plotBand) => plotBand !== undefined);
+        const plotBand = { color, from, to };
+        return plotBand;
+      }, categories),
+    ),
+  );
 
 export const createOptionsForRadarChart = ({
   data,
@@ -100,7 +103,7 @@ export const createOptionsForRadarChart = ({
   const anySeriesHighlighted = highlightSeriesCodes.length > 0;
 
   const allSeries = mapWithIndex((series, seriesIndex) => {
-    const seriesCodeLowercase = series.code.toLowerCase();
+    const seriesCodeLowercase = R.toLower(series.code);
 
     const seriesColor = (() => {
       const baselineOrHighlightColor = getBaselineOrHighlightColor(
@@ -133,8 +136,8 @@ export const createOptionsForRadarChart = ({
       'white',
     );
 
-    const seriesHighlightIndex = highlightCodes.indexOf(seriesCodeLowercase);
-    const isSeriesBaseline = baselineCodes.includes(seriesCodeLowercase);
+    const seriesHighlightIndex = R.indexOf(seriesCodeLowercase, highlightCodes);
+    const isSeriesBaseline = R.includes(seriesCodeLowercase, baselineCodes);
     const isSeriesHighlighted = seriesHighlightIndex !== -1;
     const seriesMarkerLineColor = isSeriesHighlighted
       ? getListItemAtTurningIndex(
@@ -149,17 +152,18 @@ export const createOptionsForRadarChart = ({
       isHighlighted: isSeriesHighlighted,
     };
 
-    return {
+    return R.when(R.always(isSeriesHighlighted), R.assoc('zIndex', 1), {
       custom: customSeriesOptions,
       name: data.areSeriesDates
         ? seriesFrequency.tryParse(series.label).getTime()
         : series.label,
       data: mapWithIndex((pointData, pointIndex) => {
         const category = R.nth(pointIndex, data.categories);
-        const categoryCodeLowercase = category.code.toLowerCase();
+        const categoryCodeLowercase = R.toLower(category.code);
 
-        const isCategoryHighlighted = highlightCodes.includes(
+        const isCategoryHighlighted = R.includes(
           categoryCodeLowercase,
+          highlightCodes,
         );
 
         const point = createDatapoint(
@@ -167,14 +171,12 @@ export const createOptionsForRadarChart = ({
           categoriesAreDatesOrNumberForDataParsing,
         );
 
-        const correspondingAnnotation = positionedPointAnnotations.find(
-          (annotation) => {
-            return (
-              annotation.categoryCode === categoryCodeLowercase &&
-              annotation.seriesCode === seriesCodeLowercase
-            );
-          },
-        );
+        const correspondingAnnotation = R.find((annotation) => {
+          return (
+            annotation.categoryCode === categoryCodeLowercase &&
+            annotation.seriesCode === seriesCodeLowercase
+          );
+        }, positionedPointAnnotations);
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
@@ -190,8 +192,7 @@ export const createOptionsForRadarChart = ({
           return [x, y];
         })();
 
-        return {
-          ...point,
+        return R.mergeRight(point, {
           marker: {
             radius: isSeriesHighlighted ? HIGHLIGHTED_SYMBOL_RADIUS : null,
             lineWidth: isCategoryHighlighted
@@ -211,7 +212,7 @@ export const createOptionsForRadarChart = ({
                 ),
               }
             : null,
-        };
+        });
       }, series.data),
       type: 'line',
       lineWidth: 2.5,
@@ -238,8 +239,7 @@ export const createOptionsForRadarChart = ({
           '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
         textOutline: 'none',
       },
-      ...(isSeriesHighlighted ? { zIndex: 1 } : null),
-    };
+    });
   }, data.series);
 
   const plotBands = getHighlightPlotBands({
@@ -293,14 +293,18 @@ export const createOptionsForRadarChart = ({
       custom: { isXAxis: true },
       plotBands,
       categories: xAxisCategories,
-      labels: {
-        style: R.dissoc(
-          'lineHeight',
-          fontStyleForTextElement(textElementTypes.legend, chartSize),
+      labels: R.mergeRight(
+        R.mergeRight(
+          {
+            style: R.dissoc(
+              'lineHeight',
+              fontStyleForTextElement(textElementTypes.legend, chartSize),
+            ),
+          },
+          R.prop('xAxisLabels', formatters) || {},
         ),
-        ...R.prop('xAxisLabels', formatters),
-        enabled: !hideXAxisLabels,
-      },
+        { enabled: !hideXAxisLabels },
+      ),
       gridLineColor: '#c2cbd6',
       lineColor: 'transparent',
     },
@@ -311,24 +315,32 @@ export const createOptionsForRadarChart = ({
       },
       gridLineColor: '#c2cbd6',
       lineColor: '#c2cbd6',
-      labels: {
-        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        ...R.prop('yAxisLabels', formatters),
-        enabled: !hideYAxisLabels,
-      },
+      labels: R.mergeRight(
+        R.mergeRight(
+          {
+            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+          },
+          R.prop('yAxisLabels', formatters) || {},
+        ),
+        { enabled: !hideYAxisLabels },
+      ),
     },
 
-    legend: {
-      enabled: !hideLegend,
-      ...R.prop('seriesLabels', formatters),
-      itemDistance: 10,
-      itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
-      align: 'left',
-      symbolWidth: 18,
-      x: -7,
-      verticalAlign: 'top',
-      margin: calcLegendMarginDefault(chartSize),
-    },
+    legend: R.mergeRight(
+      R.mergeRight(
+        { enabled: !hideLegend },
+        R.prop('seriesLabels', formatters) || {},
+      ),
+      {
+        itemDistance: 10,
+        itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
+        align: 'left',
+        symbolWidth: 18,
+        x: -7,
+        verticalAlign: 'top',
+        margin: calcLegendMarginDefault(chartSize),
+      },
+    ),
 
     plotOptions: {
       series: {

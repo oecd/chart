@@ -1,4 +1,5 @@
 import * as R from 'ramda';
+
 import {
   animationConfig,
   baselineColor,
@@ -442,18 +443,22 @@ const geometries = R.pathOr(
   map,
 );
 
-const codesAndNames = geometries.reduce((acc, geometry) => {
-  const iso = geometry.properties['iso-a3'];
-  const name = geometry.properties.name;
-  if (iso && name) {
-    acc.push([iso, name]);
-  }
-  return acc;
-}, []);
+const codesAndNames = R.reduce(
+  (acc, geometry) => {
+    const iso = geometry.properties['iso-a3'];
+    const name = geometry.properties.name;
+    if (iso && name) {
+      return R.append([iso, name], acc);
+    }
+    return acc;
+  },
+  [],
+  geometries,
+);
 
 const mapCodeToName = new Map(codesAndNames);
 const mapUpcaseNameToCode = new Map(
-  codesAndNames.map(([code, name]) => [name.toUpperCase(), code]),
+  R.map(([code, name]) => [R.toUpper(name), code], codesAndNames),
 );
 
 export const createOptionsForMapChart = ({
@@ -480,15 +485,11 @@ export const createOptionsForMapChart = ({
   positionedPointAnnotations,
 }) => {
   const createMapDatapoint = (d) =>
-    mapType === mapTypes.normal.value
-      ? {
-          value: d.value,
-          custom: { ...(d.custom || null), ...(d.metadata || null) },
-        }
-      : {
-          z: d.value,
-          custom: { ...(d.custom || null), ...(d.metadata || null) },
-        };
+    R.assoc(
+      'custom',
+      R.mergeRight(d.custom || {}, d.metadata || {}),
+      mapType === mapTypes.normal.value ? { value: d.value } : { z: d.value },
+    );
 
   const overrideCountriesLabel = (codeLabelMapping) => {
     if (isNilOrEmpty(codeLabelMapping)) {
@@ -546,123 +547,136 @@ export const createOptionsForMapChart = ({
   const series = R.when(
     () => optionalDottedMapLines,
     R.append(optionalDottedMapLines),
-  )([
-    {
-      type: 'map',
-      enableMouseTracking: false,
-      showInLegend: false,
-      allAreas: true,
-      nullColor: '#bbbbbb',
-    },
-    ...mapWithIndex(
-      (s, yIdx) => ({
-        name: data.areSeriesDates
-          ? seriesFrequency.tryParse(s.label).getTime()
-          : s.label,
-        type: mapType === mapTypes.normal.value ? 'map' : 'mapbubble',
-        joinBy: ['iso-a3', 'code'],
-        color: getListItemAtTurningIndex(yIdx, finalColorPalette),
-        ...(mapType !== mapTypes.normal.value
-          ? {
-              minSize: POINT_SIZE,
-              maxSize: mapType === mapTypes.point.value ? POINT_SIZE : '10%',
-            }
-          : null),
+  )(
+    R.concat(
+      [
+        {
+          type: 'map',
+          enableMouseTracking: false,
+          showInLegend: false,
+          allAreas: true,
+          nullColor: '#bbbbbb',
+        },
+      ],
+      mapWithIndex(
+        (s, yIdx) =>
+          R.mergeRight(
+            {
+              name: data.areSeriesDates
+                ? seriesFrequency.tryParse(s.label).getTime()
+                : s.label,
+              type: mapType === mapTypes.normal.value ? 'map' : 'mapbubble',
+              joinBy: ['iso-a3', 'code'],
+              color: getListItemAtTurningIndex(yIdx, finalColorPalette),
+              showInLegend: false,
+              data: reduceWithIndex(
+                (acc, d, xIdx) => {
+                  if (isNilOrEmpty(d)) {
+                    return acc;
+                  }
 
-        showInLegend: false,
+                  const countryCode = R.nth(xIdx, data.categories)?.code;
+                  if (!countryCode) {
+                    return acc;
+                  }
+                  const countryCodeUpcase = R.toUpper(countryCode);
 
-        data: reduceWithIndex(
-          (acc, d, xIdx) => {
-            if (isNilOrEmpty(d)) {
-              return acc;
-            }
+                  // Find an annotation for datapoints
+                  const correspondingAnnotation = R.find(({ categoryCode }) => {
+                    // In maps, the categoryCode cannot be not normalized to a code.
+                    // It contains the raw user input which might be a code or label with mixed case.
+                    const categoryCodeOrLabelUpcase = R.toUpper(categoryCode);
+                    const matchingCode = mapUpcaseNameToCode.get(
+                      categoryCodeOrLabelUpcase,
+                    );
+                    return (
+                      countryCodeUpcase === categoryCodeOrLabelUpcase ||
+                      (matchingCode && countryCodeUpcase === matchingCode)
+                    );
+                  }, positionedPointAnnotations);
 
-            const countryCode = R.nth(xIdx, data.categories)?.code;
-            if (!countryCode) {
-              return acc;
-            }
-            const countryCodeUpcase = countryCode.toUpperCase();
+                  const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-            // Find an annotation for datapoints
-            const correspondingAnnotation = positionedPointAnnotations.find(
-              ({ categoryCode }) => {
-                // In maps, the categoryCode cannot be not normalized to a code.
-                // It contains the raw user input which might be a code or label with mixed case.
-                const categoryCodeOrLabelUpcase = categoryCode.toUpperCase();
-                const matchingCode = mapUpcaseNameToCode.get(
-                  categoryCodeOrLabelUpcase,
-                );
-                return (
-                  countryCodeUpcase === categoryCodeOrLabelUpcase ||
-                  (matchingCode && countryCodeUpcase === matchingCode)
-                );
-              },
-            );
+                  const offset =
+                    mapType === mapTypes.normal.value ? 0 : POINT_SIZE;
 
-            const hasAnnotation = R.isNotNil(correspondingAnnotation);
+                  const annotationDataLabelOptions = hasAnnotation
+                    ? {
+                        enabled: true,
+                        useHTML: true,
+                        allowOverlap: true,
+                        format: referenceSymbolFor(
+                          correspondingAnnotation.referenceIndex,
+                        ),
+                        distance: 0,
+                        x: offset,
+                        y: offset,
+                      }
+                    : null;
 
-            const offset = mapType === mapTypes.normal.value ? 0 : POINT_SIZE;
+                  // For baseline and highlighting, take label from the TopoJSON into account
+                  const label = mapCodeToName.get(countryCodeUpcase);
+                  const labelUpcase = label ? R.toUpper(label) : null;
 
-            const annotationDataLabelOptions = hasAnnotation
-              ? {
-                  enabled: true,
-                  useHTML: true,
-                  allowOverlap: true,
-                  format: referenceSymbolFor(
-                    correspondingAnnotation.referenceIndex,
-                  ),
-                  distance: 0,
-                  x: offset,
-                  y: offset,
-                }
-              : null;
+                  const baselineOrHighlightColor = (() => {
+                    if (
+                      // Is the code baseline?
+                      R.includes(countryCodeUpcase, baselineUpcase) ||
+                      // Is the label from our Topology baseline?
+                      (labelUpcase && R.includes(labelUpcase, baselineUpcase))
+                    ) {
+                      return baselineColor;
+                    }
+                    // Is the code highlighted?
+                    let highlightIndex = R.indexOf(
+                      countryCodeUpcase,
+                      highlightUpcase,
+                    );
+                    // Is the label from our Topology highlighted?
+                    if (highlightIndex === -1 && labelUpcase) {
+                      highlightIndex = R.indexOf(labelUpcase, highlightUpcase);
+                    }
+                    return highlightIndex === -1
+                      ? null
+                      : getListItemAtTurningIndex(
+                          highlightIndex,
+                          matchingHighlightColors,
+                        );
+                  })();
 
-            // For baseline and highlighting, take label from the TopoJSON into account
-            const label = mapCodeToName.get(countryCodeUpcase);
-            const labelUpcase = label ? label.toUpperCase() : null;
-
-            const baselineOrHighlightColor = (() => {
-              if (
-                // Is the code baseline?
-                baselineUpcase.includes(countryCodeUpcase) ||
-                // Is the label from our Topology baseline?
-                (labelUpcase && baselineUpcase.includes(labelUpcase))
-              ) {
-                return baselineColor;
-              }
-              // Is the code highlighted?
-              let highlightIndex = highlightUpcase.indexOf(countryCodeUpcase);
-              // Is the label from our Topology highlighted?
-              if (highlightIndex === -1 && labelUpcase) {
-                highlightIndex = highlightUpcase.indexOf(labelUpcase);
-              }
-              return highlightIndex === -1
-                ? null
-                : getListItemAtTurningIndex(
-                    highlightIndex,
-                    matchingHighlightColors,
+                  const datapoint = R.assoc(
+                    'code',
+                    countryCode,
+                    createMapDatapoint(d, mapType),
                   );
-            })();
-
-            return R.append(
-              {
-                code: countryCode,
-                ...createMapDatapoint(d, mapType),
-                dataLabels: annotationDataLabelOptions,
-                ...(baselineOrHighlightColor
-                  ? { color: baselineOrHighlightColor }
-                  : null),
-              },
-              acc,
-            );
-          },
-          [],
-          s.data,
-        ),
-      }),
-      data.series,
+                  return R.append(
+                    R.mergeRight(
+                      R.mergeRight(datapoint, {
+                        dataLabels: annotationDataLabelOptions,
+                      }),
+                      baselineOrHighlightColor
+                        ? { color: baselineOrHighlightColor }
+                        : {},
+                    ),
+                    acc,
+                  );
+                },
+                [],
+                s.data,
+              ),
+            },
+            mapType !== mapTypes.normal.value
+              ? {
+                  minSize: POINT_SIZE,
+                  maxSize:
+                    mapType === mapTypes.point.value ? POINT_SIZE : '10%',
+                }
+              : {},
+          ),
+        data.series,
+      ),
     ),
-  ]);
+  );
 
   return {
     chart: {

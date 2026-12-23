@@ -6,11 +6,13 @@ export const parseCategories = (
   categoriesFrequency,
 ) =>
   R.map(
-    (category) => ({
-      ...category,
-      parsedLabel: areCategoriesDates
-        ? categoriesFrequency.tryParse(category.label).getTime()
-        : category.label,
-    }),
+    (category) =>
+      R.assoc(
+        'parsedLabel',
+        areCategoriesDates
+          ? categoriesFrequency.tryParse(category.label).getTime()
+          : category.label,
+        category,
+      ),
     categories,
   );

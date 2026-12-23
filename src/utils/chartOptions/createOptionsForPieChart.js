@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   animationConfig,
   chartSizes,
@@ -51,7 +52,7 @@ export const createOptionsForPieChart = ({
         : series.label,
       data: mapWithIndex((pointData, pointIndex) => {
         const category = R.nth(pointIndex, data.categories);
-        const categoryCodeLowercase = category.code.toLowerCase();
+        const categoryCodeLowercase = R.toLower(category.code);
 
         const pointColor = (() => {
           const baselineOrHighLightColor = getBaselineOrHighlightColor(
@@ -84,53 +85,60 @@ export const createOptionsForPieChart = ({
           categoriesAreDatesOrNumberForDataParsing,
         );
 
-        const correspondingAnnotation = positionedPointAnnotations.find(
-          (annotation) => {
-            return annotation.categoryCode === categoryCodeLowercase;
-          },
-        );
+        const correspondingAnnotation = R.find((annotation) => {
+          return annotation.categoryCode === categoryCodeLowercase;
+        }, positionedPointAnnotations);
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const customPointOptions = {
-          ...dataPoint.custom,
+        const customPointOptions = R.mergeRight(dataPoint.custom, {
           categoryCodeLowercase,
-          isHighlighted: highlightCodes.includes(categoryCodeLowercase),
-          isBaseline: baselineCodes.includes(categoryCodeLowercase),
+          isHighlighted: R.includes(categoryCodeLowercase, highlightCodes),
+          isBaseline: R.includes(categoryCodeLowercase, baselineCodes),
           hasAnnotation: R.isNotNil(correspondingAnnotation),
-        };
+        });
 
-        return {
-          name: data.areCategoriesDates
-            ? categoriesFrequency.tryParse(category.label).getTime()
-            : category.label,
-          ...dataPoint,
-          color: pointColor,
-          custom: customPointOptions,
-          dataLabels: [
+        return R.mergeRight(
+          R.mergeRight(
             {
-              enabled: !hideXAxisLabels,
-              ...R.prop('xAxisLabels', formatters),
-              style: R.dissoc(
-                'lineHeight',
-                fontStyleForTextElement(textElementTypes.legend, chartSize),
-              ),
+              name: data.areCategoriesDates
+                ? categoriesFrequency.tryParse(category.label).getTime()
+                : category.label,
             },
-            hasAnnotation && chartSize !== chartSizes.small
-              ? {
-                  enabled: true,
-                  useHTML: true,
-                  distance: '-50%',
-                  allowOverlap: true,
-                  verticalAlign: 'middle',
-                  align: 'left',
-                  format: referenceSymbolFor(
-                    correspondingAnnotation.referenceIndex,
+            dataPoint,
+          ),
+          {
+            color: pointColor,
+            custom: customPointOptions,
+            dataLabels: [
+              R.mergeRight(
+                R.mergeRight(
+                  { enabled: !hideXAxisLabels },
+                  R.prop('xAxisLabels', formatters) || {},
+                ),
+                {
+                  style: R.dissoc(
+                    'lineHeight',
+                    fontStyleForTextElement(textElementTypes.legend, chartSize),
                   ),
-                }
-              : null,
-          ],
-        };
+                },
+              ),
+              hasAnnotation && chartSize !== chartSizes.small
+                ? {
+                    enabled: true,
+                    useHTML: true,
+                    distance: '-50%',
+                    allowOverlap: true,
+                    verticalAlign: 'middle',
+                    align: 'left',
+                    format: referenceSymbolFor(
+                      correspondingAnnotation.referenceIndex,
+                    ),
+                  }
+                : null,
+            ],
+          },
+        );
       }, series.data),
     }),
     R.isEmpty(data.series) ? [] : [R.head(data.series)],
@@ -150,8 +158,7 @@ export const createOptionsForPieChart = ({
         : undefined,
     },
 
-    legend: {
-      ...R.prop('seriesLabels', formatters),
+    legend: R.mergeRight(R.prop('seriesLabels', formatters) || {}, {
       itemDistance: 10,
       itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
       align: 'left',
@@ -159,7 +166,7 @@ export const createOptionsForPieChart = ({
       x: -7,
       verticalAlign: 'top',
       margin: calcLegendMarginDefault(chartSize),
-    },
+    }),
 
     plotOptions: {
       series: {

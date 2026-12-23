@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   baselineColor,
   chartTypes,
@@ -42,7 +43,7 @@ export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
       return;
     }
 
-    const categoryCodeLowercase = category.code.toLowerCase();
+    const categoryCodeLowercase = R.toLower(category.code);
 
     const isCategoryBaseline = customChartOptions.baselineCodes.includes(
       categoryCodeLowercase,

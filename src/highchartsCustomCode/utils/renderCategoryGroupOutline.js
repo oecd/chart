@@ -1,4 +1,5 @@
 import { TinyColor } from '@ctrl/tinycolor';
+import * as R from 'ramda';
 
 import { baselineColor, NO_ELEMENTS } from '../../constants/chart';
 import {
@@ -34,8 +35,9 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
 
   const highlightColors = customChartOptions.highlightColors;
 
-  const relevantSeries = chart.series.filter(
+  const relevantSeries = R.filter(
     ({ visible, type }) => visible && (type === 'bar' || type === 'column'),
+    chart.series,
   );
   const firstSeries = relevantSeries[0];
   if (!firstSeries) {
@@ -49,7 +51,7 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
 
   const pointsByCategory = groupPointsByCategory(
     relevantSeries,
-    baselineCodes.concat(highlightCategoryCodes),
+    R.concat(baselineCodes, highlightCategoryCodes),
   );
   const boundingRects = getBoundingRectsByCategory(pointsByCategory);
 
@@ -60,7 +62,7 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
   }
 
   // Draw a rectangle around the bounding box of all points of a category
-  const elements = Array.from(boundingRects).map(([category, { x1, x2 }]) => {
+  const elements = R.map(([category, { x1, x2 }]) => {
     let rect = rectByCategory.get(category);
     if (!(rect && rect.element)) {
       rect = chart.renderer
@@ -79,8 +81,8 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
     const outlineGap = getOutlineGap(chart.plotWidth);
     const outlineDistance = outlineGap + outlineWidth / 2;
 
-    const isBaseline = baselineCodes.includes(category);
-    const highlightIndex = highlightCodes.indexOf(category);
+    const isBaseline = R.includes(category, baselineCodes);
+    const highlightIndex = R.indexOf(category, highlightCodes);
     const color = isBaseline ? baselineColor : highlightColors[highlightIndex];
 
     rect.attr({
@@ -98,7 +100,7 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
     });
 
     return rect;
-  });
+  }, Array.from(boundingRects));
 
   return elements;
 };

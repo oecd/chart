@@ -1,5 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 import * as R from 'ramda';
+
 import {
   animationConfig,
   baselineColor,
@@ -71,9 +72,9 @@ export const createOptionsForLineChart = ({
   );
 
   const allSeries = mapWithIndex((series, seriesIndex) => {
-    const seriesCodeLowercase = series.code.toLowerCase();
-    const isSeriesBaseline = baselineCodes.includes(seriesCodeLowercase);
-    const seriesHighlightIndex = highlightCodes.indexOf(seriesCodeLowercase);
+    const seriesCodeLowercase = R.toLower(series.code);
+    const isSeriesBaseline = R.includes(seriesCodeLowercase, baselineCodes);
+    const seriesHighlightIndex = R.indexOf(seriesCodeLowercase, highlightCodes);
     const isSeriesHighlighted = seriesHighlightIndex !== -1;
 
     const seriesColor = (() => {
@@ -125,26 +126,28 @@ export const createOptionsForLineChart = ({
       isHighlighted: isSeriesHighlighted,
     };
 
-    return {
+    return R.when(R.always(isSeriesHighlighted), R.assoc('zIndex', 1), {
       custom: customSeriesOptions,
       name: data.areSeriesDates
         ? seriesFrequency.tryParse(series.label).getTime()
         : series.label,
       data: mapWithIndex((pointData, pointIndex) => {
         const category = R.nth(pointIndex, data.categories);
-        const categoryCodeLowercase = category.code.toLowerCase();
+        const categoryCodeLowercase = R.toLower(category.code);
 
         const dataPoint = createDatapoint(
           pointData,
           categoriesAreDatesOrNumberForDataParsing,
         );
 
-        const isCategoryBaseline = baselineCodes.includes(
+        const isCategoryBaseline = R.includes(
           categoryCodeLowercase,
+          baselineCodes,
         );
 
-        const categoryHighlightIndex = highlightCodes.indexOf(
+        const categoryHighlightIndex = R.indexOf(
           categoryCodeLowercase,
+          highlightCodes,
         );
         const isCategoryHighlighted = categoryHighlightIndex !== -1;
 
@@ -175,19 +178,16 @@ export const createOptionsForLineChart = ({
               )
             : null;
 
-        const correspondingAnnotation = positionedPointAnnotations.find(
-          (annotation) => {
-            return (
-              annotation.categoryCode === categoryCodeLowercase &&
-              annotation.seriesCode === seriesCodeLowercase
-            );
-          },
-        );
+        const correspondingAnnotation = R.find((annotation) => {
+          return (
+            annotation.categoryCode === categoryCodeLowercase &&
+            annotation.seriesCode === seriesCodeLowercase
+          );
+        }, positionedPointAnnotations);
 
         const hasAnnotation = R.isNotNil(correspondingAnnotation);
 
-        const customPointOptions = {
-          ...dataPoint.custom,
+        const customPointOptions = R.mergeRight(dataPoint.custom, {
           // For time scales, `point.category` contains timestamps,
           // so we pass the original code here.
           categoryCodeLowercase,
@@ -198,10 +198,9 @@ export const createOptionsForLineChart = ({
           isSeriesHighlighted,
           isCategoryHighlighted,
           highlightColor,
-        };
+        });
 
-        return {
-          ...dataPoint,
+        return R.mergeRight(dataPoint, {
           /** Custom options used by the highlight render callbacks */
           custom: customPointOptions,
           color: highlightColor,
@@ -210,21 +209,27 @@ export const createOptionsForLineChart = ({
             pointIndex === lastDataPointWithDataIndex &&
             lastDataPointWithDataIndex !== -1
               ? // Show inline label on last data point
-                {
-                  enabled: true,
-                  align: 'left',
-                  verticalAlign: 'middle',
-                  x: 10,
-                  y: 5,
-                  crop: false,
-                  overflow: 'allow',
-                  allowOverlap: true,
-                  ...R.prop('dataLabelForInlineLabels', formatters),
-                  style: fontStyleForTextElement(
-                    textElementTypes.legend,
-                    chartSize,
+                R.mergeRight(
+                  R.mergeRight(
+                    {
+                      enabled: true,
+                      align: 'left',
+                      verticalAlign: 'middle',
+                      x: 10,
+                      y: 5,
+                      crop: false,
+                      overflow: 'allow',
+                      allowOverlap: true,
+                    },
+                    R.prop('dataLabelForInlineLabels', formatters) || {},
                   ),
-                }
+                  {
+                    style: fontStyleForTextElement(
+                      textElementTypes.legend,
+                      chartSize,
+                    ),
+                  },
+                )
               : null,
             hasAnnotation
               ? {
@@ -248,7 +253,7 @@ export const createOptionsForLineChart = ({
             lineColor,
             fillColor: highlightColor,
           },
-        };
+        });
       }, series.data),
       type: 'spline',
       lineWidth: 2.5,
@@ -269,50 +274,67 @@ export const createOptionsForLineChart = ({
       },
       color: seriesColor,
 
-      dataLabels: {
-        ...R.prop('dataLabels', formatters),
-        enabled: false,
-        style: {
-          ...fontStyleForTextElement(textElementTypes.legend, chartSize),
-          color: dataLabelColor,
-          textShadow:
-            '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
-          textOutline: 'none',
+      dataLabels: R.mergeRight(
+        R.mergeRight(R.prop('dataLabels', formatters) || {}, {
+          enabled: false,
+        }),
+        {
+          style: R.mergeRight(
+            fontStyleForTextElement(textElementTypes.legend, chartSize),
+            {
+              color: dataLabelColor,
+              textShadow:
+                '0px -1px 3px white, 1px 0px 3px white, 0px 1px 3px white, -1px 0px 3px white, -1px -1px 3px white, 1px -1px 3px white, 1px 1px 3px white, -1px 1px 3px white',
+              textOutline: 'none',
+            },
+          ),
         },
-      },
-      ...(isSeriesHighlighted ? { zIndex: 1 } : null),
-    };
+      ),
+    });
   }, data.series);
 
   const legend = R.ifElse(
     () => inlineLabels,
     // legend is enabled but hidden so that Highcharts reserves the space needed for last data points data label (hack)
-    () => ({
-      enabled: true,
-      ...R.prop('seriesLabels', formatters),
-      margin: calcLegendMarginInlineLabels(chartSize),
-      symbolWidth: 0,
-      layout: 'vertical',
-      align: 'right',
-      verticalAlign: 'middle',
-      itemStyle: {
-        visibility: 'hidden',
-        ...fontStyleForTextElement(textElementTypes.legend, chartSize),
-      },
-    }),
-    () => ({
-      enabled: !hideLegend,
-      ...R.prop('seriesLabels', formatters),
-      itemDistance: 10,
-      itemStyle: fontStyleForTextElement(textElementTypes.legend, chartSize),
-      align: 'left',
-      symbolWidth: 18,
-      x: -7,
-      verticalAlign: 'top',
-      margin:
-        calcLegendMarginDefault(chartSize) +
-        (showAnnotationLabelsInline ? 15 : 0),
-    }),
+    () =>
+      R.mergeRight(
+        R.mergeRight(
+          { enabled: true },
+          R.prop('seriesLabels', formatters) || {},
+        ),
+        {
+          margin: calcLegendMarginInlineLabels(chartSize),
+          symbolWidth: 0,
+          layout: 'vertical',
+          align: 'right',
+          verticalAlign: 'middle',
+          itemStyle: R.mergeRight(
+            { visibility: 'hidden' },
+            fontStyleForTextElement(textElementTypes.legend, chartSize),
+          ),
+        },
+      ),
+    () =>
+      R.mergeRight(
+        R.mergeRight(
+          { enabled: !hideLegend },
+          R.prop('seriesLabels', formatters) || {},
+        ),
+        {
+          itemDistance: 10,
+          itemStyle: fontStyleForTextElement(
+            textElementTypes.legend,
+            chartSize,
+          ),
+          align: 'left',
+          symbolWidth: 18,
+          x: -7,
+          verticalAlign: 'top',
+          margin:
+            calcLegendMarginDefault(chartSize) +
+            (showAnnotationLabelsInline ? 15 : 0),
+        },
+      ),
   )();
 
   const calcXAxisLayout = () => {
@@ -338,7 +360,7 @@ export const createOptionsForLineChart = ({
     highlightCodes,
     baselineCodes,
     highlightCategoryCodes,
-    categories: data.categories.map((category) => category.code.toLowerCase()),
+    categories: R.map((category) => R.toLower(category.code), data.categories),
     parsedCategories,
     areCategoriesDates: data.areCategoriesDates,
   };
@@ -389,24 +411,32 @@ export const createOptionsForLineChart = ({
 
     colors: [R.head(colorPalette)],
 
-    xAxis: {
-      custom: { isXAxis: true },
-      categories: xAxisCategories,
-      ...(categoriesAreDatesOrNumberForDataParsing && data.areCategoriesDates
-        ? { type: 'datetime' }
-        : null),
-      labels: {
-        style: R.dissoc('lineHeight', labelStyle),
-        autoRotation: [-90, -45, 0],
-        ...R.prop('xAxisLabels', formatters),
-        ...(hideXAxisLabels ? { enabled: false } : null),
+    xAxis: R.mergeRight(
+      {
+        custom: { isXAxis: true },
+        categories: xAxisCategories,
+        labels: R.mergeRight(
+          R.mergeRight(
+            {
+              style: R.dissoc('lineHeight', labelStyle),
+              autoRotation: [-90, -45, 0],
+            },
+            R.prop('xAxisLabels', formatters) || {},
+          ),
+          hideXAxisLabels ? { enabled: false } : {},
+        ),
+        gridLineColor: '#c2cbd6',
+        lineColor: 'transparent',
+        tickWidth: 0,
+        plotBands,
       },
-      gridLineColor: '#c2cbd6',
-      lineColor: 'transparent',
-      ...calcXAxisLayout(),
-      tickWidth: 0,
-      plotBands,
-    },
+      R.mergeRight(
+        categoriesAreDatesOrNumberForDataParsing && data.areCategoriesDates
+          ? { type: 'datetime' }
+          : {},
+        calcXAxisLayout(),
+      ),
+    ),
 
     yAxis: {
       title: {
@@ -415,14 +445,20 @@ export const createOptionsForLineChart = ({
       startOnTick: false,
       gridLineColor: '#c2cbd6',
       lineColor: '#c2cbd6',
-      labels: {
-        style: fontStyleForTextElement(textElementTypes.legend, chartSize),
-        ...R.prop('yAxisLabels', formatters),
-        enabled: !hideYAxisLabels,
-        align: 'left',
-        x: 0,
-        y: -4,
-      },
+      labels: R.mergeRight(
+        R.mergeRight(
+          {
+            style: fontStyleForTextElement(textElementTypes.legend, chartSize),
+          },
+          R.prop('yAxisLabels', formatters) || {},
+        ),
+        {
+          enabled: !hideYAxisLabels,
+          align: 'left',
+          x: 0,
+          y: -4,
+        },
+      ),
     },
 
     legend,
