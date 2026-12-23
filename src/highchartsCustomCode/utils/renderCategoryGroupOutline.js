@@ -1,6 +1,6 @@
 import { TinyColor } from '@ctrl/tinycolor';
 
-import { baselineColor } from '../../constants/chart';
+import { baselineColor, NO_ELEMENTS } from '../../constants/chart';
 import {
   getBoundingRectsByCategory,
   groupPointsByCategory,
@@ -11,7 +11,6 @@ import {
   getOutlineWidth,
   OUTLINE_FILL_OPACITY,
 } from './highlightOutline';
-import { NO_ELEMENTS } from './noElements';
 
 const RECTS_BY_CATEGORY_BY_CHART = new WeakMap();
 

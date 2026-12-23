@@ -7,7 +7,7 @@ import {
   getOutlineWidth,
   OUTLINE_FILL_OPACITY,
 } from './highlightOutline';
-import { NO_ELEMENTS } from './noElements';
+import { NO_ELEMENTS } from '../../constants/chart';
 
 /** The marker width starts at this percent value of the category width */
 const MARKER_PERCENT_WIDTH = 0.62;

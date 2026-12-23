@@ -23,9 +23,9 @@ import {
   fontStyleForTextElement,
 } from './stylingUtil';
 import {
-  referenceSymbolDiameter,
+  referenceDiameter,
   referenceSymbolFor,
-} from './chartOptions/referenceSymbolStyles';
+} from './chartOptions/annotationUtil';
 import map from './world-highres-custom-topo.json';
 
 const dottedBorderNames = {
@@ -434,7 +434,7 @@ const createMapDataClasses = (
   );
 };
 
-const POINT_SIZE = referenceSymbolDiameter / 2;
+const POINT_SIZE = referenceDiameter / 2;
 
 const geometries = R.pathOr(
   [],

@@ -35,9 +35,9 @@ import { createOptionsForRadarChart } from './createOptionsForRadarChart';
 import { createOptionsForSankeyChart } from './createOptionsForSankeyChart';
 import { createOptionsForScatterChart } from './createOptionsForScatterChart';
 import { createOptionsForStackedChart } from './createOptionsForStackedChart';
-import { createPositionedAnnotations } from './createPositionedAnnotations';
 import { getBaselineAndHighlightCodes } from './getBaselineAndHighlightCodes';
 import { getSmallerPalette } from './getSmallerPalette';
+import { createPositionedAnnotations } from './annotationUtil';
 
 const createChartOptionsFunc =
   (createOptionsFuncForChartType) =>

@@ -1,7 +1,6 @@
-import { baselineColor } from '../../constants/chart';
+import { baselineColor, NO_ELEMENTS } from '../../constants/chart';
 import { fadeIn } from './highlightAnimation';
 import { getOutlineGap, getOutlineWidth } from './highlightOutline';
-import { NO_ELEMENTS } from './noElements';
 
 const OUTLINE_RECTS = new WeakMap();
 

@@ -1,6 +1,6 @@
 import * as R from 'ramda';
 
-import { baselineColor } from '../../constants/chart';
+import { baselineColor, NO_ELEMENTS } from '../../constants/chart';
 import { AXIS_MARKER_SIZE } from './axisMarkerSize';
 import {
   getBoundingRectsByCategory,
@@ -8,7 +8,6 @@ import {
 } from './getBoundingRectsByCategory';
 import { fadeIn } from './highlightAnimation';
 import { getOutlineGap, getOutlineWidth } from './highlightOutline';
-import { NO_ELEMENTS } from './noElements';
 
 const DISTANCE = 1.5;
 const AXIS_MARKER_CLASS = 'oecd-axisMarker';

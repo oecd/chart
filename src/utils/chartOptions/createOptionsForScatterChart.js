@@ -18,9 +18,11 @@ import {
   calcMarginTopDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { createAnnotationPlotBands } from './createAnnotationPlotBands';
 import { parseCategories } from './parseCategories';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+import {
+  createAnnotationPlotBands,
+  referenceSymbolFor,
+} from './annotationUtil';
 
 // Symbol sizes
 const RADIUS = 6;

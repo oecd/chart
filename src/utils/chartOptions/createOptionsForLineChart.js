@@ -21,11 +21,13 @@ import {
   calcMarginTopDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { createAnnotationPlotBands } from './createAnnotationPlotBands';
 import { createDatapoint } from './createDataPoint';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+import {
+  createAnnotationPlotBands,
+  referenceSymbolFor,
+} from './annotationUtil';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;

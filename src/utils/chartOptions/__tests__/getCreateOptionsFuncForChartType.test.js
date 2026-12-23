@@ -8,7 +8,7 @@ import {
   nonHighlightedOpacity,
 } from '../../../constants/chart';
 import { getCreateOptionsFuncForChartType } from '../getCreateOptionsFuncForChartType';
-import { processAnnotations } from '../processAnnotations';
+import { processAnnotations } from '../annotationUtil';
 
 const data = {
   categories: R.map(

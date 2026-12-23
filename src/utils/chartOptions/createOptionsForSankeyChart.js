@@ -16,7 +16,7 @@ import {
   rejectInvalidFromToPoints,
 } from '../sankeyUtil';
 import { calcMarginTopDefault, fontStyleForTextElement } from '../stylingUtil';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './annotationUtil';
 
 export const createOptionsForSankeyChart = ({
   data,

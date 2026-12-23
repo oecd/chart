@@ -24,7 +24,7 @@ import {
 } from '../stylingUtil';
 import { highlightSymbols } from './highlightSymbols';
 import { parseCategories } from './parseCategories';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './annotationUtil';
 
 const SYMBOL_RADIUS = 3;
 const HIGHLIGHTED_SYMBOL_RADIUS = 3.5;

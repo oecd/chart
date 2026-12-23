@@ -18,13 +18,13 @@ import {
   calcYAxisCoordinatesForBarAndStacked,
   fontStyleForTextElement,
 } from '../stylingUtil';
+import { parseCategories } from './parseCategories';
 import {
   createAnnotationPlotBands,
   referenceGap,
   referenceOuterSize,
-} from './createAnnotationPlotBands';
-import { parseCategories } from './parseCategories';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+  referenceSymbolFor,
+} from './annotationUtil';
 
 export const createOptionsForBarChart = ({
   chartType,

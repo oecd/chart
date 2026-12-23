@@ -150,3 +150,5 @@ export const annotationTypes = {
   band: 'band',
   point: 'point',
 };
+
+export const NO_ELEMENTS = Object.freeze([]);

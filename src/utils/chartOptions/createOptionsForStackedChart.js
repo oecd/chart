@@ -18,14 +18,14 @@ import {
   calcYAxisCoordinatesForBarAndStacked,
   fontStyleForTextElement,
 } from '../stylingUtil';
+import { createDatapoint } from './createDataPoint';
+import { parseCategories } from './parseCategories';
 import {
   createAnnotationPlotBands,
   referenceGap,
   referenceOuterSize,
-} from './createAnnotationPlotBands';
-import { createDatapoint } from './createDataPoint';
-import { parseCategories } from './parseCategories';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+  referenceSymbolFor,
+} from './annotationUtil';
 
 const createStackedDatapoints = ({
   data,

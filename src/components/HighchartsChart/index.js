@@ -32,10 +32,12 @@ import { textElementTypes } from '../../constants/styling';
 import ChartSizeContext from '../../contexts/ChartSizeContext';
 import customizeHighcharts from '../../highchartsCustomCode/customizeHighcharts';
 import useMemoForArrayOrObject from '../../hook/useMemoForArrayOrObject';
-import { createAnnotationFooter } from '../../utils/chartOptions/createAnnotationFooter';
 import { deepMergeUserOptionsWithDefaultOptions } from '../../utils/chartOptions/deepMergeUserOptionsWithDefaultOptions';
 import { getCreateOptionsFuncForChartType } from '../../utils/chartOptions/getCreateOptionsFuncForChartType';
-import { processAnnotations } from '../../utils/chartOptions/processAnnotations';
+import {
+  processAnnotations,
+  createAnnotationFooter,
+} from '../../utils/chartOptions/annotationUtil';
 import {
   createFooter,
   doesStringContainVar,

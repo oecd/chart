@@ -18,7 +18,7 @@ import {
   calcLegendMarginDefault,
   fontStyleForTextElement,
 } from '../stylingUtil';
-import { referenceSymbolFor } from './referenceSymbolStyles';
+import { referenceSymbolFor } from './annotationUtil';
 
 export const createOptionsForPieChart = ({
   data,
