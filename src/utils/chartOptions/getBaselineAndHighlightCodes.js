@@ -30,7 +30,9 @@ export const getBaselineAndHighlightCodes = (data, baseline, highlight) => {
   highlight.forEach((codeOrLabel) => {
     const result = identify(codeOrLabel);
 
-    if (!result) return;
+    if (!result) {
+      return;
+    }
     const { type, code } = result;
 
     if (type === 'series') {

@@ -68,8 +68,9 @@ export const createOptionsForPieChart = ({
             fixedColorIndexBySeries,
           });
 
-          if (!anyCategoryHighlighted && !baselineOrHighLightColor)
+          if (!anyCategoryHighlighted && !baselineOrHighLightColor) {
             return seriesColor;
+          }
 
           const mutedColor = new TinyColor(seriesColor)
             .setAlpha(nonHighlightedOpacity)

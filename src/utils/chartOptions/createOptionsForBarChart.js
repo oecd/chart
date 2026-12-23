@@ -259,7 +259,9 @@ export const createOptionsForBarChart = ({
       const isSeriesHighlighted = seriesHighlightIndex !== -1;
 
       const seriesColor = (() => {
-        if (isSeriesBaseline) return baselineColor;
+        if (isSeriesBaseline) {
+          return baselineColor;
+        }
         if (isSeriesHighlighted) {
           return getListItemAtTurningIndex(
             seriesHighlightIndex,

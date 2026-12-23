@@ -44,7 +44,9 @@ const getHighlightPlotBands = ({
       const highlightIndex = highlightCodes.indexOf(categoryCodeLowercase);
       const isHighlighted = highlightIndex !== -1;
 
-      if (!(isBaseline || isHighlighted)) return;
+      if (!(isBaseline || isHighlighted)) {
+        return;
+      }
       const color = isBaseline
         ? baselineColor
         : getListItemAtTurningIndex(highlightIndex, matchingHighlightColors);

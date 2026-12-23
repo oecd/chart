@@ -107,7 +107,9 @@ const renderCategoryGroupAxisMarkers = ({
   const highlightCategoryCodes = customChartOptions.highlightCategoryCodes;
 
   const firstSeries = relevantSeries[0];
-  if (!firstSeries) return NO_ELEMENTS;
+  if (!firstSeries) {
+    return NO_ELEMENTS;
+  }
 
   // Get the transforms from the series <g>
   const seriesTransform = firstSeries.group.element.getAttribute('transform');
@@ -122,11 +124,15 @@ const renderCategoryGroupAxisMarkers = ({
   return Array.from(pointsByCategory)
     .map(([category, points]) => {
       const boundingRect = boundingRectsByCategory.get(category);
-      if (!boundingRect) return;
+      if (!boundingRect) {
+        return;
+      }
 
       const firstPoint = points[0];
       const customPointOptions = firstPoint.options.custom;
-      if (!customPointOptions) return;
+      if (!customPointOptions) {
+        return;
+      }
 
       const {
         isCategoryBaseline,
@@ -152,7 +158,9 @@ const renderCategoryGroupAxisMarkers = ({
         // Apply series transformation to move the marker into the right place.
         transform: seriesTransform,
       });
-      if (!attributes) return;
+      if (!attributes) {
+        return;
+      }
 
       return renderAxisMarkerRect({
         chart,
@@ -180,7 +188,9 @@ const renderNormalAxisMarkers = ({
 
       // In scatter plot, only render the marker once for the first point
       // (all points have the same x position)
-      if (seriesType === 'scatter' && index > 0) return;
+      if (seriesType === 'scatter' && index > 0) {
+        return;
+      }
 
       // Create <g> for the axis markers of this series
       let group = AXIS_MARKER_GROUPS.get(series);
@@ -203,7 +213,9 @@ const renderNormalAxisMarkers = ({
 
       const elements = series.points.map((point) => {
         const customPointOptions = point.options.custom;
-        if (!customPointOptions) return;
+        if (!customPointOptions) {
+          return;
+        }
 
         const isCategoryBaseline = customPointOptions.isCategoryBaseline;
 
@@ -212,7 +224,9 @@ const renderNormalAxisMarkers = ({
           isCategoryBaseline || isCategoryHighlighted;
 
         // Any existing axis marker will be destroyed automatically
-        if (!isCategoryBaselineOrHighlighted) return;
+        if (!isCategoryBaselineOrHighlighted) {
+          return;
+        }
 
         const color = isCategoryBaseline
           ? baselineColor
@@ -242,7 +256,9 @@ const renderNormalAxisMarkers = ({
           width,
           color,
         });
-        if (!attributes) return;
+        if (!attributes) {
+          return;
+        }
 
         return renderAxisMarkerRect({
           chart,
@@ -267,7 +283,9 @@ export const renderAxisMarkers = (chart, disableAnimation) => {
       visible && (type === 'bar' || type === 'column' || type === 'scatter'),
   );
 
-  if (relevantSeries.length === 0) return NO_ELEMENTS;
+  if (relevantSeries.length === 0) {
+    return NO_ELEMENTS;
+  }
 
   const isCategoryGroupHighlighted =
     chart.options.custom.isCategoryGroupHighlighted;

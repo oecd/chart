@@ -6,7 +6,9 @@ import { renderHighlightInsets } from './utils/renderHighlightInsets';
 
 export const renderStackedBarAndColumn = ({ chart, disableAnimation }) => {
   const customChartOptions = chart.options.custom;
-  if (!customChartOptions) return;
+  if (!customChartOptions) {
+    return;
+  }
 
   const elements = [];
 

@@ -8,12 +8,17 @@ export const groupPointsByCategory = (series, categories) => {
     singleSeries.points.forEach((point) => {
       const customPointOptions = point.options.custom;
       const code = customPointOptions.categoryCodeLowercase;
-      if (!categoryCodes.has(code)) return;
+      if (!categoryCodes.has(code)) {
+        return;
+      }
+
       let points = pointsByCategory.get(code);
+
       if (!points) {
         points = [];
         pointsByCategory.set(code, points);
       }
+
       points.push(point);
     });
   });
@@ -32,14 +37,25 @@ export const getBoundingRectsByCategory = (pointsByCategory) => {
     let y2 = 0;
 
     points.forEach((point) => {
-      if (!point.shapeArgs) return;
+      if (!point.shapeArgs) {
+        return;
+      }
+
       const { x, y, width, height } = point.shapeArgs;
       const rightmost = x + width;
       const bottommost = y + height;
-      if (x < x1) x1 = x;
-      if (rightmost > x2) x2 = rightmost;
-      if (y < y1) y1 = y;
-      if (bottommost > y2) y2 = bottommost;
+      if (x < x1) {
+        x1 = x;
+      }
+      if (rightmost > x2) {
+        x2 = rightmost;
+      }
+      if (y < y1) {
+        y1 = y;
+      }
+      if (bottommost > y2) {
+        y2 = bottommost;
+      }
     });
 
     boundingRectsByCategory.set(category, { x1, x2, y1, y2 });

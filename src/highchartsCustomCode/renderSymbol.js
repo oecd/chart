@@ -26,15 +26,21 @@ export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
   )(R.filter(R.propEq(true, 'visible'), chart.series));
 
   const customChartOptions = chart.options.custom;
-  if (!customChartOptions) return;
+  if (!customChartOptions) {
+    return;
+  }
 
   const xAxis = chart.xAxis[0];
   const yAxis = chart.yAxis[0];
-  if (!(xAxis && yAxis)) return;
+  if (!(xAxis && yAxis)) {
+    return;
+  }
 
   const elements = mapWithIndex((categoryMinMax, idx) => {
     const category = customChartOptions.parsedCategories[idx];
-    if (!category) return;
+    if (!category) {
+      return;
+    }
 
     const categoryCodeLowercase = category.code.toLowerCase();
 
@@ -48,7 +54,9 @@ export const renderSymbol = ({ chart, cbType, disableAnimation }) => {
 
     const lineColor = (() => {
       // Category baseline
-      if (isCategoryBaseline) return baselineColor;
+      if (isCategoryBaseline) {
+        return baselineColor;
+      }
       // Category highlight
       if (isCategoryHighlighted) {
         return getListItemAtTurningIndex(

@@ -53,17 +53,25 @@ const normalizeAnnotationCodes = (data, annotations) => {
 const noMinMax = [undefined, undefined];
 
 const getTimeRange = (categories, categoriesFrequency) => {
-  if (!categoriesFrequency) return noMinMax;
+  if (!categoriesFrequency) {
+    return noMinMax;
+  }
   const firstCategory = R.head(categories);
   const lastCategory = R.last(categories);
-  if (!(firstCategory && lastCategory)) return noMinMax;
+  if (!(firstCategory && lastCategory)) {
+    return noMinMax;
+  }
   const minDateRaw = categoriesFrequency.tryParse(firstCategory.code);
-  if (!minDateRaw) return noMinMax;
+  if (!minDateRaw) {
+    return noMinMax;
+  }
   const maxDateRaw =
     firstCategory !== lastCategory
       ? categoriesFrequency.tryParse(lastCategory.code)
       : minDateRaw;
-  if (!maxDateRaw) return noMinMax;
+  if (!maxDateRaw) {
+    return noMinMax;
+  }
   return [minDateRaw.getTime(), maxDateRaw.getTime()];
 };
 
@@ -158,7 +166,9 @@ export const filterAndSortAnnotations = (chartType, data, annotations) => {
       ) {
         const fromTimestamp = categoriesFrequency.tryParse(fromCategoryCode);
         const toTimestamp = categoriesFrequency.tryParse(toCategoryCode);
-        if (!(fromTimestamp && toTimestamp)) return false;
+        if (!(fromTimestamp && toTimestamp)) {
+          return false;
+        }
         const inTimeRange =
           minTimestamp <= fromTimestamp.getTime() &&
           toTimestamp.getTime() <= maxTimestamp;
@@ -260,7 +270,9 @@ const getContinuousBandAnnotations = ({ annotations }) => {
       const { fromCategoryCode, toCategoryCode } = annotation;
       let from = parseFloat(fromCategoryCode);
       let to = parseFloat(toCategoryCode);
-      if (isNaN(from) || isNaN(to)) return;
+      if (isNaN(from) || isNaN(to)) {
+        return;
+      }
       // Start/end one half before/after the categories so they are enclosed with padding
       from -= 0.5;
       to += 0.5;
@@ -278,12 +290,16 @@ const getQualitativeBandAnnotations = ({ annotations, categories }) => {
         R.equals(annotation.fromCategoryCode),
         normalizedCategoryCodes,
       );
-      if (from === -1) return;
+      if (from === -1) {
+        return;
+      }
       let to = R.findIndex(
         R.equals(annotation.toCategoryCode),
         normalizedCategoryCodes,
       );
-      if (to === -1) return;
+      if (to === -1) {
+        return;
+      }
       // Start/end one half before/after the categories so they are enclosed with padding
       from -= 0.5;
       to += 0.5;
@@ -298,12 +314,16 @@ const getTimeBandAnnotations = ({ annotations, categoriesFrequency }) => {
       const { fromCategoryCode, toCategoryCode } = annotation;
 
       const fromDate = categoriesFrequency.tryParse(fromCategoryCode);
-      if (!fromDate) return;
+      if (!fromDate) {
+        return;
+      }
       // Start one half before the from date
       const from = categoriesFrequency.getMiddle(fromDate, -1).getTime();
 
       const toDate = categoriesFrequency.tryParse(toCategoryCode);
-      if (!toDate) return;
+      if (!toDate) {
+        return;
+      }
       // End one half after the to date
       const to = categoriesFrequency.getMiddle(toDate, 1).getTime();
 
@@ -458,7 +478,9 @@ export const createAnnotationPlotBands = ({
   showLabelsInline,
   position,
 }) => {
-  if (positionedBandAnnotations.length === 0) return [];
+  if (positionedBandAnnotations.length === 0) {
+    return [];
+  }
 
   const fontSizePxInline =
     fontStyleByTextElementTypes[textElementTypes.source].fontSize[chartSize];

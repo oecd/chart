@@ -7,7 +7,9 @@ import { renderHighlightOutlines } from './utils/renderHighlightOutlines';
 
 export const renderBarAndColumn = ({ chart, disableAnimation }) => {
   const customChartOptions = chart.options.custom;
-  if (!customChartOptions) return;
+  if (!customChartOptions) {
+    return;
+  }
 
   const elements = [];
 

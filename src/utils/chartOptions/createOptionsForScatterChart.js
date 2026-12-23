@@ -99,7 +99,9 @@ export const createOptionsForScatterChart = ({
     const isSeriesHighlighted = seriesHighlightIndex !== -1;
 
     const seriesColor = (() => {
-      if (isSeriesBaseline) return baselineColor;
+      if (isSeriesBaseline) {
+        return baselineColor;
+      }
       if (isSeriesHighlighted) {
         return getListItemAtTurningIndex(
           seriesHighlightIndex,
@@ -185,16 +187,26 @@ export const createOptionsForScatterChart = ({
 
         const color = (() => {
           // Series baseline overrides category highlight
-          if (isSeriesBaseline) return null;
-          if (isCategoryBaseline) return baselineColor;
-          if (categoryHighlightColor) return categoryHighlightColor;
+          if (isSeriesBaseline) {
+            return null;
+          }
+          if (isCategoryBaseline) {
+            return baselineColor;
+          }
+          if (categoryHighlightColor) {
+            return categoryHighlightColor;
+          }
           return null;
         })();
 
         const outlineColor = (() => {
           // Series baseline overrides category highlight
-          if (isSeriesBaseline) return null;
-          if (isCategoryBaseline) return baselineColor;
+          if (isSeriesBaseline) {
+            return null;
+          }
+          if (isCategoryBaseline) {
+            return baselineColor;
+          }
           if (isCategoryHighlighted) {
             return getListItemAtTurningIndex(
               categoryHighlightIndex,

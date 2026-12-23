@@ -55,7 +55,9 @@ const renderLegendInset = ({ chart, series, isHighlighted, strokeWidth }) => {
     return;
   }
 
-  if (!series.legendItem) return;
+  if (!series.legendItem) {
+    return;
+  }
   const { symbol } = series.legendItem;
 
   const getSymbolAttr = (attrName) =>
@@ -105,7 +107,9 @@ const renderHighlightInset = ({
   const { shapeArgs } = point;
   const width = shapeArgs.width - strokeWidth;
   const height = shapeArgs.height - strokeWidth;
-  if (width <= 0 || height <= 0) return;
+  if (width <= 0 || height <= 0) {
+    return;
+  }
   const attributes = {
     class: 'oecd-highlightInset',
     x: shapeArgs.x + strokeWidth / 2,

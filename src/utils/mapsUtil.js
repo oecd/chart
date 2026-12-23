@@ -573,10 +573,14 @@ export const createOptionsForMapChart = ({
 
         data: reduceWithIndex(
           (acc, d, xIdx) => {
-            if (isNilOrEmpty(d)) return acc;
+            if (isNilOrEmpty(d)) {
+              return acc;
+            }
 
             const countryCode = R.nth(xIdx, data.categories)?.code;
-            if (!countryCode) return acc;
+            if (!countryCode) {
+              return acc;
+            }
             const countryCodeUpcase = countryCode.toUpperCase();
 
             // Find an annotation for datapoints

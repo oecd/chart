@@ -22,7 +22,9 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
 
   const isCategoryGroupHighlighted =
     customChartOptions.isCategoryGroupHighlighted;
-  if (!isCategoryGroupHighlighted) return NO_ELEMENTS;
+  if (!isCategoryGroupHighlighted) {
+    return NO_ELEMENTS;
+  }
 
   const baselineCodes = customChartOptions.baselineCodes;
 
@@ -36,7 +38,9 @@ export const renderCategoryGroupOutline = (chart, disableAnimation) => {
     ({ visible, type }) => visible && (type === 'bar' || type === 'column'),
   );
   const firstSeries = relevantSeries[0];
-  if (!firstSeries) return NO_ELEMENTS;
+  if (!firstSeries) {
+    return NO_ELEMENTS;
+  }
   const seriesType = firstSeries.type;
 
   // Get the transformations from the series <g>.

@@ -58,7 +58,9 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
     ({ type, visible }) => visible && type === 'spline',
   );
 
-  if (relevantSeries.length === 0) return NO_ELEMENTS;
+  if (relevantSeries.length === 0) {
+    return NO_ELEMENTS;
+  }
 
   const customChartOptions = chart.options.custom;
 
@@ -70,10 +72,14 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
     highlightCategoryCodes,
   );
 
-  if (!(baselineAndHighlightCodes.length > 0)) return NO_ELEMENTS;
+  if (!(baselineAndHighlightCodes.length > 0)) {
+    return NO_ELEMENTS;
+  }
 
   const xAxis = chart.xAxis[0];
-  if (!xAxis) return NO_ELEMENTS;
+  if (!xAxis) {
+    return NO_ELEMENTS;
+  }
 
   const isDatetimeAxis = xAxis.type === 'datetime';
 
@@ -81,7 +87,9 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
   // use the Set from the custom chart options in this case.
   // https://api.highcharts.com/highcharts/xAxis.categories
   let categories = xAxis.categories || customChartOptions.categories;
-  if (!(categories && categories.length > 0)) return NO_ELEMENTS;
+  if (!(categories && categories.length > 0)) {
+    return NO_ELEMENTS;
+  }
 
   const axisLeft = xAxis.left;
 
@@ -118,12 +126,18 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
     series.points.forEach((point) => {
       // Ignore points without value. They are rendered with an accessibility
       // placeholder.
-      if (point.y === null) return;
+      if (point.y === null) {
+        return;
+      }
       const customPointOptions = point.options.custom;
-      if (!customPointOptions) return;
+      if (!customPointOptions) {
+        return;
+      }
 
       const categoryCode = customPointOptions.categoryCodeLowercase;
-      if (!categoryCode) return;
+      if (!categoryCode) {
+        return;
+      }
       if (
         (customPointOptions.isCategoryBaseline ||
           customPointOptions.isCategoryHighlighted) &&
@@ -140,9 +154,13 @@ export const renderSplineMarkers = ({ chart, disableAnimation }) => {
   return baselineAndHighlightCodes
     .map((code) => {
       const referencePoint = referencePointByHighlightedCategory.get(code);
-      if (!(referencePoint && typeof referencePoint.plotX === 'number')) return;
+      if (!(referencePoint && typeof referencePoint.plotX === 'number')) {
+        return;
+      }
       const customPointOptions = referencePoint.options.custom;
-      if (!customPointOptions) return;
+      if (!customPointOptions) {
+        return;
+      }
 
       const x = axisLeft + referencePoint.plotX - markerWidth / 2;
 

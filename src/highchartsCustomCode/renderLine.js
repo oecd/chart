@@ -4,7 +4,9 @@ import { renderSplineMarkers } from './utils/renderSplineMarkers';
 
 export const renderLine = ({ chart, disableAnimation }) => {
   const customChartOptions = chart.options.custom;
-  if (!customChartOptions) return;
+  if (!customChartOptions) {
+    return;
+  }
 
   const elements = renderSplineMarkers({ chart, disableAnimation });
 

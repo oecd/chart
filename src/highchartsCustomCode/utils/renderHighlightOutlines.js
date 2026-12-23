@@ -11,7 +11,9 @@ const renderHighlightOutlineForPoint = ({
   disableAnimation,
 }) => {
   const customPointOptions = point.options.custom;
-  if (!customPointOptions) return;
+  if (!customPointOptions) {
+    return;
+  }
 
   const isCategoryHighlighted = customPointOptions.isCategoryHighlighted;
 
@@ -79,13 +81,17 @@ export const renderHighlightOutlines = (chart, disableAnimation) => {
   const isCategoryGroupHighlighted =
     customChartOptions.isCategoryGroupHighlighted;
   // The whole category group is outline, not individual rectangles.
-  if (isCategoryGroupHighlighted) return NO_ELEMENTS;
+  if (isCategoryGroupHighlighted) {
+    return NO_ELEMENTS;
+  }
 
   const relevantSeries = chart.series.filter(
     ({ visible, type }) => visible && (type === 'bar' || type === 'column'),
   );
 
-  if (relevantSeries.length === 0) return NO_ELEMENTS;
+  if (relevantSeries.length === 0) {
+    return NO_ELEMENTS;
+  }
 
   return relevantSeries
     .map((series) =>
