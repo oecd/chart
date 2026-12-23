@@ -36,7 +36,7 @@ import { deepMergeUserOptionsWithDefaultOptions } from '../../utils/chartOptions
 import { getCreateOptionsFuncForChartType } from '../../utils/chartOptions/getCreateOptionsFuncForChartType';
 import {
   processAnnotations,
-  createAnnotationFooter,
+  createAnnotationsText,
 } from '../../utils/chartOptions/annotationUtil';
 import {
   createFooter,
@@ -979,13 +979,13 @@ const HighchartsChart = ({
     setAllHeightCalculationsHaveBeenDone,
   ] = useState(false);
 
-  const processedAnnotations = useMemo(() => {
-    if (!parsedData || !annotations) return [];
-    return processAnnotations(chartType, parsedData, annotations);
-  }, [chartType, parsedData, annotations]);
+  const processedAnnotations = useMemo(
+    () => processAnnotations(chartType, parsedData, annotations),
+    [chartType, parsedData, annotations],
+  );
 
-  const annotationsForFooter = useMemo(() => {
-    return createAnnotationFooter(processedAnnotations, chartType);
+  const parsedAnnotations = useMemo(() => {
+    return createAnnotationsText(processedAnnotations, chartType);
   }, [processedAnnotations, chartType]);
 
   // height calculations
@@ -1038,7 +1038,7 @@ const HighchartsChart = ({
     height,
     parsedTitle,
     parsedSubtitle,
-    annotationsForFooter,
+    parsedAnnotations,
     note,
     source,
     displayNoteAsTooltip,
@@ -1070,7 +1070,7 @@ const HighchartsChart = ({
     !R.isNil(parsedSource) && (footerHeight === 0 || displaySourceAsTooltip);
 
   const annotationsShouldBeDisplayedInTooltip =
-    processedAnnotations.length > 0 &&
+    !isNilOrEmpty(processedAnnotations) &&
     (footerHeight === 0 || displayAnnotationsAsTooltip);
 
   const csvExportColumnHeaderFormatter = useMemo(() => {
@@ -1187,7 +1187,7 @@ const HighchartsChart = ({
           ? createFooter({
               source: parsedSource,
               note: parsedNote,
-              annotations: annotationsForFooter,
+              annotations: parsedAnnotations,
             })
           : '',
         colorPalette: colorPaletteInternal,
@@ -1306,7 +1306,7 @@ const HighchartsChart = ({
     id,
     sortOrder,
     processedAnnotations,
-    annotationsForFooter,
+    parsedAnnotations,
     disableAnimation,
   ]);
 
@@ -1394,7 +1394,7 @@ const HighchartsChart = ({
               lang={lang}
               note={parsedNote}
               source={parsedSource}
-              annotationsForFooter={annotationsForFooter}
+              annotations={parsedAnnotations}
               canTitleAndSubtitleBeDisplayed={canTitleAndSubtitleBeDisplayed}
               displayNoteAsTooltip={displayNoteAsTooltip}
               noteShouldBeDisplayedInTooltip={noteShouldBeDisplayedInTooltip}
@@ -1463,7 +1463,7 @@ const HighchartsChart = ({
                 R.join(''),
                 R.when(
                   () => !displayAnnotationsAsTooltip,
-                  R.append(annotationsForFooter),
+                  R.append(parsedAnnotations),
                 ),
                 R.when(() => !displaySourceAsTooltip, R.append(parsedSource)),
                 R.when(() => !displayNoteAsTooltip, R.append(parsedNote)),

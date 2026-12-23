@@ -14,7 +14,7 @@ const Header = ({
   definition = null,
   note = null,
   source = null,
-  annotationsForFooter = null,
+  annotations = null,
   lang,
   canTitleAndSubtitleBeDisplayed,
   displayNoteAsTooltip,
@@ -91,7 +91,7 @@ const Header = ({
             definition={definition}
             note={note}
             source={source}
-            annotationsForFooter={annotationsForFooter}
+            annotations={annotations}
             lang={lang}
             displayNoteAsTooltip={displayNoteAsTooltip}
             noteShouldBeDisplayedInTooltip={noteShouldBeDisplayedInTooltip}
@@ -123,7 +123,7 @@ Header.propTypes = {
   definition: PropTypes.string,
   note: PropTypes.string,
   source: PropTypes.string,
-  annotationsForFooter: PropTypes.string,
+  annotations: PropTypes.string,
   lang: PropTypes.string.isRequired,
   canTitleAndSubtitleBeDisplayed: PropTypes.bool.isRequired,
   displayNoteAsTooltip: PropTypes.bool.isRequired,

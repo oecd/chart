@@ -184,6 +184,10 @@ const translateAnnotations = (annotations, codeLabelMapping) =>
   }));
 
 export const processAnnotations = (chartType, data, annotations) => {
+  if (!data || !annotations) {
+    return [];
+  }
+
   const normalizedAnnotations = normalizeAnnotationCodes(data, annotations);
 
   const filteredAnnotations = filterAndSortAnnotations(
@@ -235,7 +239,7 @@ export const footerReferenceSymbolFor = (referenceIndex) => {
   return `<span style="${referenceCssStyles('inline-block')}">${referenceLetter}</span>`;
 };
 
-export const createAnnotationFooter = (annotations, chartType) =>
+export const createAnnotationsText = (annotations, chartType) =>
   R.compose(
     R.join('\n'),
     mapWithIndex((annotation, index) => {

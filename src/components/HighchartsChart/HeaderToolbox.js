@@ -52,8 +52,8 @@ const HeaderToolbox = ({
   definition,
   note,
   source,
+  annotations,
   lang,
-  annotationsForFooter,
   displayNoteAsTooltip,
   noteShouldBeDisplayedInTooltip,
   sourceShouldBeDisplayedInTooltip,
@@ -151,6 +151,7 @@ const HeaderToolbox = ({
 
       {(noteShouldBeDisplayedInTooltip ||
         sourceShouldBeDisplayedInTooltip ||
+        annotationsShouldBeDisplayedInTooltip ||
         !R.isNil(definition)) &&
         isLarge && (
           <Menu
@@ -175,7 +176,7 @@ const HeaderToolbox = ({
                     R.join(''),
                     R.when(
                       () => annotationsShouldBeDisplayedInTooltip,
-                      R.append(annotationsForFooter),
+                      R.append(annotations),
                     ),
                     R.when(
                       () => sourceShouldBeDisplayedInTooltip,
@@ -202,6 +203,7 @@ const HeaderToolbox = ({
         <div className={`cb-toolbox ${getSizeCssClass(chartSize)}`}>
           {(noteShouldBeDisplayedInTooltip ||
             sourceShouldBeDisplayedInTooltip ||
+            annotationsShouldBeDisplayedInTooltip ||
             !R.isNil(definition)) &&
             !isLarge && (
               <Menu
@@ -229,7 +231,7 @@ const HeaderToolbox = ({
                         R.join(''),
                         R.when(
                           () => annotationsShouldBeDisplayedInTooltip,
-                          R.append(annotationsForFooter),
+                          R.append(annotations),
                         ),
                         R.when(
                           () => sourceShouldBeDisplayedInTooltip,
@@ -322,8 +324,8 @@ HeaderToolbox.propTypes = {
   definition: PropTypes.string,
   note: PropTypes.string,
   source: PropTypes.string,
+  annotations: PropTypes.string,
   lang: PropTypes.string.isRequired,
-  annotationsForFooter: PropTypes.string,
   displayNoteAsTooltip: PropTypes.bool.isRequired,
   noteShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
   sourceShouldBeDisplayedInTooltip: PropTypes.bool.isRequired,
