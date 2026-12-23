@@ -155,13 +155,17 @@ export const createOptionsForBarChart = ({
     return marginTop;
   })();
 
+  const extraMarginRightThatImprovesHighchartTruncation = 2;
+
   const marginRight =
     horizontal &&
     plotBands &&
     plotBands.length > 0 &&
     !showAnnotationLabelsInline
-      ? referenceOuterSize + referenceGap
-      : 0;
+      ? referenceOuterSize +
+        referenceGap +
+        extraMarginRightThatImprovesHighchartTruncation
+      : undefined;
 
   return {
     custom: customChartOptions,
