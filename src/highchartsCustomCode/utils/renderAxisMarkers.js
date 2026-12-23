@@ -1,7 +1,5 @@
-/**
- * @import { Chart, Point, Series, SVGElement as HighchartsSVGElement, SVGAttributes } from "highcharts"
- */
 import * as R from 'ramda';
+
 import { baselineColor } from '../../constants/chart';
 import { AXIS_MARKER_SIZE } from './axisMarkerSize';
 import {

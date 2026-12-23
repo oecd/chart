@@ -1,7 +1,5 @@
-/**
- * @import { Chart, SVGElement as HighchartsSVGElement } from "highcharts"
- */
 import { TinyColor } from '@ctrl/tinycolor';
+
 import { baselineColor } from '../../constants/chart';
 import {
   getBoundingRectsByCategory,

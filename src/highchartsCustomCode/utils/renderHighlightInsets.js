@@ -1,7 +1,3 @@
-/**
- * @import { Chart, Series, Point, SVGElement as HighchartsSVGElement, SVGAttributes } from "highcharts"
- */
-
 import { fadeIn } from './highlightAnimation';
 
 const POINT_INSET_RECTS = new WeakMap();

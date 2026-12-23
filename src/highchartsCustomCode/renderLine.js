@@ -1,7 +1,5 @@
-/**
- * @import { Chart, SVGElement as HighchartsSVGElement } from "highcharts"
- */
 import * as R from 'ramda';
+
 import { renderSplineMarkers } from './utils/renderSplineMarkers';
 
 export const renderLine = ({ chart, disableAnimation }) => {

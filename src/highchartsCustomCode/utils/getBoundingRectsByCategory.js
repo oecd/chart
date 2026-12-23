@@ -1,7 +1,3 @@
-/**
- * @import { Point, Series } from "highcharts"
- */
-
 export const groupPointsByCategory = (series, categories) => {
   const categoryCodes = new Set(categories);
 

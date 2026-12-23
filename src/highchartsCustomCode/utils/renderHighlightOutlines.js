@@ -1,7 +1,3 @@
-/**
- * @import { Chart, Point, Series, SVGElement as HighchartsSVGElement } from "highcharts"
- */
-
 import { baselineColor } from '../../constants/chart';
 import { fadeIn } from './highlightAnimation';
 import { getOutlineGap, getOutlineWidth } from './highlightOutline';
