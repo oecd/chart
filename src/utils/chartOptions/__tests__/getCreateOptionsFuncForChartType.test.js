@@ -9,6 +9,7 @@ import {
   nonHighlightedOpacity,
 } from '../../../constants/chart';
 import { getCreateOptionsFuncForChartType } from '../getCreateOptionsFuncForChartType';
+import { processAnnotations } from '../processAnnotations';
 
 const data = {
   categories: R.map(
@@ -281,5 +282,234 @@ describe('getCreateOptionsFuncForChartType', () => {
         label: { text: expect.stringContaining(bandAnnotationInline.label) },
       });
     });
+
+    const annotations = [
+      pointAnnotation1,
+      pointAnnotation2,
+      bandAnnotationReferenced,
+      bandAnnotationInline,
+    ];
+    const processChartAnnotations = (chartType) =>
+      processAnnotations(chartType, data, annotations);
+
+    const pointAnnotationExpectations = [
+      {
+        chartType: chartTypes.line,
+        expected: {
+          enabled: true,
+          useHTML: true,
+          allowOverlap: true,
+          verticalAlign: 'bottom',
+          align: 'middle',
+          y: -10,
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      },
+      {
+        chartType: chartTypes.bar,
+        expected: {
+          enabled: true,
+          useHTML: true,
+          allowOverlap: true,
+          verticalAlign: 'bottom',
+          align: 'center',
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      },
+      {
+        chartType: chartTypes.row,
+        expected: {
+          enabled: true,
+          useHTML: true,
+          allowOverlap: true,
+          verticalAlign: 'middle',
+          align: 'left',
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      },
+      ...R.map(
+        (chartType) => ({
+          chartType,
+          expected: {
+            enabled: true,
+            useHTML: true,
+            allowOverlap: true,
+            inside: true,
+            align: 'center',
+            verticalAlign: 'middle',
+            distance: 0,
+            y: 5,
+            format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+          },
+        }),
+        [chartTypes.stackedBar, chartTypes.stackedRow, chartTypes.stackedArea],
+      ),
+      ...R.map(
+        (chartType) => ({
+          chartType,
+          expected: {
+            enabled: true,
+            useHTML: true,
+            allowOverlap: true,
+            verticalAlign: 'middle',
+            align: 'left',
+            x: 10,
+            y: 0,
+            distance: 0,
+            format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+          },
+        }),
+        [chartTypes.symbol, chartTypes.symbolMinMax, chartTypes.scatter],
+      ),
+      {
+        chartType: chartTypes.radar,
+        expected: {
+          enabled: true,
+          useHTML: true,
+          align: 'center',
+          verticalAlign: 'middle',
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      },
+      {
+        chartType: chartTypes.pie,
+        expected: {
+          enabled: true,
+          useHTML: true,
+          distance: '-50%',
+          allowOverlap: true,
+          verticalAlign: 'middle',
+          align: 'left',
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      },
+      {
+        chartType: chartTypes.sankey,
+        expected: {
+          allowOverlap: true,
+          useHTML: true,
+          distance: 0,
+          verticalAlign: 'middle',
+          format: expect.stringMatching(/<span[^>]+>B<\/span>/),
+        },
+      },
+      {
+        chartType: chartTypes.map,
+        expected: {
+          enabled: true,
+          useHTML: true,
+          allowOverlap: true,
+          distance: 0,
+          x: 0,
+          y: 0,
+          format: expect.stringMatching(/<span[^>]+>A<\/span>/),
+        },
+      },
+    ];
+
+    const getPointAnnotationOptions = (options, chartType) => {
+      if (chartType === chartTypes.line || chartType === chartTypes.pie) {
+        return R.nth(
+          1,
+          R.path(['series', 0, 'data', 0, 'dataLabels'], options),
+        );
+      }
+
+      if (chartType === chartTypes.map) {
+        return R.path(['series', 1, 'data', 0, 'dataLabels'], options);
+      }
+
+      if (chartType === chartTypes.sankey) {
+        return R.find(
+          (edge) => edge.from === 'category1' && edge.to === 'series1',
+          R.path(['series', 0, 'data'], options),
+        ).dataLabels;
+      }
+
+      return R.path(['series', 0, 'data', 0, 'dataLabels'], options);
+    };
+
+    test.each(pointAnnotationExpectations)(
+      '$chartType point annotation configuration',
+      async ({ chartType, expected }) => {
+        const createOptionsFunc =
+          await getCreateOptionsFuncForChartType(chartType);
+        const options = createOptionsFunc({
+          ...config,
+          chartType,
+          annotations: processChartAnnotations(chartType),
+        });
+
+        expect(getPointAnnotationOptions(options, chartType)).toMatchObject(
+          expected,
+        );
+      },
+    );
+
+    const referencedBandLabel = expect.stringMatching(/<span[^>]+>C<\/span>/);
+    const inlineBandLabel = expect.stringContaining(bandAnnotationInline.label);
+
+    const bandAnnotationExpectations = [
+      ...R.map(
+        (chartType) => ({
+          chartType,
+          expectedBandCount: 2,
+          expectedLabels: [referencedBandLabel, inlineBandLabel],
+        }),
+        [
+          chartTypes.line,
+          chartTypes.bar,
+          chartTypes.stackedBar,
+          chartTypes.stackedArea,
+          chartTypes.symbol,
+          chartTypes.symbolMinMax,
+          chartTypes.scatter,
+        ],
+      ),
+      ...R.map(
+        (chartType) => ({
+          chartType,
+          expectedBandCount: 2,
+          expectedLabels: [
+            referencedBandLabel,
+            expect.stringMatching(/<span[^>]+>D<\/span>/),
+          ],
+        }),
+        [chartTypes.row, chartTypes.stackedRow],
+      ),
+      ...R.map(
+        (chartType) => ({
+          chartType,
+          expectedBandCount: 0,
+          expectedLabels: [],
+        }),
+        [chartTypes.radar, chartTypes.pie, chartTypes.sankey, chartTypes.map],
+      ),
+    ];
+
+    test.each(bandAnnotationExpectations)(
+      '$chartType band annotation configuration',
+      async ({ chartType, expectedBandCount, expectedLabels }) => {
+        const createOptionsFunc =
+          await getCreateOptionsFuncForChartType(chartType);
+        const processedAnnotations = processChartAnnotations(chartType);
+        const options = createOptionsFunc({
+          ...config,
+          chartType,
+          annotations: processedAnnotations,
+        });
+        const plotBands = R.pathOr([], ['xAxis', 'plotBands'], options);
+
+        expect(
+          R.filter(
+            R.propEq(annotationTypes.band, 'type'),
+            processedAnnotations,
+          ),
+        ).toHaveLength(expectedBandCount);
+        expect(R.map(R.path(['label', 'text']), plotBands)).toEqual(
+          expectedLabels,
+        );
+      },
+    );
   });
 });

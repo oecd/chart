@@ -1,5 +1,6 @@
 // @ts-check
 import * as R from 'ramda';
+
 import { mapWithIndex } from '../ramdaUtil';
 import { footerReferenceSymbolFor } from './referenceSymbolStyles';
 import { chartTypes } from '../../constants/chart';
