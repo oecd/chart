@@ -287,6 +287,7 @@ const HeaderToolbox = ({
             inlineLabels={inlineLabels}
             displayNoteAsTooltip={displayNoteAsTooltip}
             note={note}
+            annotations={annotations}
             parsedSubtitle={parsedSubtitle}
             parsedTitle={parsedTitle}
             source={source}

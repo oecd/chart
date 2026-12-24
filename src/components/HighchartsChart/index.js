@@ -1043,8 +1043,8 @@ const HighchartsChart = ({
     source,
     displayNoteAsTooltip,
     displaySourceAsTooltip,
-    hideToolbox,
     displayAnnotationsAsTooltip,
+    hideToolbox,
   ]);
 
   const chartCanBedisplayed =
@@ -1488,6 +1488,7 @@ const HighchartsChart = ({
             inlineLabels={inlineLabels}
             displayNoteAsTooltip={displayNoteAsTooltip}
             note={note}
+            annotations={parsedAnnotations}
             parsedSubtitle={parsedSubtitle}
             parsedTitle={parsedTitle}
             source={source}

@@ -31,6 +31,7 @@ const FooterToolbox = ({
   inlineLabels,
   displayNoteAsTooltip,
   note,
+  annotations,
   parsedSubtitle,
   parsedTitle,
   source,
@@ -73,6 +74,7 @@ const FooterToolbox = ({
             inlineLabels={inlineLabels}
             displayNoteAsTooltip={displayNoteAsTooltip}
             note={note}
+            annotations={annotations}
             parsedSubtitle={parsedSubtitle}
             parsedTitle={parsedTitle}
             source={source}
@@ -194,6 +196,7 @@ FooterToolbox.propTypes = {
   inlineLabels: PropTypes.bool.isRequired,
   displayNoteAsTooltip: PropTypes.bool.isRequired,
   note: PropTypes.string,
+  annotations: PropTypes.string,
   parsedSubtitle: PropTypes.string,
   parsedTitle: PropTypes.string,
   source: PropTypes.string,
